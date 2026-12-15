@@ -8,6 +8,7 @@ on:
     - cron: "0 * * * *"
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
   checks: read
@@ -53,7 +54,10 @@ jobs:
 
             if gh pr view "$url" --repo "$GITHUB_REPOSITORY" --json mergeable --jq '.mergeable == "MERGEABLE"' | grep -q true; then
               echo "Merging $url"
-              if ! gh pr merge "$url" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+              if gh pr merge "$url" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+                echo "Starting Pages deployment"
+                gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+              else
                 echo "Could not merge $url; leaving it open."
               fi
             else
