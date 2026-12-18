@@ -7,10 +7,10 @@ catch { document.documentElement.dataset.theme = 'light'; }
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GigaFlow · AI assistant in Telegram</title>
-<meta name="description" content="GigaFlow uses GigaChat to summarize articles from links, turn voice notes into tasks and find deadlines and penalties in contracts.">
+<title>GigaFlow · GigaChat assistant for Telegram</title>
+<meta name="description" content="GigaFlow brings GigaChat to Telegram with self-hosted memory, task lists, reminders and document Q&A.">
 <meta property="og:title" content="GigaFlow">
-<meta property="og:description" content="GigaFlow uses GigaChat to summarize articles from links, turn voice notes into tasks and find deadlines and penalties in contracts.">
+<meta property="og:description" content="GigaFlow brings GigaChat to Telegram with self-hosted memory, task lists, reminders and document Q&A.">
 <meta property="og:image" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark.png">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -216,20 +216,20 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
 <link rel="stylesheet" href="../visuals/phone.css?v=24">
 <link rel="stylesheet" href="../visuals/widgets.css?v=28">
 <link rel="stylesheet" href="../visuals/theme.css?v=15">
-<script defer src="../visuals/site.js?v=39"></script>
+<script defer src="../visuals/site.js?v=40"></script>
 </head>
 <body>
 <header class="nav"><div class="wrap nav-in">
   <a class="brand" href="./" aria-label="GigaFlow"><svg class="mark" viewBox="0 0 96 96" width="26" height="26" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a5bdd6"/><stop offset=".55" stop-color="#21D4FD"/><stop offset="1" stop-color="#6A5CFF"/></linearGradient></defs><path d="M22 72 L42 26 h15 L37 72 Z" fill="url(#gm)"/><path d="M60 72 L74 40 h15 L75 72 Z" fill="#a5bdd6"/><circle cx="76" cy="26" r="7" fill="#21D4FD"/></svg><span>GIGAFLOW</span></a>
   <nav class="nav-links"><button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sections"><span></span><span></span></button>
-    <div class="links" id="sections"><a href="#features">Tools</a><a href="#memory">Notes</a><a href="#how">Overview</a><a href="#club">Chats</a><a href="#security">Privacy</a></div><button type="button" class="theme-switch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button><a class="lang keep" href="../ru/index.html" onclick="try{localStorage.setItem('gf-lang','ru')}catch(e){}">RU</a><a class="nav-gh keep" aria-label="GitHub" href="https://github.com/timurthenix-glitch/GigaFlow_Agent" target="_blank" rel="noopener"><svg class="gh-ic" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+    <div class="links" id="sections"><a href="#features">Tools</a><a href="#memory">Notes</a><a href="#how">Overview</a><a href="#club">Connections</a><a href="#security">Privacy</a></div><button type="button" class="theme-switch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button><a class="lang keep" href="../ru/index.html" onclick="try{localStorage.setItem('gf-lang','ru')}catch(e){}">RU</a><a class="nav-gh keep" aria-label="GitHub" href="https://github.com/timurthenix-glitch/GigaFlow_Agent" target="_blank" rel="noopener"><svg class="gh-ic" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
 </div></header>
 
 <main>
 <section class="hero"><div class="wrap hero-in">
   <div class="intro">
-  <h1>AI assistant<br><span>for Telegram</span></h1>
-  <p class="sub"><span class="brand-name">GigaFlow</span> uses GigaChat to summarize articles from links, turn voice notes into tasks and find deadlines and penalties in contracts.</p>
+  <h1>Telegram assistant<br><span>powered by GigaChat</span></h1>
+  <p class="sub"><span class="brand-name">GigaFlow</span> brings GigaChat to Telegram with long-term memory in a Vault on your own server. GigaChat is the default model; other supported providers can be selected in configuration.</p>
   <div class="cta"><a class="btn primary" href="https://t.me/djsdfleslvdvldfbot"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.1 18.8 20c-.2 1.1-.9 1.3-1.8.7l-6.2-4.6c-.9-.6-.6-1.1.1-1.8l6.6-6c.5-.5.2-.8-.4-.4L8 13.6c-.6.4-1.2.5-2 .2l-4.1-1.3c-1.1-.4-1.1-1 .3-1.6L20 3.5q2.1-.9 1.9.6"/></svg>Open in Telegram</a><a class="btn" href="https://github.com/timurthenix-glitch/GigaFlow_Agent" target="_blank" rel="noopener"><svg class="gh-ic" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
   <a href="#how" class="pipe-link"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14m-6-6 6 6 6-6"/></svg> See how it works</a>
   </div>
@@ -252,21 +252,20 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
 <div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent">How do I interview a customer?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
 <div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card">Start with “How did you handle this the last time?” Ask what was hardest and why they chose that approach.<time aria-hidden="true"></time></div></div></div></div>
 <div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent"><b>Voice note · 0:06</b>Send Mark the designs tomorrow at 10:00 and schedule a meeting.<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
-<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Interview follow-up</b><label><input type="checkbox"><span>Send Mark the designs</span></label><label><input type="checkbox"><span>Schedule a meeting</span></label><small>Tomorrow · 10:00</small><time aria-hidden="true"></time></div></div></div></div>
-<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent with-file"><span class="chat-file"><svg viewBox="0 0 36 44" aria-hidden="true"><path fill="#e5f0fc" d="M6 4l3 2 3-2 3 2 3-2 3 2 3-2 3 2 3-2v37l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2Z"/><path stroke="#456382" stroke-width="2" d="M11 11h14M10 17h9m3 0h4M10 22h9m3 0h4M10 28h16M16 33h10"/></svg><span>Receipt.jpg<small>JPG · 246 KB</small></span></span>How much did we spend at the café?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
-<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Café · ₽570</b><div>Coffee<span>₽250</span></div><div>Sandwich<span>₽320</span></div><time aria-hidden="true"></time></div></div></div></div>
-<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent with-file"><span class="chat-file"><svg viewBox="0 0 36 44" aria-hidden="true"><path fill="#e5f0fc" d="M4 2h18l11 11v29H4Z"/><path fill="#8cb0db" d="M22 2v11h11Z"/><path stroke="#789aba" stroke-width="2" d="M9 18h19M9 23h14"/><rect x="1" y="27" width="30" height="13" rx="3" fill="#2865a6"/><text x="16" y="37" fill="white" font-size="10" font-weight="700" text-anchor="middle">PDF</text></svg><span>Contract.pdf<small>PDF · 128 KB</small></span></span>What should I check before signing?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
-<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Contract terms</b><div>Payment<span>₽10,000</span></div><div>Due<span>January 15</span></div><button type="button" class="risk-toggle" aria-expanded="false" aria-controls="risk-list">Two risks</button><div id="risk-list" aria-hidden="true"><div>Clause 2 — 5% daily penalty.<br>Clause 3 — automatic renewal.</div></div><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Transcript</b><div>“Send Mark the designs tomorrow at 10:00.”</div><small>Add it as a task with <code>/task</code>.</small><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent with-file"><span class="chat-file"><svg viewBox="0 0 36 44" aria-hidden="true"><path fill="#e5f0fc" d="M6 4l3 2 3-2 3 2 3-2 3 2 3-2 3 2 3-2v37l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2Z"/><path stroke="#456382" stroke-width="2" d="M11 11h14M10 17h9m3 0h4M10 22h9m3 0h4M10 28h16M16 33h10"/></svg><span>Project note<small>Saved to Vault</small></span></span>What did Mark promise about the designs?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Found in your Vault</b><div>Mark<span>Send two versions</span></div><div>Deadline<span>Friday</span></div><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent with-file"><span class="chat-file"><svg viewBox="0 0 36 44" aria-hidden="true"><path fill="#e5f0fc" d="M4 2h18l11 11v29H4Z"/><path fill="#8cb0db" d="M22 2v11h11Z"/><path stroke="#789aba" stroke-width="2" d="M9 18h19M9 23h14"/><rect x="1" y="27" width="30" height="13" rx="3" fill="#2865a6"/><text x="16" y="37" fill="white" font-size="10" font-weight="700" text-anchor="middle">PDF</text></svg><span>Contract.pdf<small>PDF · 128 KB</small></span></span>What payment deadline does this file state?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>GigaChat’s answer</b><div>Payment<span>₽10,000</span></div><div>Due<span>January 15</span></div><small>Ask GigaChat about details in the file.</small><time aria-hidden="true"></time></div></div></div></div>
 </div></div>
 <div class="v7-edge-top" aria-hidden="true"></div>
 <div class="v7-edge-bottom" aria-hidden="true"></div>
 <div class="v7-header" aria-hidden="true"><span class="v7-glass v7-back"><svg viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"></path></svg><b>3</b></span><span class="v7-glass v7-peer"><strong>GigaFlow</strong><span class="v7-sub">bot</span></span><span class="v7-glass v7-avatar"><span><svg viewBox="0 0 32 32" width="80%"><path fill="#56cfff" d="M3 24l7-17h5L8 24zm14 0 4-10h5l-4 10z"/><circle cx="26" cy="8" r="3" fill="#82eaff"/></svg></span></span></div>
 <aside id="demo-panel" class="demo-preview" hidden>
 <button type="button" aria-label="Close">×</button>
-<section id="sample-clip" hidden><b>Example · Receipt</b>
-<div>Coffee<strong>₽250</strong></div><div>Sandwich<strong>₽320</strong></div><div>Total<strong>₽570</strong></div></section>
-<section id="sample-mic" hidden><b>Example · Voice note</b><p>“Call Anton on Tuesday at ten about the designs.”</p><strong>Call Anton</strong><small>Tuesday, 10:00</small></section>
-</aside><div class="v7-composer"><button type="button" class="v7-glass v7-clip" aria-label="Receipt example" aria-expanded="false" aria-controls="demo-panel" data-preview="sample-clip"><svg viewBox="0 0 24 24"><path d="M20 11.2 12.4 18.8a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"></path></svg></button><span class="v7-glass v7-field"><textarea rows="1" autocomplete="off" aria-label="Message" placeholder="Message"></textarea><svg viewBox="0 0 24 24"><path d="M12 20.5A8.5 8.5 0 1 1 20.5 12M20.5 12c-4.6 0-8.5 3.8-8.5 8.5"></path></svg></span><button type="button" class="v7-glass v7-mic" aria-label="Voice note example" aria-expanded="false" aria-controls="demo-panel" data-preview="sample-mic"><svg viewBox="0 0 24 24" data-mic=""><path d="M9 6a3 3 0 0 1 6 0v5.5a3 3 0 0 1-6 0zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path></svg></button></div></div>
+<section id="sample-clip" hidden><b>Example · Saved note</b><p>Mark promised to send two designs by Friday.</p></section>
+<section id="sample-mic" hidden><b>Example · Voice transcript</b><p>“Call Anton on Tuesday at ten about the designs.”</p><small>Transcription requires Deepgram.</small></section>
+</aside><div class="v7-composer"><button type="button" class="v7-glass v7-clip" aria-label="Attachment example" aria-expanded="false" aria-controls="demo-panel" data-preview="sample-clip"><svg viewBox="0 0 24 24"><path d="M20 11.2 12.4 18.8a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"></path></svg></button><span class="v7-glass v7-field"><textarea rows="1" autocomplete="off" aria-label="Message" placeholder="Message"></textarea><svg viewBox="0 0 24 24"><path d="M12 20.5A8.5 8.5 0 1 1 20.5 12M20.5 12c-4.6 0-8.5 3.8-8.5 8.5"></path></svg></span><button type="button" class="v7-glass v7-mic" aria-label="Voice note example" aria-expanded="false" aria-controls="demo-panel" data-preview="sample-mic"><svg viewBox="0 0 24 24" data-mic=""><path d="M9 6a3 3 0 0 1 6 0v5.5a3 3 0 0 1-6 0zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path></svg></button></div></div>
 <div class="v7-status" aria-hidden="true"><span class="v7-clock"></span><span class="v7-status-icons"><svg viewBox="0 0 31 20" class="signal"><rect x="0" y="14" width="5.6" height="6" rx="1.6"></rect><rect x="8.3" y="9.4" width="5.6" height="10.6" rx="1.6"></rect><rect x="16.6" y="4.800000000000001" width="5.6" height="15.2" rx="1.6"></rect><rect x="24.900000000000002" y="0.20000000000000284" width="5.6" height="19.799999999999997" rx="1.6"></rect></svg><svg viewBox="0 0 28 20" class="wifi"><path d="M14 3.2c4.4 0 8.4 1.7 11.4 4.5.4.4.4 1 0 1.4l-1.6 1.6c-.4.4-1 .4-1.4 0A12 12 0 0 0 14 7.4c-3.2 0-6.2 1.3-8.4 3.3-.4.4-1 .4-1.4 0L2.6 9.1c-.4-.4-.4-1 0-1.4C5.6 4.9 9.6 3.2 14 3.2z"></path><path d="M14 9.6c2.6 0 5 1 6.8 2.6.4.4.4 1 0 1.4l-1.6 1.6c-.4.4-1 .4-1.4 0A6 6 0 0 0 14 13.8c-1.5 0-2.8.5-3.8 1.4-.4.4-1 .4-1.4 0l-1.6-1.6c-.4-.4-.4-1 0-1.4A10 10 0 0 1 14 9.6z"></path><path d="M14 16.1c.9 0 1.7.3 2.3.9.3.3.3.8 0 1.1l-1.6 1.6c-.4.4-1 .4-1.4 0l-1.6-1.6c-.3-.3-.3-.8 0-1.1.6-.6 1.4-.9 2.3-.9z"></path></svg><svg viewBox="0 0 42 20" class="battery"><rect x="1" y="1.5" width="35" height="17" rx="5.2" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="2"></rect><rect x="3.6" y="4.1" width="29.8" height="11.8" rx="3"></rect><path d="M38.6 7.2c1.4.4 2.3 1.6 2.3 2.8s-.9 2.4-2.3 2.8z" fill-opacity=".45"></path></svg></span></div><span class="v7-island" aria-hidden="true"><i></i></span><span class="v7-home" aria-hidden="true"></span></div></div></div></div></div>
 
     </div>
@@ -274,7 +273,7 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
 </div></section>
 
 <section id="features"><div class="wrap">
-<h2>What <span class="brand-name">GigaFlow</span> can do</h2><p class="lead">Set a task, find an old note or ask for a meeting reminder in Telegram.</p>
+<h2>What <span class="brand-name">GigaFlow</span> can do</h2><p class="lead">Ask GigaChat in Telegram to search your notes, manage tasks and set reminders. Your long-term memory lives in a Vault on your own server.</p>
   <div class="grid g3">
     <div class="card">
       <span class="ic"><svg aria-hidden="true"
@@ -321,10 +320,10 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
   <path d="M22 10v3" />
 </svg></span>
       <h3>Voice notes and tasks</h3>
-      <p>Record a meeting recap. Review the transcript and confirm the tasks the bot picks out.</p>
+      <p>With Deepgram configured, GigaFlow transcribes voice notes. Ask GigaChat to turn the transcript into tasks, then check saved items with <code class="command">/tasks</code>.</p>
       <details>
         <summary><span class="expand-label">Example</span><span class="collapse-label">Collapse</span></summary>
-        <p>“Call Anton on Tuesday and review the designs on Friday.” The bot suggests two tasks with separate deadlines.</p>
+        <p>“Call Anton on Tuesday.” Add it with <code class="command">/task</code>; task deadlines do not trigger alerts unless you also set a reminder.</p>
       </details>
     </div>
     <div class="card">
@@ -346,16 +345,16 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
   <path d="M16 13H8" />
   <path d="M16 17H8" />
 </svg></span>
-      <h3>Contracts</h3>
-      <p>Send a PDF or DOCX to find amounts, payment deadlines and terms worth reviewing.</p>
+      <h3>PDF and DOCX</h3>
+      <p>Send a text-based PDF or DOCX and ask GigaChat to summarize it or find a specific detail. Scanned PDFs need OCR before the text can be read.</p>
       <details>
         <summary><span class="expand-label">Example</span><span class="collapse-label">Collapse</span></summary>
-        <p>The bot highlights the automatic renewal clause and the next payment date, if listed.</p>
+        <p>Ask what payment deadline the document states. The answer depends on the text extracted from the file.</p>
       </details>
     </div>
     <div class="card">
       <span class="ic"><svg aria-hidden="true"
-  class="lucide lucide-receipt"
+  class="lucide lucide-list-check"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -366,15 +365,14 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M12 17V7" />
-  <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" />
-  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />
+  <path d="m9 11 3 3L22 4" />
+  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
 </svg></span>
-      <h3>Receipts and expenses</h3>
-      <p>Send a receipt photo and confirm the amount. Compare daily spending in the mini app.</p>
+      <h3>Tasks and reminders</h3>
+      <p>Use <code class="command">/task</code> to add a task and <code class="command">/tasks</code> to see your saved list. Ask separately when you need a reminder.</p>
       <details>
         <summary><span class="expand-label">Example</span><span class="collapse-label">Collapse</span></summary>
-        <p>Your receipt lists coffee for ₽220 and a croissant for ₽130. The bot suggests recording a ₽350 expense.</p>
+        <p>Ask GigaChat to add “Call Anton on Tuesday” as a task, then use <code class="command">/tasks</code> to see it.</p>
       </details>
     </div>
     <div class="card">
@@ -421,11 +419,11 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
   <circle cx="10" cy="8" r="5" />
   <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
 </svg></span>
-      <h3>Group recaps</h3>
-      <p>Once an admin enables recaps, send <code class="command">/recap 20</code> to see discussion topics, decisions and open questions.</p>
+      <h3>Daily brief</h3>
+      <p>Use <code class="command">/digest</code> for your personal brief. In a group, it shows saved open tasks only—not a recap of the conversation.</p>
       <details>
         <summary><span class="expand-label">Example</span><span class="collapse-label">Collapse</span></summary>
-        <p>The bot summarizes the launch date, who will prepare the design and what still needs approval.</p>
+        <p>The brief can bring together the information available to your configured integrations and saved tasks.</p>
       </details>
     </div>
   </div>
@@ -438,12 +436,12 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
 </div></section>
 
 <section id="how"><div class="wrap">
-<h2>How GigaFlow processes messages</h2><p class="lead">Choose a voice note, receipt or contract to see what GigaFlow finds in each one.</p>
+<h2>How GigaChat works with GigaFlow</h2><p class="lead">Choose a voice note, document or saved note to see how GigaFlow routes the information through your Vault and GigaChat.</p>
   <div class="ink">
   <div class="ink-sec">
     <div class="ink-bento">
       <div class="ink-frame ink-wide pipeline">
-        <div class="pipe-head"><strong>Demo</strong><div class="pipe-options"><button aria-pressed="true">Voice note</button><button aria-pressed="false">Receipt</button><button aria-pressed="false">Contract</button></div></div>
+        <div class="pipe-head"><strong>Example</strong><div class="pipe-options"><button aria-pressed="true">Voice note</button><button aria-pressed="false">PDF / DOCX</button><button aria-pressed="false">Memory search</button></div></div>
         <div class="pipe-map">
           <div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l7 3 3 7 8-17ZM10 13 21 3"/></svg><span>Telegram</span></div><i></i><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c0-4 18-4 18 0s-18 4-18 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg><span>Memory</span></div><i></i><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H9l-6 4ZM8 10h8M8 13h5"/></svg><span>GigaChat</span></div>
           <svg class="branches" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90H18C60 90 40 12 82 12H100M0 90H100M0 90H18C60 90 40 168 82 168H100"/></svg>
@@ -466,18 +464,15 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
                 <rect x="219" y="31" width="30" height="30" rx="6" class="ink-node"/><path transform="translate(226,38) scale(.667)" d="M3 4h18v16H3zM3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0" stroke="var(--ink-ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><text x="234" y="73" text-anchor="middle">Photo</text></g><g class="ink-tool" tabindex="0" aria-label="Voice" data-label="Voice">
                 <rect x="219" y="101" width="30" height="30" rx="6" class="ink-node"/><path transform="translate(226,108) scale(.667)" d="M2 10v4M6 6v12M10 3v18M14 7v10M18 5v14M22 10v4" stroke="var(--ink-ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><text x="234" y="143" text-anchor="middle">Voice</text></g>
           </svg>
-          <div><h3><span>What you can send</span></h3><p>Dictate a task, send a receipt photo or attach a contract.</p></div>
+          <div><h3><span>What you can send</span></h3><p>Send text, a photo, voice note or document. Voice transcription requires Deepgram; scanned PDFs need OCR.</p></div>
         </div>
       </div>
 
-      <div class="ink-frame" data-chart>
+      <div class="ink-frame">
         <span class="ink-c ink-tl"></span><span class="ink-c ink-tr"></span><span class="ink-c ink-bl"></span><span class="ink-c ink-br"></span>
         <div class="ink-card">
-          <div class="spending">
-            <div class="spending-head"><strong>₽457</strong><span>Weekly total</span></div>
-            <div class="bars" role="group" aria-label="Weekly expenses"><button type="button" style="--amount:0.24" aria-pressed="false"><span>24</span><i></i><span>Mon</span></button><button type="button" style="--amount:0.96" aria-pressed="false"><span>96</span><i></i><span>Tue</span></button><button type="button" style="--amount:0.43" aria-pressed="false"><span>43</span><i></i><span>Wed</span></button><button type="button" style="--amount:0.69" aria-pressed="false"><span>69</span><i></i><span>Thu</span></button><button type="button" style="--amount:0.55" aria-pressed="false"><span>55</span><i></i><span>Fri</span></button><button type="button" style="--amount:0.8" aria-pressed="false"><span>80</span><i></i><span>Sat</span></button><button type="button" style="--amount:0.9" aria-pressed="false"><span>90</span><i></i><span>Sun</span></button></div>
-          </div>
-          <div><h3>Weekly expenses</h3><p>Sample data. See your spending with <code class="command">/app</code>.</p></div>
+          <div><h3>Your Vault</h3><p>Daily notes and saved tasks stay on your server.</p></div>
+          <div><h3>Ask GigaChat</h3><p>Search your history for a person, project or decision.</p></div>
         </div>
       </div>
     </div>
@@ -486,17 +481,17 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
 </div></section>
 
 <section id="club"><div class="wrap">
-<h2>Group chat recaps</h2><p class="lead">Add GigaFlow to a group. An admin can enable recaps with <code class="command">/recap_on</code>.</p>
+<h2>Connect your tools</h2><p class="lead">GigaChat is the default model. Optional integrations can provide relevant information to your assistant when you configure them.</p>
   <div class="grid g3">
-    <div class="card"><h3>Discussion</h3><p>Use <code class="command">/recap 20</code> to summarize the last 20 messages.</p></div>
-    <div class="card"><h3>Tasks</h3><p>Use <code class="command">/tasks</code> to find tasks and commitments in the last 50 messages.</p></div>
-    <div class="card"><h3>Controls</h3><p>Use <code class="command">/recap_off</code> to disable recaps and delete the group messages stored by the bot.</p></div>
+    <div class="card"><h3>Google Workspace</h3><p>Connect supported Google services to make your calendar, mail and files available in chat. Authorization and setup are required.</p></div>
+    <div class="card"><h3>Telegram</h3><p>The standard bot responds in Telegram chats. An optional personal-account connection requires separate setup and access.</p></div>
+    <div class="card"><h3>Personal and group chats</h3><p><code class="command">/tasks</code> shows saved tasks. In groups, <code class="command">/digest</code> lists open tasks only; it does not summarize chat history.</p></div>
   </div>
 </div>
 </section>
 
 <section id="security"><div class="wrap">
-<h2>Data in the demo bot</h2><p class="lead">Sber services process messages, files and related notes. Use fictional data for testing. Send <code class="command">/demo</code> to activate a sample profile.</p>
+<h2>Your data and GigaChat</h2><p class="lead">Your Vault is stored on your server. To answer, GigaFlow sends relevant prompt and context to the configured model provider; with the default GigaChat provider, those requests are processed by Sber. Voice transcription is sent to Deepgram when configured. Choose another supported provider in configuration if you prefer.</p>
 </div></section>
 </main>
 

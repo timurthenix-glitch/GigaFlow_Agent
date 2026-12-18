@@ -266,27 +266,6 @@ function addMessage(animate) {
   stopDraft();
   const row = originals[next++].cloneNode(true);
   if (row.querySelector('.v7w-day')) bindCalendar(row);
-  const toggle = row.querySelector('.risk-toggle');
-  if (toggle) toggle.onclick = () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    const list = row.querySelector('#risk-list');
-    toggle.setAttribute('aria-expanded', String(open));
-    list.setAttribute('aria-hidden', String(!open));
-    const start = list.getBoundingClientRect().height;
-    const end = open ? list.firstElementChild.scrollHeight : 0;
-    list.getAnimations().forEach(a => a.cancel());
-    list.style.height = end + 'px';
-    const animation = list.animate([{height:start+'px'}, {height:end+'px'}],
-      {duration:reduced.matches ? 0 : 420, easing:'ease-in-out'});
-    function follow() {
-      if (animation.playState === 'idle') return;
-      const extra = row.getBoundingClientRect().bottom - viewport.getBoundingClientRect().bottom + 6;
-      if (extra > 0) viewport.scrollTop += Math.ceil(extra);
-      if (animation.playState !== 'finished') requestAnimationFrame(follow);
-      else if (open) list.style.height = 'auto';
-    }
-    requestAnimationFrame(follow);
-  };
   const time = row.querySelector('time');
   time.prepend(formatTime.format(new Date()));
   appendBubble(row, animate);
@@ -413,13 +392,13 @@ updateThemeButton();
 
 const pipeline = document.querySelector('.pipeline');
 const scenarios = ru ? [
-  ['Задача','Напоминание','Голосовое сообщение из Telegram','В заметках есть проект Марка','«Отправить макеты Марку» · завтра в 10:00'],
-  ['Сумма','Категория','Фото чека из Telegram','Кофе 250 ₽, сэндвич 320 ₽','Подтверди расход в кафе — 570 ₽'],
-  ['Срок','Риски','Файл «Договор.pdf»','Нужно заплатить 10 000 ₽ до 15 января','Пеня за просрочку — 5% в день. Договор продлевается автоматически.']
+  ['Расшифровка','Задача','Голосовое сообщение из Telegram','Для расшифровки нужен настроенный Deepgram','Добавь задачу через /task; список — /tasks'],
+  ['Текст файла','Ответ','PDF или DOCX','GigaChat работает с извлечённым текстом; сканам нужен OCR','Попроси краткое содержание или нужную деталь'],
+  ['Запись','Поиск','Вопрос в Telegram','Подходящие заметки в Vault','GigaChat отвечает по найденному контексту']
 ] : [
-  ['Task','Reminder','Voice note from Telegram','Found Mark’s project in notes','Send Mark the designs tomorrow at 10:00'],
-  ['Total','Category','Receipt photo from Telegram','Coffee for ₽250 and a sandwich for ₽320','Café · ₽570 pending confirmation'],
-  ['Deadline','Risks','Contract.pdf','Payment of ₽10,000 by January 15','5% daily penalty and automatic renewal']
+  ['Transcript','Task','Voice note from Telegram','Voice transcription needs Deepgram configured','Add it with /task; /tasks shows saved items'],
+  ['Extracted text','Answer','PDF or DOCX','GigaChat works with extracted text; scans need OCR','Ask for a summary or a specific detail'],
+  ['Saved note','Search','Question in Telegram','Relevant notes in your Vault','GigaChat answers using matching context']
 ];
 const choices = [...pipeline.querySelectorAll('.pipe-options button')];
 const steps = [...pipeline.querySelectorAll('.pipe-step')];
@@ -578,113 +557,4 @@ document.querySelectorAll('#features details').forEach(details=>{
     };
   });
   reduced.addEventListener('change',()=>motion?.finish());
-});
-
-document.querySelectorAll('.spending').forEach(chart=>{
-  const buttons=[...chart.querySelectorAll('button')];
-  const total=chart.querySelector('strong');
-  const label=chart.querySelector('.spending-head span');
-  const original=[total.textContent,label.textContent];
-  const days=ru ? ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье']
-                : ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  const bars=chart.querySelector('.bars');
-  const values=buttons.map(b=>Number(b.firstElementChild.textContent));
-  const money=n=>ru ? n+' ₽' : '₽'+n;
-  const marker=document.createElement('div');
-  marker.className='playhead';
-  marker.setAttribute('aria-hidden','true');
-  bars.append(marker);
-  const change=document.createElement('small');
-  const pause=document.createElement('button');
-  pause.className='chart-pause';
-  pause.type='button';
-  label.parentElement.append(change,pause);
-  const average=values.reduce((sum,value)=>sum+value,0)/values.length;
-  const baseline=document.createElement('div');
-  baseline.className='average-label';
-  baseline.textContent=(ru?'Среднее за день · ':'Daily average · ')+money(Math.round(average));
-  bars.before(baseline);
-  bars.style.setProperty('--average',average/100);
-  let day=-1, playing=true, onScreen=false, task, drag=null;
-  const phase=n=>((n+.5)*100/7)+'%';
-  let revision=0;
-  function show(n){
-    day=n;
-    const request=++revision;
-    marker.style.left=phase(Math.max(0,n));
-    marker.style.setProperty('--level',values[Math.max(0,n)]/100);
-    marker.classList.toggle('overview',n<0);
-    function arrive(){
-      if(request!==revision) return;
-      if(n>=0) buttons.slice(0,n+1).forEach(b=>b.classList.add('reached'));
-      updateReadout(n);
-    }
-    const travel=marker.getAnimations().find(a=>a.transitionProperty==='left');
-    if(travel && !reduced.matches) travel.finished.then(arrive,()=>{});
-    else arrive();
-  }
-  function updateReadout(n){
-    const delta=n>=0 ? values[n]-Math.round(average) : 0;
-    total.textContent=n<0 ? original[0] : money(values[n]);
-    label.textContent=n<0 ? original[1] : days[n];
-    change.textContent=delta ? (delta>0?'+':'−')+money(Math.abs(delta)) : '';
-    change.title=ru?'Отклонение от среднего за день':'Difference from daily average';
-    change.dataset.down=delta<0;
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-  }
-  function scheduleDay(){
-    clearTimeout(task);
-    pause.hidden=reduced.matches;
-    pause.textContent=playing?'Ⅱ':'▶';
-    pause.setAttribute('aria-label',playing?(ru?'Приостановить график':'Pause chart'):(ru?'Продолжить показ':'Play chart'));
-    if(!onScreen || !playing || reduced.matches || document.hidden) return;
-    task=setTimeout(()=>{
-      show(day===6?-1:day+1);
-      scheduleDay();
-    },day<0?(buttons[0].classList.contains('reached')?1750:550):1750);
-  }
-  function choose(n){
-    playing=false;
-    show(n);
-    scheduleDay();
-  }
-  buttons.forEach((button,i)=>{
-    button.dataset.level=values[i]>average?'over':values[i]<average?'under':'equal';
-
-    button.setAttribute('aria-label',days[i]+', '+money(values[i]));
-    button.onclick=event=>{
-      if(event.detail && drag?.moved) return;
-      choose(!playing && day===i ? -1 : i);
-    };
-  });
-  pause.onclick=()=>{playing=!playing;scheduleDay()};
-  bars.onpointerdown=e=>{
-    if(e.button!==0) return;
-    drag={id:e.pointerId,x:e.clientX,moved:false};
-  };
-  bars.onpointermove=e=>{
-    if(drag?.id!==e.pointerId || !(e.buttons&1)) return;
-    if(!drag.moved && Math.abs(e.clientX-drag.x)<4) return;
-    drag.moved=true;
-    bars.setPointerCapture(e.pointerId);
-    const r=bars.getBoundingClientRect();
-    const n=Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)*7/r.width)));
-    chart.classList.add('scrubbing');
-    if(day!==n || playing) choose(n);
-  };
-  bars.onlostpointercapture=bars.onpointercancel=()=>chart.classList.remove('scrubbing');
-  chart.classList.add('staged');
-  show(-1);
-  new IntersectionObserver(([entry])=>{
-    onScreen=entry.intersectionRatio>=.65;
-    if(!entry.isIntersecting && playing){
-      chart.classList.remove('revealed');
-      buttons.forEach(b=>b.classList.remove('reached'));
-      show(-1);
-    }
-    if(onScreen) chart.classList.add('revealed');
-    scheduleDay();
-  },{threshold:[0,.65]}).observe(chart);
-  document.addEventListener('visibilitychange',scheduleDay);
-  reduced.addEventListener('change',()=>{show(day);scheduleDay()});
 });
