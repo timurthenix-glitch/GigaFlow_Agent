@@ -219,7 +219,7 @@ code.command { font: .9em/1.5 ui-monospace,Consolas,monospace; background:var(--
 .bars button { display:flex; flex-direction:column; justify-content:end; align-items:center; font:500 clamp(11px,1vw,14px) Geologica,sans-serif; color:var(--ink-soft); background:none; border:none; padding:0; cursor:ew-resize; position:relative }
 .bars button span:last-child { height:var(--base); display:flex; align-items:end }
 .bars button span:first-child { height:20px; font-variant-numeric:tabular-nums; position:relative; z-index:1; background:var(--ink-card); padding-inline:3px; border-radius:4px }
-.bars i { width:56%; max-width:36px; height:calc((100% - var(--base) - 20px)*var(--amount)); border-radius:6px 6px 2px 2px; background:linear-gradient(var(--tone,var(--bar)),color-mix(in srgb,var(--tone,var(--bar)) 48%,transparent)); position:relative; transform-origin:bottom }
+.bars i { width:56%; max-width:36px; height:calc((100% - var(--base) - 20px)*var(--amount)); border-radius:6px 6px 2px 2px; background:color-mix(in srgb,var(--tone,var(--bar)) 74%,var(--ink-card)); position:relative; transform-origin:bottom }
 .bars i::after { content:""; position:absolute; inset:0; border-radius:inherit; background:var(--tone,var(--accent)); opacity:0; transition:opacity .4s }
 .bars button:hover i::after { opacity:.48 }
 .bars button[aria-pressed=true] i::after { opacity:1 }
@@ -261,3 +261,48 @@ code.command { font: .9em/1.5 ui-monospace,Consolas,monospace; background:var(--
 }
 .bars button span:first-child { z-index:3 }
 .playhead { z-index:2 }
+
+.v7-screen .v7-wall { display:none }
+.v7-screen { background:linear-gradient(145deg,#132739,#101b29 60%,#192e42) }
+[data-theme=light] .v7-screen { background:linear-gradient(145deg,#d9ebf9,#c4dced 60%,#dcebf6) }
+.v7-screen .v7-header .v7-glass { background:none; box-shadow:none }
+.v7-screen .v7-back svg { stroke:#55adff }
+[data-theme=light] .v7-screen .v7-back svg { stroke:#007aff }
+.v7-screen :is(.v7-edge-top,.v7-edge-bottom) { background:#172838 }
+[data-theme=light] .v7-screen :is(.v7-edge-top,.v7-edge-bottom) { background:#f7fbff }
+.v7-screen .v7-feed .v7-card { background:#1e3347; border-radius:15px 15px 15px 5px }
+.v7-screen .v7-feed .sent { background:#24588a; border-radius:15px 15px 5px 15px }
+[data-theme=light] .v7-screen .v7-feed .v7-card { background:#fff }
+[data-theme=light] .v7-screen .v7-feed .sent { background:#dbf0ff }
+[data-theme=light] .v7-date { background:#56748b; color:#fff }
+.demo-preview { overflow:hidden }
+@media(max-width:1080px){
+  header.nav .nav-links .links {
+    display:block; top:calc(100% + 4px); padding:6px 18px; border:1px solid var(--border);
+    border-radius:22px; background:var(--card); box-shadow:0 12px 30px #0002;
+    visibility:hidden; opacity:0; transform:translateY(-8px) scale(.99); transform-origin:top;
+    transition:opacity .25s,transform .28s,visibility 0s .28s;
+  }
+  header.nav .nav-links .menu-toggle[aria-expanded=true]+.links {
+    visibility:visible; opacity:1; transform:none; transition-delay:0s;
+  }
+}
+.pipe-head strong::before { display:none }
+.pipe-options { background:none; padding:0; gap:5px }
+.pipe-options button { border-radius:10px; border:1px solid var(--border); transition:background .16s,color .16s }
+.pipeline .pipe-options button[aria-pressed=true] { color:var(--bg); background:var(--text); box-shadow:none }
+.pipe-log li { display:flex; gap:9px; align-items:baseline; overflow-wrap:anywhere }
+.pipe-log li::before { flex:none; margin:0 }
+.pipeline,.pipe-map,.pipe-log,.pipe-outs,.pipe-step,.pipe-head { min-width:0 }
+.pipe-step span { overflow-wrap:anywhere; text-align:center }
+@media(max-width:600px){
+  .pipe-map { grid-template-columns:minmax(0,1fr) 4% minmax(0,1fr) 4% minmax(0,1fr);padding-inline:7px }
+  .pipe-outs { grid-template-columns:repeat(3,minmax(0,1fr));gap:4px }
+  .pipe-outs .pipe-step { padding-inline:1px }
+  .pipe-log ol { min-height:144px }
+}
+.bars::after { z-index:0 }
+.bars i { z-index:1; border-radius:5px }
+.bars i::after { border-radius:inherit }
+.bars button[aria-pressed=true] i { box-shadow:0 0 0 2px var(--ink-card),0 0 0 3px var(--tone) }
+@media(prefers-reduced-motion:reduce){header.nav .nav-links .links{transition:none}}

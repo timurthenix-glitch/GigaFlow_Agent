@@ -112,7 +112,13 @@ function fitDraft(){
   draft.style.height=lines*line+'px';
   resizeComposer((lines-1)*line,atBottom);
 }
-draft.addEventListener('input',fitDraft);
+draft.addEventListener('beforeinput',event=>{
+  if(!draft.value.trim() && ['insertLineBreak','insertParagraph'].includes(event.inputType)) event.preventDefault();
+});
+draft.addEventListener('input',()=>{
+  if(!draft.value.trim() && draft.value.includes('\n')) draft.value='';
+  fitDraft();
+});
 new ResizeObserver(fitDraft).observe(device);
 let draftTimer;
 function stopDraft() {
@@ -150,27 +156,46 @@ draft.addEventListener('focus',()=>{
 draft.addEventListener('blur',()=>schedule(1800));
 let savedScroll = 0;
 const panelHome = panel.parentNode;
+let previewFrame;
 function showPreview(active) {
-  if (active && panel.hidden) savedScroll = viewport.scrollTop;
+  cancelAnimationFrame(previewFrame);
+  if (active && panel.hidden) savedScroll=viewport.scrollTop;
   stopDraft();
   clearTimeout(timer);
   setTyping(false);
-  panel.hidden = !active;
-  triggers.forEach(button => button.setAttribute('aria-expanded', String(button === active)));
-  if (active) {
-    panel.querySelectorAll('section').forEach(section => section.hidden = section.id !== active.dataset.preview);
+  const from=panel.offsetHeight;
+  const opacity=panel.hidden?0:Number(getComputedStyle(panel).opacity);
+  const initialScroll=viewport.scrollTop;
+  triggers.forEach(button=>button.setAttribute('aria-expanded',String(button===active)));
+  if(active){
+    panel.hidden=false;
+    panel.querySelectorAll('section').forEach(section=>section.hidden=section.id!==active.dataset.preview);
     feed.append(panel);
-    viewport.scrollTop = viewport.scrollHeight;
-    if (!reduced.matches) panel.animate(
-      [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],
-      {duration:280,easing:'ease-out'}
-    );
-  } else {
-    panelHome.append(panel);
-    viewport.scrollTop = savedScroll;
-    schedule(1800);
   }
+  const to=active?panel.querySelector('section:not([hidden])').offsetHeight:0;
+  const start=performance.now();
+  function draw(now){
+    const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/320));
+    const k=t*t*(3-2*t);
+    const height=from+(to-from)*k;
+    panel.style.height=height+'px';
+    panel.style.marginTop=10*Math.min(1,height/Math.max(from,to,1))+'px';
+    panel.style.opacity=opacity+((active?1:0)-opacity)*k;
+    viewport.scrollTop=active?viewport.scrollHeight:initialScroll+(savedScroll-initialScroll)*k;
+    if(t<1){previewFrame=requestAnimationFrame(draw);return}
+    panel.hidden=!active;
+    panel.style.cssText='';
+    if(!active){
+      panelHome.append(panel);
+      viewport.scrollTop=savedScroll;
+      schedule(1800);
+    }
+  }
+  draw(start);
 }
+viewport.addEventListener('click',event=>{
+  if(!panel.hidden && !panel.contains(event.target)) showPreview(null);
+});
 triggers.forEach(button => button.onclick = () => showPreview(button.getAttribute('aria-expanded') === 'true' ? null : button));
 panel.addEventListener('click',event=>{
   if(event.target===panel || event.target.closest('button')) showPreview(null);
@@ -389,8 +414,8 @@ updateThemeButton();
 const pipeline = document.querySelector('.pipeline');
 const scenarios = ru ? [
   ['Задача','Напоминание','Голосовое сообщение из Telegram','В заметках есть проект Марка','«Отправить макеты Марку» · завтра в 10:00'],
-  ['Сумма','Категория','Фото чека из Telegram','Кофе за 250 ₽ и сэндвич за 320 ₽','Подтверди расход в кафе на сумму 570 ₽'],
-  ['Срок','Риски','Файл «Договор.pdf»','Нужно заплатить 10 000 ₽ до 15 января','Пеня за просрочку — 5% в день. Договор продлевается автоматически.']
+  ['Сумма','Категория','Фото чека из Telegram','Кофе 250 ₽, сэндвич 320 ₽','Подтверди расход в кафе — 570 ₽'],
+  ['Срок','Риски','Файл «Договор.pdf»','Нужно заплатить 10 000 ₽ до 15 января','Пеня за просрочку — 5% в день. Договор продлевается автоматически.']
 ] : [
   ['Task','Reminder','Voice note from Telegram','Found Mark’s project in notes','Send Mark the designs tomorrow at 10:00'],
   ['Total','Category','Receipt photo from Telegram','Coffee for ₽250 and a sandwich for ₽320','Café · ₽570 pending confirmation'],
@@ -461,7 +486,7 @@ function paint(t) {
     steps.forEach((step,i)=>step.classList.toggle('active',stage===3?i>=3:i===stage));
     while(logList.children.length < [1,1,2,3][stage]) {
       const line=document.createElement('li');
-      line.textContent=scenarios[scenario][2+logList.children.length];
+      line.textContent=scenarios[scenario][2+logList.children.length].replace(/(\d) (?=₽|%)/g,'$1\u00a0');
       logList.append(line);
     }
   }
@@ -511,7 +536,10 @@ function syncPipeline() {
   if(running || (inView && !document.hidden && (pending!==null || fade<1))) frame=requestAnimationFrame(tick);
 }
 function restart(index) {
-  pending=index;
+  pending=null;
+  selectScene(index);
+  elapsed=paused?3500:0;
+  setFade(.65);
   syncPipeline();
 }
 pauseButton.onclick=()=>{paused=!paused;syncPipeline()};
