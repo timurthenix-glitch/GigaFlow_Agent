@@ -1,18 +1,22 @@
 const canvas = document.querySelector('.sculpture');
+const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = Math.round(1000 * pixelRatio);
+canvas.height = canvas.width;
 const context = canvas.getContext('2d');
 
 // Sweep a sphere along the knot. The nearest surface at each pixel determines
 // both the overlap and the normal used to reflect the studio lights.
 function drawKnot() {
   const size = canvas.width;
+  const scale = size / 1000;
   const depth = new Float32Array(size * size);
-  const radius = 77;
+  const radius = 77 * scale;
   for (let i = 0; i < 1100; i++) {
     const a = i * Math.PI * 2 / 1100;
-    const distance = 238 + 104 * Math.cos(3 * a);
-    const cx = 475 + distance * Math.cos(2 * a - .32);
-    const cy = 520 + distance * Math.sin(2 * a - .32);
-    const cz = 245 + 128 * Math.sin(3 * a);
+    const distance = (238 + 104 * Math.cos(3 * a)) * scale;
+    const cx = (475 + distance / scale * Math.cos(2 * a - .32)) * scale;
+    const cy = (520 + distance / scale * Math.sin(2 * a - .32)) * scale;
+    const cz = (245 + 128 * Math.sin(3 * a)) * scale;
     for (let y = Math.ceil(cy - radius); y <= cy + radius; y++) {
       const span = radius ** 2 - (y - cy) ** 2;
       const half = Math.sqrt(span);
@@ -24,16 +28,17 @@ function drawKnot() {
     }
   }
   const pixels = context.createImageData(size, size);
+  const sampleStep = Math.max(2, Math.round(2 * scale));
   for (let i = 0; i < depth.length; i++) {
     if (!depth[i]) continue;
-    const dx = (depth[i - 2] - depth[i + 2]) / 4;
-    const dy = (depth[i - 2 * size] - depth[i + 2 * size]) / 4;
+    const dx = (depth[i - sampleStep] - depth[i + sampleStep]) / (2 * sampleStep);
+    const dy = (depth[i - sampleStep * size] - depth[i + sampleStep * size]) / (2 * sampleStep);
     const nz = 1 / Math.sqrt(1 + dx * dx + dy * dy);
     const reflection = 2 * nz * nz * (.42 * dx + .83 * dy + .34) - .34;
     const highlight = Math.exp(-(((reflection + .48) / .32) ** 2));
     const strip = Math.exp(-(((reflection - .55) / .14) ** 2));
     const rim = Math.pow(1 - nz, 2);
-    const light = (35 + 210 * highlight + 162 * strip + 140 * rim) * (.49 + depth[i] / 720);
+    const light = (35 + 210 * highlight + 162 * strip + 140 * rim) * (.49 + depth[i] / (720 * scale));
     pixels.data.set([light * .94, light, light * 1.07 + 5, 255], i * 4);
   }
   context.putImageData(pixels, 0, 0);
@@ -164,15 +169,15 @@ function showPreview(active) {
   clearTimeout(timer);
   setTyping(false);
   const from=panel.offsetHeight;
-  const opacity=panel.hidden?0:Number(getComputedStyle(panel).opacity);
+  const opacity=active?Math.max(.85,panel.hidden?0:Number(getComputedStyle(panel).opacity)):Number(getComputedStyle(panel).opacity);
   const initialScroll=viewport.scrollTop;
   triggers.forEach(button=>button.setAttribute('aria-expanded',String(button===active)));
   if(active){
     panel.hidden=false;
-    panel.querySelectorAll('section').forEach(section=>section.hidden=section.id!==active.dataset.preview);
+    panel.querySelectorAll('[data-preview-content]').forEach(section=>section.hidden=section.id!==active.dataset.preview);
     feed.append(panel);
   }
-  const to=active?panel.querySelector('section:not([hidden])').offsetHeight:0;
+  const to=active?panel.querySelector('[data-preview-content]:not([hidden])').offsetHeight:0;
   const start=performance.now();
   function draw(now){
     const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/320));
@@ -221,7 +226,7 @@ function appendBubble(node, animate) {
   const easing = 'cubic-bezier(.22,.61,.36,1)';
   feed.animate([{transform:'translateY('+offset+'px)'},{transform:'translateY(0)'}],
     {duration, easing});
-  node.animate([{opacity:0},{opacity:1}], {duration,easing});
+  node.animate([{opacity:.85},{opacity:1}], {duration,easing});
 }
 const thinking = document.createElement('div');
 thinking.className = 'v7-thinking';
@@ -374,6 +379,54 @@ function highlightLink(event) {
 }
 links.addEventListener('pointerover', highlightLink);
 links.addEventListener('focusin', highlightLink);
+const sectionLinks = [...links.querySelectorAll('a[href^="#"]')];
+const sectionTargets = sectionLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+function updateActiveSection() {
+  const active = sectionTargets
+    .map(section => ({section, top: section.getBoundingClientRect().top, bottom: section.getBoundingClientRect().bottom}))
+    .filter(item => item.bottom > 92 && item.top < innerHeight * .42)
+    .sort((a, b) => Math.abs(a.top - 92) - Math.abs(b.top - 92))[0];
+  if (!active && window.scrollY < 120) {
+    links.classList.remove('has-active');
+    sectionLinks.forEach(link => link.removeAttribute('aria-current'));
+    return;
+  }
+  if (!active) return;
+  const current = sectionLinks.find(link => link.hash === '#'+active.section.id);
+  sectionLinks.forEach(link => {
+    if (link === current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  if (current && matchMedia('(min-width: 1081px)').matches) {
+    links.classList.add('has-active');
+    links.style.setProperty('--lens-width', (current.offsetWidth + 20)+'px');
+    links.style.setProperty('--lens-x', (current.offsetLeft - 10)+'px');
+  }
+}
+const activeSectionObserver = new IntersectionObserver(updateActiveSection, {
+  rootMargin: '-92px 0px -58% 0px',
+  threshold: 0
+});
+sectionTargets.forEach(section => activeSectionObserver.observe(section));
+window.addEventListener('resize', updateActiveSection, {passive:true});
+updateActiveSection();
+
+if (matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll('#features .card').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const bounds = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', (event.clientX - bounds.left)+'px');
+      card.style.setProperty('--spot-y', (event.clientY - bounds.top)+'px');
+    }, {passive:true});
+  });
+}
+const yearLabel = document.querySelector('[data-current-year]');
+if (yearLabel) yearLabel.textContent = String(new Date().getFullYear());
+const hero = document.querySelector('.hero');
+new IntersectionObserver(([entry]) => hero.classList.toggle('is-visible',entry.isIntersecting), {threshold:.01}).observe(hero);
+document.querySelectorAll('.trust-panel').forEach(panel => {
+  new IntersectionObserver(([entry]) => panel.classList.toggle('is-visible',entry.isIntersecting), {threshold:.01}).observe(panel);
+});
 
 const themeSwitch = document.querySelector('.theme-switch');
 function updateThemeButton() {
@@ -400,9 +453,19 @@ const scenarios = ru ? [
   ['Extracted text','Answer','PDF or DOCX','GigaChat works with extracted text; scans need OCR','Ask for a summary or a specific detail'],
   ['Saved note','Search','Question in Telegram','Relevant notes in your Vault','GigaChat answers using matching context']
 ];
+const executionEvents = ru ? [
+  [['00:00','Голосовое принято'],['00:01','Текст извлечён'],['00:02','Задача добавлена в пример']],
+  [['00:00','Файл получен'],['00:01','Текст извлечён'],['00:02','Ответ найден в тексте']],
+  [['00:00','Вопрос принят'],['00:01','Подходящие записи найдены'],['00:02','Ответ собран по контексту']]
+] : [
+  [['00:00','Voice note received'],['00:01','Transcript extracted'],['00:02','Task added to example']],
+  [['00:00','File received'],['00:01','Text extracted'],['00:02','Answer found in document']],
+  [['00:00','Question received'],['00:01','Matching notes found'],['00:02','Answer assembled from context']]
+];
 const choices = [...pipeline.querySelectorAll('.pipe-options button')];
 const steps = [...pipeline.querySelectorAll('.pipe-step')];
 const logList = pipeline.querySelector('ol');
+const executionList = pipeline.closest('.ink-bento').querySelector('.execution-log ol');
 const pauseButton = pipeline.querySelector('.play-toggle');
 const rails = [...pipeline.querySelectorAll('.pipe-map>i')];
 const fork = pipeline.querySelector('.branches');
@@ -436,17 +499,13 @@ function layoutFork() {
 }
 new ResizeObserver(layoutFork).observe(fork);
 const symbols = [
-  ['M4 5h16v15H4zM8 12l3 3 5-6','M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20h4'],
-  ['M8 21V4h6a5 5 0 0 1 0 10H5M5 17h10','M3 3h9l10 10-9 9L3 12zM8 7v2'],
-  ['M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M12 3 2 21h20zM12 9v5M12 17v1']
+  ['M2 10v4M6 6v12M10 3v18M14 7v10M18 5v14M22 10v4','M5 4h14v17H5zM9 4V2h6v2M8 12l2 2 5-5'],
+  ['M6 3h12v18H6zM9 8h6M9 12h6M9 16h4','M3 5h18v12H9l-6 4zM8 9h8M8 13h5'],
+  ['M6 3h12v18l-6-4-6 4z','M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12M15.5 15.5 21 21']
 ];
 let scenario=0, elapsed=0, last=0, frame=0, stage=-1, inView=false, paused=false;
 const duration=6100;
-let pending=null, fade=1;
-function setFade(value) {
-  fade=value;
-  pipeline.style.setProperty('--fade',value*value*(3-2*value));
-}
+let pending=null;
 const clamp=n=>Math.max(0,Math.min(1,n));
 function selectScene(index) {
   scenario=index;
@@ -457,6 +516,13 @@ function selectScene(index) {
     steps[i+3].querySelector('span').textContent=scenarios[index][i];
   });
   logList.replaceChildren();
+  executionList.replaceChildren(...executionEvents[index].map(([stamp,label]) => {
+    const line=document.createElement('li');
+    const time=document.createElement('time');
+    time.textContent=stamp;
+    line.append(time,document.createTextNode(label));
+    return line;
+  }));
 }
 function paint(t) {
   const next=t<1100?0:t<2200?1:t<3500?2:3;
@@ -481,44 +547,39 @@ function paint(t) {
 function tick(now) {
   const delta=last?Math.min(64,now-last):0;
   if(pending!==null) {
-    setFade(Math.max(0,fade-delta/360));
-    if(!fade) {
-      selectScene(pending);
-      pending=null;
-      elapsed=0;
-      if(paused) elapsed=3500;
-      paint(elapsed);
-    }
-  } else if(fade<1) setFade(Math.min(1,fade+delta/420));
-  else if(!paused) elapsed+=delta;
+    selectScene(pending);
+    pending=null;
+    elapsed=paused?3500:0;
+    paint(elapsed);
+  }
+  if(!paused) elapsed+=delta;
   last=now;
   if(elapsed>=duration) {
     pending=(scenario+1)%choices.length;
   }
   if(!paused) paint(elapsed);
-  if(!paused || pending!==null || fade<1) frame=requestAnimationFrame(tick);
+  if(!paused || pending!==null) frame=requestAnimationFrame(tick);
 }
 function syncPipeline() {
   cancelAnimationFrame(frame);
   last=0;
   pauseButton.hidden=reduced.matches;
   pauseButton.textContent=paused?(ru?'Продолжить':'Resume'):(ru?'Пауза':'Pause');
+  pauseButton.setAttribute('aria-label',paused?(ru?'Продолжить анимацию':'Resume animation'):(ru?'Приостановить анимацию':'Pause animation'));
   const running=inView && !document.hidden && !paused && !reduced.matches;
   pipeline.classList.toggle('running',running);
   if(reduced.matches) {
     if(pending!==null) selectScene(pending);
     pending=null;
-    setFade(1);
     elapsed=3500;
   }
   paint(elapsed);
-  if(running || (inView && !document.hidden && (pending!==null || fade<1))) frame=requestAnimationFrame(tick);
+  if(running || (inView && !document.hidden && pending!==null)) frame=requestAnimationFrame(tick);
 }
 function restart(index) {
   pending=null;
   selectScene(index);
   elapsed=paused?3500:0;
-  setFade(.65);
   syncPipeline();
 }
 pauseButton.onclick=()=>{paused=!paused;syncPipeline()};
@@ -547,7 +608,7 @@ document.querySelectorAll('#features details').forEach(details=>{
     details.open=true;
     const height=content.offsetHeight;
     motion=content.animate([
-      {height:'0px',marginTop:'0px',opacity:0,transform:'translateY(-5px)'},
+      {height:'0px',marginTop:'0px',opacity:.85,transform:'translateY(-5px)'},
       {height:height+'px',marginTop:getComputedStyle(content).marginTop,opacity:1,transform:'translateY(0)'}
     ],{duration:480,easing:'cubic-bezier(.4,0,.6,1)',direction:opening?'normal':'reverse'});
     const current=motion;

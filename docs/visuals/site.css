@@ -34,7 +34,7 @@ h2{letter-spacing:-.045em;font-weight:700}
  .nav-in{height:auto;min-height:96px;padding-block:12px 46px;position:relative}
  .links{position:absolute;bottom:8px;left:20px;right:20px;overflow-x:auto;white-space:nowrap;gap:20px;scrollbar-width:none}
  .nav-links .links a:not(.keep){display:block}
- section,#features{scroll-margin-top:112px}
+ section,#features{scroll-margin-top:92px}
  .hero-in{padding-block:54px}
  .sub{font-size:18px}
 }
@@ -170,7 +170,7 @@ h2{letter-spacing:-.045em;font-weight:700}
 .profile small { display: block; color: #a0afbd; font-weight: 500; }
 .profile svg:last-child { margin-left: auto; }
 .conversation { padding: 13px 12px; min-height: 406px; background: radial-gradient(ellipse at 100% 0,#213345,transparent),#0c1119; }
-.conversation > span { display: table; margin: 0 auto 12px; color: #c1cbd6; font-size: 11px; }
+.conversation > span { display: table; margin: 0 auto 12px; color: #c1cbd6; font-size: 12px; }
 .thread p { background: #262f3c; padding: 10px 12px; width: fit-content; max-width: 92%; border-radius: 15px 15px 15px 4px; margin-bottom: 10px; white-space: pre-line; }
 .thread .outgoing { background: #245680; margin-left: auto; border-radius: 15px 15px 4px 15px; }
 .thread b { display: block; color: #99d4ff; margin-bottom: 4px; }
@@ -445,7 +445,7 @@ footer,.f-note { color: var(--muted); }
     font-size: 17px;
     color: var(--text);
   }
-  section, #features { scroll-margin-top: 16px; }
+  section, #features { scroll-margin-top: 92px; }
 }
 @media (max-width: 760px) {
   :root { --gutter: clamp(16px, 5vw, 28px); }
@@ -524,7 +524,7 @@ footer,.f-note { color: var(--muted); }
 .thread b { color: #95d3ff; }
 .thread time {
   float: right;
-  font-size: 10px;
+  font-size: 12px;
   color: #b4c1cf;
   margin: 5px 0 -2px 10px;
 }
@@ -541,7 +541,7 @@ footer,.f-note { color: var(--muted); }
 }
 .file-title { font-weight: 500; }
 .file-title small { display: block; font-weight: 350; color: #c2e4ff; }
-.wave { display: flex; height: 36px; gap: 1.5px; align-items: center; font-size: 11px; color: #d4edff; }
+.wave { display: flex; height: 36px; gap: 1.5px; align-items: center; font-size: 12px; color: #d4edff; }
 .wave i { width: 2.5px; border-radius: 4px; background: currentColor; }
 .wave i:last-child { margin-right: 4px; }
 .scenarios { background: #191e26; gap: 5px; }
@@ -577,7 +577,7 @@ footer,.f-note { color: var(--muted); }
 
 .showcase .sculpture { filter:grayscale(1) blur(3px); opacity:.55 }
 .showcase::before {
-  content:""; position:absolute; inset:0 -16%; z-index:-2;
+  content:""; position:absolute; inset:0; z-index:-2;
   background:radial-gradient(ellipse closest-side,#30354299,transparent);
   pointer-events:none;
 }
@@ -633,7 +633,7 @@ header.nav { position:sticky; top:0; z-index:30; background:transparent; backdro
 }
 .nav .nav-in::before { opacity:var(--glass-progress,0) }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-main section[id] { scroll-margin-top:90px }
+main section[id] { scroll-margin-top:92px }
 @media(min-width:1081px){
   .nav .links { position:relative; isolation:isolate }
   .nav .links::before {
@@ -655,3 +655,93 @@ main section[id] { scroll-margin-top:90px }
   .nav-in .nav-links { margin-left:32px }
   .nav-in .links { margin:0 auto 0 0; gap:24px }
 }
+
+.hero { overflow-x: clip; overflow-y: visible; }
+header.nav {
+  background: var(--bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.btn:not(.primary) { border-color: #727f91; }
+.btn, .intro .cta .btn { border-radius: 12px; }
+#memory .rows, #memory .row { border-color: #7f8a99; }
+#features .grid { overflow: visible; }
+#features .card { overflow: visible; }
+#features .card:has(details[open]) { z-index: 2; }
+#features details { position: relative; }
+#features summary { min-height: 44px; }
+#features details p {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto;
+  z-index: 1;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 12px 28px #0005;
+}
+#features .card:nth-child(3n+1),
+#features .card:nth-child(3n) { padding-inline: var(--cell-pad); }
+@media(min-width:761px) and (max-width:1080px) {
+  #features .card:nth-child(odd),
+  #features .card:nth-child(even) { padding-inline: var(--cell-pad); }
+}
+@media(min-width:761px) {
+  #features .grid { gap: 0; border-top: 1px solid var(--border); }
+  #features .card {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+  }
+}
+.nav-in .brand, .nav-in .lang, .nav-in .nav-gh, .nav-in .theme-switch {
+  min-width: 44px;
+  min-height: 44px;
+}
+.nav-in .brand { display: inline-flex; align-items: center; }
+.nav-in .nav-links .links a { min-height: 44px; padding-block: 10px; }
+.theme-switch, .nav-gh, .menu-toggle, .pipe-options button,
+.pipe-log button, code.command, .v7-clip, .v7-mic {
+  border-radius: 12px;
+}
+.chart-pause { width: 44px; height: 44px; border-radius: 12px; }
+.menu-toggle { border: 0; }
+.pipe-link { min-height: 44px; padding-block: 8px; }
+.pipe-options button { min-height: 44px; font-weight: 500; }
+.pipe-log button { min-height: 44px; }
+.pipe-log .play-toggle { min-width: 126px; }
+.pipe-log .rerun svg { width: 16px; height: 16px; flex: none; }
+.rerun { font-weight: 600; }
+.pipe-outs span, .pipe-outs svg, .pipe-log ol, .branches .trace {
+  opacity: max(.85, var(--fade, 1));
+}
+.pipe-log li { animation: none; }
+.ink-card h3, #features .card h3, #club .card h3 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.ink-frame > .ink-card { flex: 0 0 auto; }
+.showcase .sculpture { filter: grayscale(1); }
+code.command { padding-right: .12em; }
+.pipe-options button, .rerun, .play-toggle { font-weight: 500; }
+.site-footer {
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+.site-footer .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.site-footer a { min-height: 44px; display: inline-flex; align-items: center; }
+@media(max-width:600px) {
+  .site-footer .wrap { flex-wrap: wrap; }
+}
+@media(max-width:760px) {
+  #features .card h3, #club .card h3 { font-size: 19px; }
+}
+main section[id] { scroll-margin-top: 92px; }
