@@ -794,25 +794,28 @@ legend {
 }
 .choice-check {
   position: absolute;
-  top: 13px;
-  right: 13px;
-  width: 24px;
-  height: 24px;
+  top: 14px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--surface-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.6px var(--line-strong);
   color: transparent;
   display: grid;
   place-items: center;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .choice-check .icon {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 .choice-card[aria-pressed="true"] .choice-check {
   background: var(--radio-on-bg);
+  box-shadow: none;
   color: var(--radio-on-ink);
 }
 .stepper-card {
@@ -834,19 +837,49 @@ legend {
   letter-spacing: 0.005em;
 }
 .stepper-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
+  padding-inline: 12px;
 }
 .stepper-row .step-btn {
   width: 48px;
   height: 48px;
 }
-.big-input {
-  width: 118px;
+.stepper-value {
+  --numeric-size: 38px;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: center;
+  justify-self: center;
+  column-gap: 6px;
   min-width: 0;
+  max-width: 100%;
+}
+.stepper-value::before,
+.metric-value::before {
+  content: attr(data-fit);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: var(--numeric-size);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stepper-value .unit {
+  grid-area: 1 / 2;
+}
+.big-input {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 2ch;
   padding: 2px 0;
   border: 0;
   background: transparent;
@@ -880,7 +913,7 @@ legend {
   margin-top: 18px;
 }
 .metric-card {
-  padding: 16px 10px 15px;
+  padding: 16px 10px;
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
@@ -904,19 +937,22 @@ legend {
   color: var(--lime-deep);
 }
 .metric-value {
-  display: flex;
+  --numeric-size: 30px;
+  display: grid;
+  grid-template-columns: auto auto;
   align-items: baseline;
   justify-content: center;
-  gap: 3px;
+  column-gap: 3px;
   width: 100%;
 }
 .metric-value input {
-  width: 88px;
-  min-width: 0;
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 2ch;
   padding: 2px 0;
   border: 0;
   background: transparent;
-  text-align: right;
+  text-align: center;
   font-family: var(--font-display);
   font-size: 30px;
   line-height: 1.15;
@@ -932,6 +968,7 @@ legend {
   outline-offset: 2px;
 }
 .metric-value .unit {
+  grid-area: 1 / 2;
   font-size: 12.5px;
 }
 .metric-steppers {
@@ -1186,7 +1223,7 @@ legend {
   white-space: nowrap;
 }
 .breakdown-note {
-  margin: 11px 2px 0;
+  margin: 11px 0 0;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.5;
@@ -2422,7 +2459,7 @@ dialog.sheet::backdrop {
   margin-top: 1px;
 }
 .form-hint {
-  margin: 7px 2px 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.45;

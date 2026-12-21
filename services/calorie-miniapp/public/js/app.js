@@ -603,8 +603,10 @@ function onboardingStepMarkup() {
             <span class="field-label" id="ob-age-label">Возраст</span>
             <div class="stepper-row">
               ${stepperNumberButton("age", -1, "Уменьшить возраст")}
-              <input class="big-input" id="ob-age" type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-ob-field="age" value="${escapeHtml(formatEditable(d.age))}" aria-labelledby="ob-age-label">
-              <span class="unit">лет</span>
+              <span class="stepper-value" data-fit="${escapeHtml(formatEditable(d.age))}">
+                <input class="big-input" id="ob-age" type="text" size="1" inputmode="numeric" maxlength="3" autocomplete="off" data-ob-field="age" value="${escapeHtml(formatEditable(d.age))}" aria-labelledby="ob-age-label">
+                <span class="unit">лет</span>
+              </span>
               ${stepperNumberButton("age", 1, "Увеличить возраст")}
             </div>
           </div>
@@ -620,8 +622,8 @@ function onboardingStepMarkup() {
           <div class="metric-grid">
             <div class="metric-card">
               <span class="metric-name">${icon("ruler")}Рост</span>
-              <div class="metric-value">
-                <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-ob-field="heightCm" value="${escapeHtml(formatEditable(d.heightCm))}" aria-label="Рост, сантиметры">
+              <div class="metric-value" data-fit="${escapeHtml(formatEditable(d.heightCm))}">
+                <input type="text" size="1" inputmode="numeric" maxlength="3" autocomplete="off" data-ob-field="heightCm" value="${escapeHtml(formatEditable(d.heightCm))}" aria-label="Рост, сантиметры">
                 <span class="unit">см</span>
               </div>
               <div class="metric-steppers">
@@ -631,8 +633,8 @@ function onboardingStepMarkup() {
             </div>
             <div class="metric-card">
               <span class="metric-name">${icon("scales")}Вес</span>
-              <div class="metric-value">
-                <input type="text" inputmode="decimal" maxlength="5" autocomplete="off" data-ob-field="weightKg" value="${escapeHtml(formatEditable(d.weightKg))}" aria-label="Вес, килограммы">
+              <div class="metric-value" data-fit="${escapeHtml(formatEditable(d.weightKg))}">
+                <input type="text" size="1" inputmode="decimal" maxlength="5" autocomplete="off" data-ob-field="weightKg" value="${escapeHtml(formatEditable(d.weightKg))}" aria-label="Вес, килограммы">
                 <span class="unit">кг</span>
               </div>
               <div class="metric-steppers">
@@ -796,6 +798,11 @@ function obNormalizeField(field, raw) {
   return text;
 }
 
+function syncFitValue(input) {
+  const value = input.closest(".stepper-value, .metric-value");
+  if (value) value.dataset.fit = input.value;
+}
+
 function obStepNumber(field, delta) {
   const ob = state.ob;
   if (!ob) return;
@@ -817,7 +824,10 @@ function obStepNumber(field, delta) {
   else return;
   d[field] = field === "weightKg" ? Math.round(next * 10) / 10 : next;
   const input = appEl.querySelector(`[data-ob-field="${field}"]`);
-  if (input) input.value = formatEditable(d[field]);
+  if (input) {
+    input.value = formatEditable(d[field]);
+    syncFitValue(input);
+  }
   saveDraft();
   updateOnboardingCta();
   haptic("selection");
@@ -3265,6 +3275,7 @@ function handleDocumentInput(event) {
     )
       target.value = normalized;
     ob.data[field] = normalized;
+    syncFitValue(target);
     saveDraft();
     updateOnboardingCta();
     return;
@@ -3330,6 +3341,7 @@ function handleDocumentFocusOut(event) {
       if (normalized === "") return;
       target.value = normalized;
       state.ob.data[field] = normalized;
+      syncFitValue(target);
       saveDraft();
       updateOnboardingCta();
     }
