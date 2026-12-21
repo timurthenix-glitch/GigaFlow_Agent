@@ -2034,11 +2034,13 @@ function productCardMarkup(product, code) {
   const sourceLabel =
     product?.source === "openfoodfacts"
       ? "Open Food Facts"
-      : product?.source === "barcode-list"
-        ? "barcode-list.ru"
-        : product?.source === "custom"
-          ? "Ваш сохранённый продукт"
-          : "";
+      : product?.source === "national-catalog"
+        ? "Национальный каталог"
+        : product?.source === "barcode-list"
+          ? "barcode-list.ru"
+          : product?.source === "custom"
+            ? "Ваш сохранённый продукт"
+            : "";
   const thumb = product?.imageUrl
     ? `<img src="${escapeHtml(product.imageUrl)}" alt="" referrerpolicy="no-referrer">`
     : icon("bowl-food");
@@ -2095,7 +2097,7 @@ function barcodeDialogMarkup() {
       <div class="looking-panel" role="status">
         <span class="spinner dark" aria-hidden="true"></span>
         <b>Смотрим в базу продуктов…</b>
-        <span>Open Food Facts и barcode-list.ru</span>
+        <span>Open Food Facts, barcode-list.ru и Национальный каталог</span>
       </div>
       <div class="analysis-actions"><button class="link-btn" type="button" data-action="dialog-close">Отменить</button></div>`;
   }

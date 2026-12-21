@@ -186,6 +186,32 @@ await test("ProductService: OFF 404 → barcode-list.ru даёт названи�
   assert.equal(calls.length, 2);
 });
 
+await test("ProductService: проверенная карточка находит продукт, которого нет в открытых базах", async () => {
+  const calls: string[] = [];
+  const service = new ProductService({
+    barcodeListMinIntervalMs: 0,
+    fetchImpl: fakeFetch(
+      {
+        "openfoodfacts.org": () => new Response("{}", { status: 404 }),
+      },
+      calls,
+    ),
+  });
+  const result = await service.lookup("4606791006519");
+  assert.equal(result.found, true);
+  assert.equal(result.name, "Кола без сахара");
+  assert.equal(result.brand, "FUN UP");
+  assert.deepEqual(result.per100, { kcal: 0.4, protein: 0, fat: 0, carbs: 0 });
+  assert.equal(result.hasNutrition, true);
+  assert.equal(result.needsNutrition, false);
+  assert.equal(result.source, "national-catalog");
+  assert.deepEqual(
+    calls.map((url) => new URL(url).hostname),
+    ["world.openfoodfacts.org"],
+    "при наличии проверенной карточки не нужно ждать медленный barcode-list.ru",
+  );
+});
+
 await test("ProductService: OFF без КБЖУ дополняется названием с barcode-list.ru", async () => {
   const service = new ProductService({
     barcodeListMinIntervalMs: 0,

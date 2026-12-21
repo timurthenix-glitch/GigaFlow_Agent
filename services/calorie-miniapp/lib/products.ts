@@ -1,4 +1,5 @@
 import { badRequest } from "./errors.ts";
+import { knownProductByBarcode } from "./known-products.ts";
 import { round1 } from "./nutrition.ts";
 import { cleanInline } from "./text.ts";
 import type { Per100, ProductLookup, StoredProduct } from "./types.ts";
@@ -365,7 +366,8 @@ export class ProductService {
 
   /**
    * Ищет продукт по штрихкоду. Сначала — сохранённый пользователем продукт,
-   * затем Open Food Facts (там есть КБЖУ), затем barcode-list.ru (только название).
+   * затем Open Food Facts (там есть КБЖУ), затем проверенная локальная карточка,
+   * затем barcode-list.ru (только название).
    */
   async lookup(
     codeInput: unknown,
@@ -383,28 +385,36 @@ export class ProductService {
     if (off && !off.needsNutrition) {
       result = off;
     } else {
-      const listName = await this.fetchBarcodeList(code);
-      if (off) {
+      const known = knownProductByBarcode(code);
+      if (known?.hasNutrition) {
         result = {
-          ...off,
-          name: listName ?? off.name,
-          needsNutrition: !off.hasNutrition,
-        };
-      } else if (listName) {
-        result = {
-          found: true,
-          code,
-          name: listName,
-          brand: null,
-          imageUrl: null,
-          per100: null,
-          hasNutrition: false,
-          needsNutrition: true,
-          servingGrams: null,
-          source: "barcode-list",
+          ...known,
+          imageUrl: known.imageUrl ?? off?.imageUrl ?? null,
         };
       } else {
-        result = { found: false, code };
+        const listName = await this.fetchBarcodeList(code);
+        if (off) {
+          result = {
+            ...off,
+            name: listName ?? off.name,
+            needsNutrition: !off.hasNutrition,
+          };
+        } else if (listName) {
+          result = {
+            found: true,
+            code,
+            name: listName,
+            brand: null,
+            imageUrl: null,
+            per100: null,
+            hasNutrition: false,
+            needsNutrition: true,
+            servingGrams: null,
+            source: "barcode-list",
+          };
+        } else {
+          result = { found: false, code };
+        }
       }
     }
     this.remember(code, result);

@@ -120,7 +120,7 @@ export interface ProductLookup {
   partialNutrition?: boolean;
   needsNutrition?: boolean;
   servingGrams?: number | null;
-  source?: "openfoodfacts" | "barcode-list" | "custom";
+  source?: "openfoodfacts" | "national-catalog" | "barcode-list" | "custom";
 }
 
 export interface CommonFood {
