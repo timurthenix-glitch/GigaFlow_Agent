@@ -8,9 +8,9 @@ catch { document.documentElement.dataset.theme = 'light'; }
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GigaFlow · GigaChat assistant for Telegram</title>
-<meta name="description" content="GigaFlow brings GigaChat to Telegram with self-hosted memory, task lists, reminders and document Q&A.">
+<meta name="description" content="GigaFlow brings GigaChat to Telegram with self-hosted memory, a group secretary, task lists, reminders and document Q&A.">
 <meta property="og:title" content="GigaFlow">
-<meta property="og:description" content="GigaFlow brings GigaChat to Telegram with self-hosted memory, task lists, reminders and document Q&A.">
+<meta property="og:description" content="GigaFlow brings GigaChat to Telegram with self-hosted memory, a group secretary, task lists, reminders and document Q&A.">
 <meta property="og:image" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark.png">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -432,13 +432,37 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
         <p>The brief can bring together the information available to your configured integrations and saved tasks.</p>
       </details>
     </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-messages-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" />
+  <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" />
+</svg></span>
+      <h3>Group secretary</h3>
+      <p>Turn on <code class="command">/secretary on</code> in a group chat. The bot remembers what was decided and who promised what, and answers questions about that chat with links to the source messages.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Project chat</strong><span class="demo-pill">Secretary on</span></div><div>“What did we decide about the release?”</div><div>Release on Friday; notes by Thursday.</div></div>
+      <details>
+        <summary><span class="expand-label">Example</span><span class="collapse-label">Collapse</span></summary>
+        <p>Ask “who promised what?” in the group to get commitments by person with links. Personal questions (“what did I miss?”) work only in a private chat. Group memory is stored separately from your personal Vault.</p>
+      </details>
+    </div>
   </div>
 </div>
 </section>
 
 <section id="memory"><div class="wrap">
 <h2>How memory works</h2><p class="lead">Read the original conversation for details or check the highlights for a week, month or year.</p>
-  <div class="rows"><div class="row"><b>Chat history</b><div><p>Each daily log contains your messages and the bot’s replies.</p><p class="sample">“What did we discuss on Tuesday?”</p></div></div><div class="row"><b>Summaries</b><div><p>The bot updates summaries and revises outdated information overnight.</p><p class="sample">“What did we decide last week?”</p></div></div><div class="row"><b>Profile</b><div><p>The bot uses your profile when answering. Contacts, projects, decisions and ideas have their own cards.</p><p class="sample">“Who handles design?”</p></div></div><div class="row"><b>Search</b><div><p>Ask about a person or project to find relevant notes and related cards.</p><p class="sample">“When did Anton say the designs would be ready?”</p></div></div></div>
+  <div class="rows"><div class="row"><b>Chat history</b><div><p>Each daily log contains your messages and the bot’s replies.</p><p class="sample">“What did we discuss on Tuesday?”</p></div></div><div class="row"><b>Summaries</b><div><p>The bot updates summaries and revises outdated information overnight.</p><p class="sample">“What did we decide last week?”</p></div></div><div class="row"><b>Profile</b><div><p>The bot uses your profile when answering. Contacts, projects, decisions and ideas have their own cards.</p><p class="sample">“Who handles design?”</p></div></div><div class="row"><b>Search</b><div><p>Ask about a person or project to find relevant notes and related cards.</p><p class="sample">“When did Anton say the designs would be ready?”</p></div></div><div class="row"><b>Group memory</b><div><p>Groups explicitly enabled with <code class="command">/secretary on</code> get a separate archive, never mixed with your personal Vault. Ask about decisions and promises there; ask “what did I miss?” in private.</p><p class="sample">“Who promised what about the release?”</p></div></div></div>
 </div></section>
 
 <section id="how"><div class="wrap">

@@ -8,9 +8,9 @@ catch { document.documentElement.dataset.theme = 'light'; }
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GigaFlow · Telegram-помощник на GigaChat</title>
-<meta name="description" content="GigaFlow — GigaChat в Telegram: память на своём сервере, задачи, напоминания и ответы по документам.">
+<meta name="description" content="GigaFlow — GigaChat в Telegram: память на своём сервере, Секретарь группы, задачи, напоминания и ответы по документам.">
 <meta property="og:title" content="GigaFlow">
-<meta property="og:description" content="GigaFlow — GigaChat в Telegram: память на своём сервере, задачи, напоминания и ответы по документам.">
+<meta property="og:description" content="GigaFlow — GigaChat в Telegram: память на своём сервере, Секретарь группы, задачи, напоминания и ответы по документам.">
 <meta property="og:image" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark.png">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -432,13 +432,37 @@ footer{padding:36px 0;border-top:1px solid var(--border)}
         <p>Сводка может собрать информацию из настроенных интеграций и сохранённых задач.</p>
       </details>
     </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-messages-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" />
+  <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" />
+</svg></span>
+      <h3>Секретарь группы</h3>
+      <p>Включи <code class="command">/secretary on</code> в групповом чате. Бот запомнит, что решили и кто что обещал, и ответит на вопросы по переписке этого чата со ссылками на сообщения.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Чат проекта</strong><span class="demo-pill">Секретарь включён</span></div><div>«Что решили по релизу?»</div><div>Релиз в пятницу, заметки — до четверга.</div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>Спроси в группе «кто что обещал?» — бот выпишет обещания по людям со ссылками. Личные вопросы («что я пропустил?») — только в личке. Память группы хранится отдельно от личного Vault.</p>
+      </details>
+    </div>
   </div>
 </div>
 </section>
 
 <section id="memory"><div class="wrap">
 <h2>Как устроена память</h2><p class="lead">В переписке остаются подробности, а в сводках можно быстро найти главное за неделю, месяц или год.</p>
-  <div class="rows"><div class="row"><b>Переписка</b><div><p>Бот сохраняет твои сообщения и свои ответы в дневнике.</p><p class="sample">«О чём мы говорили во вторник?»</p></div></div><div class="row"><b>Сводки</b><div><p>Каждую ночь бот обновляет сводки и исправляет устаревшие сведения.</p><p class="sample">«Какие решения приняли за неделю?»</p></div></div><div class="row"><b>Профиль</b><div><p>Бот учитывает сведения из профиля, когда отвечает. Контакты, проекты, решения и идеи хранятся в отдельных карточках.</p><p class="sample">«Кто отвечает за дизайн?»</p></div></div><div class="row"><b>Поиск</b><div><p>Спроси о человеке или проекте. Бот найдёт упоминания в записях и связанные с ними карточки.</p><p class="sample">«К какому сроку Антон обещал прислать макеты?»</p></div></div></div>
+  <div class="rows"><div class="row"><b>Переписка</b><div><p>Бот сохраняет твои сообщения и свои ответы в дневнике.</p><p class="sample">«О чём мы говорили во вторник?»</p></div></div><div class="row"><b>Сводки</b><div><p>Каждую ночь бот обновляет сводки и исправляет устаревшие сведения.</p><p class="sample">«Какие решения приняли за неделю?»</p></div></div><div class="row"><b>Профиль</b><div><p>Бот учитывает сведения из профиля, когда отвечает. Контакты, проекты, решения и идеи хранятся в отдельных карточках.</p><p class="sample">«Кто отвечает за дизайн?»</p></div></div><div class="row"><b>Поиск</b><div><p>Спроси о человеке или проекте. Бот найдёт упоминания в записях и связанные с ними карточки.</p><p class="sample">«К какому сроку Антон обещал прислать макеты?»</p></div></div><div class="row"><b>Память групп</b><div><p>У включённых командой <code class="command">/secretary on</code> групп — отдельный архив без личного Vault. В нём ищут решения и обещания, а «что я пропустил?» спрашивают в личке.</p><p class="sample">«Кто что обещал по релизу?»</p></div></div></div>
 </div></section>
 
 <section id="how"><div class="wrap">

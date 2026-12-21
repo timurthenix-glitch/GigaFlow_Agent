@@ -6,6 +6,7 @@ Iva is a self-hosted Telegram AI assistant with layered memory that turns your m
 - [install.md](install.md) — one command on a fresh VPS, from curl to the bot's first message
 - [configuration.md](configuration.md) — every `.env` variable and the setup wizard
 - [memory.md](memory.md) — how the vault compounds: transcripts, rollups, cards, search
+- [group-secretary.md](group-secretary.md) — opt-in shared memory of a Telegram group chat: decisions, promises, unread recap and privacy boundaries (Russian)
 - [security.md](security.md) — injection screening in, secret redaction out, allowlist fails closed
 - [providers.md](providers.md) — every external service, with real prices
 - [deploy.md](deploy.md) — systemd services and timers, long polling, updates, backups

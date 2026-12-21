@@ -65,6 +65,7 @@ The bridge long-polls Telegram, so no public HTTPS, domain or webhook is needed.
 - **Rich replies** — tables, checklists, collapsible blocks and formulas render natively in Telegram via Bot API 10.1 rich messages; plain formatting keeps its proven path, with a graceful fallback.
 - **Quiet update checks** — once a day Iva checks for a newer stable release without spending model tokens. If one exists, Telegram offers **Update** or **Later** once; otherwise it says nothing.
 - **Layered memory** — remembers across months, long after the chat window has scrolled away.
+- **Group secretary** — [shared memory](docs/group-secretary.md) for an explicitly enabled Telegram group chat: what was decided, who promised what, what you missed. Enable it with `/secretary on` in the group; in such chats the model gets only a read-only group-memory tool. Your personal Vault and the group archive are separate.
 - **Personal CRM** — who your people are, what you agreed, when to follow up.
 - **Search by meaning** — BM25 plus link-graph rerank, any language; optional vector mode with one key.
 - **Decision cards** — what you chose, when and why; old versions stay in a dated History.
@@ -92,6 +93,10 @@ The bridge long-polls Telegram, so no public HTTPS, domain or webhook is needed.
 - One core file, `CORE.md` (≤3,600 chars), rides in every prompt — Iva knows you before it searches anything.
 
 Full architecture and search internals: [docs/memory.md](docs/memory.md).
+
+## Group secretary
+
+Turn on `/secretary on` in a group chat and the bot starts remembering that chat separately from your personal Vault. Ask in the group “what did we decide?”, “who promised what?” or “what was discussed yesterday?” and get an answer with links to the source messages. Personal questions such as “what did I miss?” belong in a private chat; open it with `https://t.me/<bot>?start=g_<key>` (pasting the link as a message works too). In private, `/secretary` opens buttons to disable recording or clear the archive for each group. For the bot to see every message, make it a group admin or disable Privacy Mode in @BotFather. Design, security and limits: [docs/group-secretary.md](docs/group-secretary.md).
 
 ## A secretary inside Telegram
 
