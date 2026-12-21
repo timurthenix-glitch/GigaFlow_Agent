@@ -276,7 +276,12 @@ export async function recognizeFood(
     );
   }
   const fetchImpl = deps.fetchImpl ?? fetch;
-  const uploaded = await uploadGigachatImage(config, dataUrl, fetchImpl);
+  let uploaded = await uploadGigachatImage(config, dataUrl, fetchImpl);
+  if (!uploaded) {
+    // /files у GigaChat изредка отвечает 500 даже на корректное фото — одна пауза и повтор.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    uploaded = await uploadGigachatImage(config, dataUrl, fetchImpl);
+  }
   if (!uploaded) {
     throw new HttpError(
       502,
