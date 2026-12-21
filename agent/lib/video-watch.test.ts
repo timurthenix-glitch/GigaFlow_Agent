@@ -51,10 +51,10 @@ await test("parseVideoInfo вытаскивает метаданные из вы
   );
 });
 
-await test("frameIntervalSeconds растягивает до 8 кадров и не опускается ниже секунды", () => {
-  assert.equal(frameIntervalSeconds(86.2), 86.2 / 8);
+await test("frameIntervalSeconds растягивает до 12 кадров и не опускается ниже секунды", () => {
+  assert.equal(frameIntervalSeconds(86.2), 86.2 / 12);
   assert.equal(frameIntervalSeconds(5), 1);
-  assert.equal(frameIntervalSeconds(0), 12 / 8);
+  assert.equal(frameIntervalSeconds(0), 1);
 });
 
 await test("formatVideoReport кладёт в отчёт ссылку, расшифровку и кадры", () => {
@@ -141,7 +141,7 @@ await test("watchVideo проходит путь видео: метаданны�
   assert.match(result.report, /В ролике рассказывают про скилл/u);
   assert.match(result.report, /Длительность: 86 с/u);
   assert.ok(calls.some((line) => line.includes("--dump-single-json")));
-  assert.ok(calls.some((line) => line.includes("tile=4x2")));
+  assert.ok(calls.some((line) => line.includes("tile=4x4")));
   assert.ok(calls.some((line) => line.includes("libopus")));
 });
 

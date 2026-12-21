@@ -13,10 +13,12 @@ import { resolveModelProvider } from "./model-provider.ts";
 import { recordVisionUsage } from "./usage-tap.ts";
 
 const MAX_DURATION_SEC = 300;
-const TARGET_FRAMES = 8;
+const TARGET_FRAMES = 12;
 const FRAME_WIDTH = 360;
+// TikTok отдаёт тот же ролик в HEVC 1080p и H.264 540p. На дешёвом VPS HEVC-декодирование
+// кадров занимает десятки секунд, H.264 — единицы; для OCR 540p достаточно.
 const FRAME_FORMAT =
-  "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b[height<=720]/b";
+  "best[ext=mp4][vcodec^=h264][height<=720]/best[ext=mp4][vcodec^=h264]/best[height<=720]/best";
 const FRAME_PROMPT =
   "Это раскадровка короткого видео: кадры идут по порядку слева направо и сверху вниз. " +
   "Для каждого кадра выпиши весь видимый на экране текст дословно — особенно URL, имена " +
@@ -548,7 +550,7 @@ async function watchVideoUncached(
             "-i",
             videoPath,
             "-vf",
-            `fps=1/${interval},scale=${FRAME_WIDTH}:-2,tile=4x2`,
+            `fps=1/${interval},scale=${FRAME_WIDTH}:-2,tile=4x4`,
             "-frames:v",
             "1",
             sheetPath,
