@@ -1,7 +1,12 @@
 import { api, getInitData, getTelegram, loadTelegramSdk } from "./api.js";
 import { icon } from "./icons.js";
 import { compressImage } from "./image.js";
-import { friendlyCameraError, scanBarcodeFromImage, startScanner, stopScanner } from "./scanner.js";
+import {
+  friendlyCameraError,
+  scanBarcodeFromImage,
+  startScanner,
+  stopScanner,
+} from "./scanner.js";
 import {
   ACTIVITY_META,
   GOAL_META,
@@ -34,17 +39,25 @@ import {
 
 const appEl = document.getElementById("app");
 const dialogEl = document.getElementById("app-dialog");
-const fabEl = document.getElementById("fab");
 const navEl = document.getElementById("bottom-nav");
 const toastRoot = document.getElementById("toast-root");
 const photoInput = document.getElementById("photo-input");
 const barcodeFileInput = document.getElementById("barcode-file-input");
 
 const DRAFT_KEY = "gf-calories-onboarding-v1";
-const ONBOARDING_STEPS = ["welcome", "body", "metrics", "goal", "activity", "result"];
+const ONBOARDING_STEPS = [
+  "welcome",
+  "body",
+  "metrics",
+  "goal",
+  "activity",
+  "result",
+];
 const RING_RADIUS = 95;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+const reducedMotion = Boolean(
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+);
 
 const state = {
   screen: "boot",
@@ -86,15 +99,18 @@ function applyTheme() {
   let scheme = tg?.colorScheme;
   if (scheme !== "dark" && scheme !== "light") {
     scheme =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
   }
   const isDark = scheme === "dark";
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", isDark ? "#0b1511" : "#f1f5ee");
+  if (meta) meta.setAttribute("content", isDark ? "#0f1612" : "#f2f4f0");
   try {
-    tg?.setHeaderColor?.(isDark ? "#0b1511" : "#f1f5ee");
-    tg?.setBackgroundColor?.(isDark ? "#0b1511" : "#f1f5ee");
+    tg?.setHeaderColor?.(isDark ? "#0f1612" : "#f2f4f0");
+    tg?.setBackgroundColor?.(isDark ? "#0f1612" : "#f2f4f0");
   } catch {
     /* старые версии Telegram не умеют эти методы */
   }
@@ -168,7 +184,9 @@ function setButtonBusy(button, busy, busyLabel, idleLabel) {
     button.dataset.idleHtml = button.innerHTML;
     button.innerHTML = `<span class="spinner dark" aria-hidden="true"></span><span>${escapeHtml(busyLabel)}</span>`;
   } else if (button.dataset.idleHtml) {
-    button.innerHTML = idleLabel ? escapeHtml(idleLabel) : button.dataset.idleHtml;
+    button.innerHTML = idleLabel
+      ? escapeHtml(idleLabel)
+      : button.dataset.idleHtml;
     delete button.dataset.idleHtml;
   }
 }
@@ -188,7 +206,9 @@ function formatEditable(value) {
 
 function modalFocus(selector = "[data-autofocus]") {
   window.requestAnimationFrame(() => {
-    const target = dialogEl.querySelector(selector) ?? dialogEl.querySelector("button, input, [tabindex]");
+    const target =
+      dialogEl.querySelector(selector) ??
+      dialogEl.querySelector("button, input, [tabindex]");
     try {
       target?.focus({ preventScroll: true });
     } catch {
@@ -220,11 +240,15 @@ function bootMarkup() {
 }
 
 function errorMarkup() {
-  const error = state.error ?? { code: "ERROR", title: "Что-то пошло не так", message: "Попробуйте ещё раз." };
+  const error = state.error ?? {
+    code: "ERROR",
+    title: "Что-то пошло не так",
+    message: "Попробуйте ещё раз.",
+  };
   const noTelegram = error.code === "NO_TELEGRAM";
   return `
     <div class="state-screen" role="alert">
-      <div class="state-brand"><img src="./assets/mark.svg" alt="" width="28" height="28">GigaFlow · Питание</div>
+      <div class="state-brand"><img src="./assets/mark.svg" alt="" width="28" height="28">GigaFlow Питание</div>
       <div class="state-art">${icon(noTelegram ? "leaf" : "warning-circle")}</div>
       <h1 class="state-title">${escapeHtml(error.title)}</h1>
       <p class="state-text">${escapeHtml(error.message)}</p>
@@ -236,11 +260,7 @@ function errorMarkup() {
 function renderChrome() {
   const showChrome = state.screen === "app";
   navEl.hidden = !showChrome;
-  if (!showChrome) {
-    fabEl.hidden = true;
-    return;
-  }
-  fabEl.innerHTML = icon("plus");
+  if (!showChrome) return;
   const items = [
     { view: "home", label: "Дневник", icon: "calendar-blank" },
     { view: "progress", label: "Прогресс", icon: "chart-line-up" },
@@ -254,12 +274,6 @@ function renderChrome() {
       </button>`,
     )
     .join("");
-  updateFabVisibility();
-}
-
-function updateFabVisibility() {
-  const show = state.screen === "app" && state.view === "home" && window.scrollY > 260;
-  fabEl.hidden = !show;
 }
 
 function renderScreen() {
@@ -282,8 +296,8 @@ function renderMain({ preserveScroll = false, scrollTop = false } = {}) {
   else appEl.innerHTML = profileMarkup();
   renderChrome();
   if (scrollTop) window.scrollTo(0, 0);
-  else if (preserveScroll) window.requestAnimationFrame(() => window.scrollTo(0, y));
-  window.requestAnimationFrame(updateFabVisibility);
+  else if (preserveScroll)
+    window.requestAnimationFrame(() => window.scrollTo(0, y));
   if (state.view === "home") afterHomeRender();
 }
 
@@ -305,7 +319,9 @@ async function boot() {
     return;
   }
   try {
-    const data = await api(`/bootstrap?date=${encodeURIComponent(state.today)}`);
+    const data = await api(
+      `/bootstrap?date=${encodeURIComponent(state.today)}`,
+    );
     state.user = data.user;
     state.profile = data.profile;
     state.targets = data.targets;
@@ -325,7 +341,10 @@ async function boot() {
     state.screen = "error";
     state.error = {
       code: error?.code ?? "ERROR",
-      title: error?.code === "NO_TELEGRAM" ? "Откройте через Telegram" : "Не получилось загрузить дневник",
+      title:
+        error?.code === "NO_TELEGRAM"
+          ? "Откройте через Telegram"
+          : "Не получилось загрузить дневник",
       message: error?.message ?? "Проверьте интернет и попробуйте ещё раз.",
     };
     renderScreen();
@@ -356,7 +375,9 @@ function validAge(value) {
 }
 
 function validHeight(value) {
-  const raw = String(value ?? "").trim().replace(",", ".");
+  const raw = String(value ?? "")
+    .trim()
+    .replace(",", ".");
   if (!/^\d+(\.\d+)?$/.test(raw)) return false;
   const n = Number(raw);
   return Number.isFinite(n) && n >= 120 && n <= 230;
@@ -405,7 +426,12 @@ function obCanProceed() {
   if (ob.step === 3) return validGoalStep(d);
   if (ob.step === 4) return validActivity(d.activity);
   if (ob.step === 5) {
-    return validSexStep(d) && validMetricsStep(d) && validGoalStep(d) && validActivity(d.activity);
+    return (
+      validSexStep(d) &&
+      validMetricsStep(d) &&
+      validGoalStep(d) &&
+      validActivity(d.activity)
+    );
   }
   return false;
 }
@@ -415,13 +441,15 @@ function normalizedOnboarding() {
   const result = {
     sex: d.sex,
     age: Number(String(d.age).trim()),
-    heightCm: Math.round(Number(String(d.heightCm).trim().replace(",", ".")) * 10) / 10,
+    heightCm:
+      Math.round(Number(String(d.heightCm).trim().replace(",", ".")) * 10) / 10,
     weightKg: Math.round(parseDecimal(d.weightKg) * 10) / 10,
     goal: d.goal,
     activity: d.activity,
   };
   const target = String(d.targetWeightKg ?? "").trim();
-  if (target !== "") result.targetWeightKg = Math.round(parseDecimal(target) * 10) / 10;
+  if (target !== "")
+    result.targetWeightKg = Math.round(parseDecimal(target) * 10) / 10;
   return result;
 }
 
@@ -447,7 +475,10 @@ function saveDraft() {
   if (!ob || ob.mode !== "create") return;
   try {
     if (ob.step === 0) return;
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: ob.step, data: ob.data }));
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ step: ob.step, data: ob.data }),
+    );
   } catch {
     /* приватный режим или переполненное хранилище — не мешаем онбордингу */
   }
@@ -493,31 +524,33 @@ function startOnboarding(mode) {
   window.scrollTo(0, 0);
 }
 
-function welcomeArtMarkup() {
-  return `
-    <div class="welcome-art" aria-hidden="true">
-      <div class="art-orbit"></div>
-      <div class="art-plate">
-        <div class="art-food">
-          <span class="food-egg"></span>
-          <span class="food-avo a1"></span>
-          <span class="food-avo a2"></span>
-          <span class="food-avo a3"></span>
-          <span class="food-tomato t1"></span>
-          <span class="food-tomato t2"></span>
-          <span class="food-tomato t3"></span>
-          <span class="food-leaf l1"></span>
-          <span class="food-leaf l2"></span>
-        </div>
-      </div>
-      <div class="art-chip chip-kcal">${icon("flame")}<b>420</b><small>ккал</small></div>
-      <div class="art-chip chip-protein"><i></i><span>28 г белка</span></div>
-      <div class="art-chip chip-scan">${icon("barcode")}<span>штрихкод РФ</span></div>
-    </div>`;
+function welcomePointsMarkup() {
+  const points = [
+    { icon: "camera", title: "Фото блюда", text: "Калории и БЖУ по снимку" },
+    {
+      icon: "barcode",
+      title: "Штрихкод",
+      text: "Состав и порция из базы продуктов",
+    },
+    {
+      icon: "chart-line-up",
+      title: "Дневник и прогресс",
+      text: "Норма, приёмы пищи и динамика по дням",
+    },
+  ];
+  return `<ul class="welcome-points" aria-label="Что умеет GigaFlow">${points
+    .map(
+      (point) =>
+        `<li>${icon(point.icon)}<span><b>${point.title}</b>${point.text}</span></li>`,
+    )
+    .join("")}</ul>`;
 }
 
 function sexCardsMarkup(data) {
-  return `<div class="choice-grid" role="group" aria-label="Пол">${["male", "female"]
+  return `<div class="choice-grid" role="group" aria-label="Пол">${[
+    "male",
+    "female",
+  ]
     .map(
       (sex) => `
       <button class="choice-card" type="button" data-action="ob-sex" data-value="${sex}" aria-pressed="${data.sex === sex}">
@@ -530,7 +563,9 @@ function sexCardsMarkup(data) {
 }
 
 function choiceRowsMarkup(kind, meta, selected) {
-  return `<div class="choice-list" role="group" aria-label="${kind === "goal" ? "Цель" : "Активность"}">${Object.entries(meta)
+  return `<div class="choice-list" role="group" aria-label="${kind === "goal" ? "Цель" : "Активность"}">${Object.entries(
+    meta,
+  )
     .map(
       ([value, item]) => `
       <button class="choice-row" type="button" data-action="ob-${kind}" data-value="${value}" aria-pressed="${selected === value}">
@@ -552,9 +587,9 @@ function onboardingStepMarkup() {
   if (ob.step === 0) {
     return `
       <section class="ob-step welcome-step" aria-labelledby="ob-title">
-        ${welcomeArtMarkup()}
         <h1 class="ob-title welcome-title" id="ob-title">Еда под контролем, без таблиц и рутины</h1>
         <p class="ob-sub">Сфотографируйте блюдо или отсканируйте штрихкод — GigaFlow посчитает калории и БЖУ.</p>
+        ${welcomePointsMarkup()}
       </section>`;
   }
   if (ob.step === 1) {
@@ -645,7 +680,12 @@ function onboardingStepMarkup() {
       : d.goal === "gain"
         ? `Профицит 10% к поддержанию: ${formatNumber(t.tdee)} ккал в день.`
         : "Столько нужно, чтобы вес оставался стабильным.";
-  const goalLabel = d.goal === "lose" ? "Похудение" : d.goal === "gain" ? "Набор массы" : "Поддержание";
+  const goalLabel =
+    d.goal === "lose"
+      ? "Похудение"
+      : d.goal === "gain"
+        ? "Набор массы"
+        : "Поддержание";
   return `
     <section class="ob-step ob-result" aria-labelledby="ob-title">
       <h1 class="ob-title" id="ob-title">Ваша норма готова</h1>
@@ -663,7 +703,7 @@ function onboardingStepMarkup() {
       <div class="breakdown-card">
         <div class="breakdown-row"><span>Базовый обмен</span><b>${formatNumber(t.bmr)} ккал</b></div>
         <div class="breakdown-row"><span>С активностью ×${String(t.activityFactor).replace(".", ",")}</span><b>${formatNumber(t.tdee)} ккал</b></div>
-        <div class="breakdown-row"><span>Цель · ${goalLabel}${t.adjustmentPct ? ` · ${t.adjustmentPct > 0 ? "+" : "−"}${Math.abs(t.adjustmentPct)}%` : ""}</span><b>${formatNumber(t.kcal)} ккал</b></div>
+        <div class="breakdown-row"><span>Цель: ${goalLabel}${t.adjustmentPct ? `, ${t.adjustmentPct > 0 ? "+" : "−"}${Math.abs(t.adjustmentPct)}%` : ""}</span><b>${formatNumber(t.kcal)} ккал</b></div>
       </div>
       <p class="breakdown-note">Расчёт по формуле Миффлина–Сан Жеора. Это ориентир, а не медицинская рекомендация. При беременности, болезнях или ограничениях в питании обсудите норму с врачом.</p>
     </section>`;
@@ -715,7 +755,7 @@ function onboardingMarkup() {
         <button class="primary-btn" type="button" data-action="ob-next" ${!can || ob.busy ? "disabled" : ""}>
           <span>${escapeHtml(label)}</span>${ob.busy ? `<span class="spinner" aria-hidden="true"></span>` : icon(buttonIcon)}
         </button>
-        ${step === 0 ? `<p class="ob-footnote">Около 30 секунд · без регистрации</p>` : ""}
+        ${step === 0 ? `<p class="ob-footnote">Около 30 секунд, без регистрации</p>` : ""}
       </div>
     </div>`;
 }
@@ -751,7 +791,8 @@ function updateOnboardingCta() {
 
 function obNormalizeField(field, raw) {
   const text = String(raw ?? "");
-  if (field === "age" || field === "heightCm") return text.replace(/[^\d]/g, "");
+  if (field === "age" || field === "heightCm")
+    return text.replace(/[^\d]/g, "");
   return text;
 }
 
@@ -760,11 +801,19 @@ function obStepNumber(field, delta) {
   if (!ob) return;
   const d = ob.data;
   const current = parseDecimal(d[field]);
-  const base = Number.isFinite(current) ? current : field === "age" ? 28 : field === "heightCm" ? 170 : 70;
+  const base = Number.isFinite(current)
+    ? current
+    : field === "age"
+      ? 28
+      : field === "heightCm"
+        ? 170
+        : 70;
   let next;
   if (field === "age") next = clamp(Math.round(base + delta), 14, 100);
-  else if (field === "heightCm") next = clamp(Math.round(base + delta), 120, 230);
-  else if (field === "weightKg") next = clamp(Math.round((base + delta) * 2) / 2, 30, 300);
+  else if (field === "heightCm")
+    next = clamp(Math.round(base + delta), 120, 230);
+  else if (field === "weightKg")
+    next = clamp(Math.round((base + delta) * 2) / 2, 30, 300);
   else return;
   d[field] = field === "weightKg" ? Math.round(next * 10) / 10 : next;
   const input = appEl.querySelector(`[data-ob-field="${field}"]`);
@@ -812,7 +861,14 @@ async function finishOnboarding() {
       clearDraft();
       state.view = "home";
       state.selectedDate = state.today;
-      state.day = state.day?.date === state.today ? state.day : { date: state.today, entries: [], totals: { kcal: 0, protein: 0, fat: 0, carbs: 0 } };
+      state.day =
+        state.day?.date === state.today
+          ? state.day
+          : {
+              date: state.today,
+              entries: [],
+              totals: { kcal: 0, protein: 0, fat: 0, carbs: 0 },
+            };
       renderMain({ scrollTop: true });
       showToast("Дневник готов. Приятного аппетита!");
     } else {
@@ -824,7 +880,9 @@ async function finishOnboarding() {
   } catch (error) {
     if (!state.ob) return;
     state.ob.busy = false;
-    state.ob.error = error?.message ?? "Не получилось сохранить параметры. Попробуйте ещё раз.";
+    state.ob.error =
+      error?.message ??
+      "Не получилось сохранить параметры. Попробуйте ещё раз.";
     renderOnboarding();
     haptic("error");
   }
@@ -855,35 +913,26 @@ function shareOf(value, target) {
 }
 
 function macroLabel(protein, fat, carbs) {
-  return `Б ${formatMacro(protein)} · Ж ${formatMacro(fat)} · У ${formatMacro(carbs)}`;
+  return `Б ${formatMacro(protein)} / Ж ${formatMacro(fat)} / У ${formatMacro(carbs)}`;
 }
 
 function entrySubtitle(entry) {
   if (entry.components?.length > 1) {
-    return `${formatMacro(entry.grams)} г · ${entry.components.map((c) => c.name).slice(0, 3).join(", ")}`;
+    return `${formatMacro(entry.grams)} г, ${entry.components
+      .map((c) => c.name)
+      .slice(0, 3)
+      .join(", ")}`;
   }
-  const brandPart = entry.brand ? `${entry.brand} · ` : "";
-  return `${brandPart}${formatMacro(entry.grams)} г · ${macroLabel(entry.totals.protein, entry.totals.fat, entry.totals.carbs)}`;
+  const brandPart = entry.brand ? `${entry.brand}, ` : "";
+  return `${brandPart}${formatMacro(entry.grams)} г, ${macroLabel(entry.totals.protein, entry.totals.fat, entry.totals.carbs)}`;
 }
 
 function circularRing(eaten, target) {
   const ratio = target > 0 ? clamp(eaten / target, 0, 1) : 0;
   const over = target > 0 && eaten > target + 1;
   const dash = RING_CIRCUMFERENCE * (1 - ratio);
-  const gradient = over ? "ringOver" : "ringGrad";
   return `
     <svg viewBox="0 0 240 240" role="img" aria-label="Съедено ${formatNumber(eaten)} из ${formatNumber(target)} ккал">
-      <defs>
-        <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#c7f36b"/>
-          <stop offset="0.55" stop-color="#d7fb8f"/>
-          <stop offset="1" stop-color="#75e2c2"/>
-        </linearGradient>
-        <linearGradient id="ringOver" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffb46b"/>
-          <stop offset="1" stop-color="#ff7f6a"/>
-        </linearGradient>
-      </defs>
       <circle class="ring-ticks" cx="120" cy="120" r="111"/>
       <circle class="ring-track" cx="120" cy="120" r="${RING_RADIUS}"/>
       <circle class="ring-progress${over ? " over" : ""}" cx="120" cy="120" r="${RING_RADIUS}" stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(2)}" style="--ring-from:${RING_CIRCUMFERENCE.toFixed(2)};--ring-dash:${dash.toFixed(2)}"/>
@@ -918,7 +967,12 @@ function heroMarkup() {
     statusText = `Выше нормы на ${formatNumber(Math.abs(remaining))} ккал`;
   }
   const macroDefs = [
-    { key: "protein", label: "Белки", cls: "protein", target: targets.proteinG },
+    {
+      key: "protein",
+      label: "Белки",
+      cls: "protein",
+      target: targets.proteinG,
+    },
     { key: "fat", label: "Жиры", cls: "fat", target: targets.fatG },
     { key: "carbs", label: "Углеводы", cls: "carbs", target: targets.carbsG },
   ];
@@ -934,13 +988,17 @@ function heroMarkup() {
         </div>`;
     })
     .join("");
-  const planLabel = state.profile?.goal === "lose" ? "Похудение" : state.profile?.goal === "gain" ? "Набор" : "Баланс";
-  const dayLabel = state.selectedDate === state.today ? "Сегодня" : capitalize(relativeDayLabel(state.selectedDate, state.today).replace("Вчера", "Вчера").toLowerCase());
+  const planLabel =
+    state.profile?.goal === "lose"
+      ? "Похудение"
+      : state.profile?.goal === "gain"
+        ? "Набор"
+        : "Баланс";
   return `
     <div class="hero">
       <div class="hero-top">
-        <span class="hero-eyebrow">Калории · ${escapeHtml(dayLabel)}</span>
-        <span class="hero-plan">${planLabel} · ${formatNumber(targets.kcal)}</span>
+        <span class="hero-eyebrow">Калории</span>
+        <span class="hero-plan">${planLabel}</span>
       </div>
       <div class="hero-ring">
         ${circularRing(eaten, targets.kcal)}
@@ -958,13 +1016,13 @@ function heroMarkup() {
 function dateStripMarkup() {
   const days = [];
   for (let i = 6; i >= 0; i -= 1) days.push(addDaysISO(state.today, -i));
-  if (!days.includes(state.selectedDate) && state.selectedDate < days[0]) days.unshift(state.selectedDate);
+  if (!days.includes(state.selectedDate) && state.selectedDate < days[0])
+    days.unshift(state.selectedDate);
   return `<div class="date-strip" role="group" aria-label="Выберите день">${days
     .map((iso) => {
       const date = fromISODate(iso);
-      const isToday = iso === state.today;
       return `<button class="date-chip" type="button" data-action="select-date" data-date="${iso}" aria-pressed="${iso === state.selectedDate}" aria-label="${escapeHtml(relativeDayLabel(iso, state.today))}">
-        <small>${isToday ? "сегодня" : weekdayShort(iso)}</small><b>${date.getDate()}</b>
+        <small>${weekdayShort(iso)}</small><b>${date.getDate()}</b>
       </button>`;
     })
     .join("")}</div>`;
@@ -996,12 +1054,14 @@ function mealsMarkup() {
   const empty = entries.length === 0;
   const mealSections = MEAL_TYPES.map((type) => {
     const list = entries.filter((entry) => entry.type === type);
-    const kcal = list.reduce((sum, entry) => sum + (entry.totals?.kcal ?? 0), 0);
+    const kcal = list.reduce(
+      (sum, entry) => sum + (entry.totals?.kcal ?? 0),
+      0,
+    );
     const rows = list
       .map(
         (entry) => `
         <button class="entry-row" type="button" data-action="open-entry" data-id="${escapeHtml(entry.id)}">
-          <span class="entry-emoji" aria-hidden="true">${escapeHtml(entry.emoji || "🍽️")}</span>
           <span class="entry-info">
             <span class="entry-name">${escapeHtml(entry.name)}</span>
             <span class="entry-sub">${escapeHtml(entrySubtitle(entry))}</span>
@@ -1021,12 +1081,15 @@ function mealsMarkup() {
         ${rows ? `<div class="meal-entries">${rows}</div>` : ""}
       </section>`;
   }).join("");
-  const totalKcal = entries.reduce((sum, entry) => sum + (entry.totals?.kcal ?? 0), 0);
+  const totalKcal = entries.reduce(
+    (sum, entry) => sum + (entry.totals?.kcal ?? 0),
+    0,
+  );
   return `
     <div class="meals-card">
       <div class="section-head">
         <h2>Приёмы пищи</h2>
-        <span>${entries.length ? `${formatNumber(entries.length)} ${plural(entries.length, "запись", "записи", "записей")} · ${formatNumber(totalKcal)} ккал` : "Дневник дня"}</span>
+        <span>${entries.length ? `${formatNumber(entries.length)} ${plural(entries.length, "запись", "записи", "записей")}, ${formatNumber(totalKcal)} ккал` : "Дневник дня"}</span>
       </div>
       ${empty ? `<div class="meals-empty">${icon("leaf")}<span>Пока пусто. Начните с фото блюда или отсканируйте штрихкод упаковки.</span></div>` : ""}
       ${mealSections}
@@ -1043,7 +1106,10 @@ function homeSkeletonMarkup() {
 function homeHeaderMarkup() {
   const user = state.user;
   const heading = `${greetingFor()}, ${user?.firstName || "друг"}!`;
-  const todayLabel = state.selectedDate === state.today ? `Сегодня · ${dayMonth(state.today)}` : capitalize(formatDateLong(state.selectedDate));
+  const todayLabel =
+    state.selectedDate === state.today
+      ? `Сегодня, ${dayMonth(state.today)}`
+      : capitalize(formatDateLong(state.selectedDate));
   return `
     <header class="app-header">
       <div class="brand"><img src="./assets/mark.svg" alt="" width="29" height="29"><span>GigaFlow</span><em>Питание</em></div>
@@ -1058,7 +1124,9 @@ function homeHeaderMarkup() {
 
 function homeMarkup() {
   const dayReady = state.day && state.day.date === state.selectedDate;
-  const body = dayReady ? `${heroMarkup()}${quickActionsMarkup()}${mealsMarkup()}` : homeSkeletonMarkup();
+  const body = dayReady
+    ? `${heroMarkup()}${quickActionsMarkup()}${mealsMarkup()}`
+    : homeSkeletonMarkup();
   return `<main class="screen home-screen">${homeHeaderMarkup()}${body}</main>`;
 }
 
@@ -1067,8 +1135,12 @@ function afterHomeRender() {
   if (selected) {
     const strip = selected.closest(".date-strip");
     if (strip) {
-      const left = selected.offsetLeft - strip.clientWidth / 2 + selected.clientWidth / 2;
-      strip.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? "auto" : "smooth" });
+      const left =
+        selected.offsetLeft - strip.clientWidth / 2 + selected.clientWidth / 2;
+      strip.scrollTo({
+        left: Math.max(0, left),
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
     }
   }
 }
@@ -1126,9 +1198,14 @@ function statsSummary(stats) {
   const useWeek = loggedLast7.length > 0;
   const sample = useWeek ? loggedLast7 : loggedAll;
   const periodDays = useWeek ? 7 : 14;
-  const avg = sample.length ? Math.round(sample.reduce((sum, d) => sum + d.kcal, 0) / sample.length) : 0;
+  const avg = sample.length
+    ? Math.round(sample.reduce((sum, d) => sum + d.kcal, 0) / sample.length)
+    : 0;
   const target = stats?.targets?.kcal ?? null;
-  const deltaPct = target && sample.length ? Math.round(((avg - target) / target) * 100) : null;
+  const deltaPct =
+    target && sample.length
+      ? Math.round(((avg - target) / target) * 100)
+      : null;
   const totalEntries = days.reduce((sum, d) => sum + (d.count ?? 0), 0);
   return {
     last7,
@@ -1155,7 +1232,8 @@ function deltaPill(deltaPct) {
   const under = deltaPct < 0;
   const cls = Math.abs(deltaPct) > 10 ? (under ? "warn" : "over") : "good";
   const word = under ? "ниже" : "выше";
-  const iconName = abs > 10 ? "warning-circle" : under ? "trend-down" : "trend-up";
+  const iconName =
+    abs > 10 ? "warning-circle" : under ? "trend-down" : "trend-up";
   return `<span class="stats-delta ${cls}">${icon(iconName)}${abs}% ${word} нормы</span>`;
 }
 
@@ -1180,7 +1258,9 @@ function chartMarkup(summary) {
       if (!d.count) cls = "zero";
       else if (target && kcal > target * 1.1) cls = "over";
       else if (target && kcal >= target * 0.85) cls = "good";
-      const height = d.count ? Math.max(6, Math.round((kcal / scaleMax) * maxBarPx)) : 3;
+      const height = d.count
+        ? Math.max(6, Math.round((kcal / scaleMax) * maxBarPx))
+        : 3;
       const label = d.count
         ? `${capitalize(relativeDayLabel(d.date, state.today))}: ${formatNumber(kcal)} ккал`
         : `${capitalize(relativeDayLabel(d.date, state.today))}: нет записей`;
@@ -1298,7 +1378,9 @@ async function loadStats() {
   state.statsError = "";
   if (state.view === "progress") renderMain({ preserveScroll: true });
   try {
-    const data = await api(`/stats?end=${encodeURIComponent(state.today)}&days=14`);
+    const data = await api(
+      `/stats?end=${encodeURIComponent(state.today)}&days=14`,
+    );
     if (token !== state.statsToken) return;
     state.stats = data;
     state.statsLoading = false;
@@ -1306,7 +1388,8 @@ async function loadStats() {
   } catch (error) {
     if (token !== state.statsToken) return;
     state.statsLoading = false;
-    state.statsError = error?.message ?? "Не получилось загрузить прогресс. Попробуйте ещё раз.";
+    state.statsError =
+      error?.message ?? "Не получилось загрузить прогресс. Попробуйте ещё раз.";
     if (state.view === "progress") renderMain({ preserveScroll: true });
   }
 }
@@ -1317,7 +1400,9 @@ async function loadStats() {
 
 function profileBreakdown(t, profile) {
   const goalLabel = GOAL_META[profile.goal]?.title ?? "";
-  const adj = t.adjustmentPct ? ` · ${t.adjustmentPct > 0 ? "+" : "−"}${Math.abs(t.adjustmentPct)}%` : "";
+  const adj = t.adjustmentPct
+    ? `, ${t.adjustmentPct > 0 ? "+" : "−"}${Math.abs(t.adjustmentPct)}%`
+    : "";
   return `
     <details class="how">
       <summary><span>Как мы посчитали норму</span><span class="chev">${icon("caret-down")}</span></summary>
@@ -1337,7 +1422,9 @@ function profileMarkup() {
   if (!profile || !targets) {
     return `<main class="screen profile-screen">${pageBrandHeaderMarkup("")}<h1 class="page-title">Профиль</h1><p class="page-sub">Заполните параметры, чтобы рассчитать вашу норму.</p><div class="info-card"><button class="primary-btn" type="button" data-action="edit-profile">${icon("pencil-simple")}<span>Заполнить параметры</span></button></div></main>`;
   }
-  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || "Пользователь GigaFlow";
+  const fullName =
+    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+    "Пользователь GigaFlow";
   const handle = user.username ? `@${user.username}` : "Telegram";
   const goalLabel = GOAL_META[profile.goal]?.title ?? "—";
   const activityLabel = ACTIVITY_META[profile.activity]?.title ?? "—";
@@ -1348,13 +1435,12 @@ function profileMarkup() {
       : "";
   return `
     <main class="screen profile-screen">
-      ${pageBrandHeaderMarkup(`<span class="profile-leaf" aria-hidden="true">${icon("leaf")}</span>`)}
+      ${pageBrandHeaderMarkup()}
       <h1 class="page-title">Профиль</h1>
       <p class="page-sub">Параметры, по которым GigaFlow считает вашу норму.</p>
       <div class="profile-user">
         <div class="profile-avatar" aria-hidden="true">${escapeHtml(initialOf(user.firstName))}</div>
         <div class="profile-user-text"><b>${escapeHtml(fullName)}</b><span>${escapeHtml(handle)}</span></div>
-        <span class="profile-leaf" aria-hidden="true">${icon("heart")}</span>
       </div>
       <div class="norm-card">
         <div class="norm-top">
@@ -1389,7 +1475,7 @@ function profileMarkup() {
         <button class="secondary-btn" type="button" data-action="edit-profile">${icon("pencil-simple")}<span>Изменить параметры</span></button>
       </div>
       <div class="note-line">${icon("shield-check")}<span>Данные хранятся только на вашем сервере GigaFlow. Фото используются для распознавания и не сохраняются.</span></div>
-      <div class="profile-footer">GigaFlow · Питание · расчёт по формуле Миффлина–Сан Жеора</div>
+      <div class="profile-footer">GigaFlow Питание. Расчёт по формуле Миффлина–Сан Жеора</div>
     </main>`;
 }
 
@@ -1415,7 +1501,10 @@ function mealChipsMarkup(context, selected) {
   ).join("")}</div>`;
 }
 
-function previewMacrosMarkup(prefix, totals = { protein: 0, fat: 0, carbs: 0 }) {
+function previewMacrosMarkup(
+  prefix,
+  totals = { protein: 0, fat: 0, carbs: 0 },
+) {
   return `
     <div class="preview-macros">
       <div class="preview-macro"><span><i class="macro-dot dot-protein"></i>Белки</span><b id="${prefix}-protein">${formatMacro(totals.protein)}</b></div>
@@ -1424,8 +1513,18 @@ function previewMacrosMarkup(prefix, totals = { protein: 0, fat: 0, carbs: 0 }) 
     </div>`;
 }
 
-function amountCardMarkup({ prefix, grams, max = 1500, step = 10, presets = [] }) {
-  const safeMax = Math.max(Number(max) || 1500, Math.ceil(Number(grams) || 100), 20);
+function amountCardMarkup({
+  prefix,
+  grams,
+  max = 1500,
+  step = 10,
+  presets = [],
+}) {
+  const safeMax = Math.max(
+    Number(max) || 1500,
+    Math.ceil(Number(grams) || 100),
+    20,
+  );
   const value = clamp(Number(grams) || 0, 0, 5000);
   return `
     <div class="amount-card">
@@ -1510,7 +1609,8 @@ function renderDialog() {
     <button class="sheet-close" type="button" data-action="dialog-close" aria-label="Закрыть">${icon("x")}</button>
     <div class="sheet-scroll">${dialogKindMarkup(kind)}</div>`;
   dialogEl.dataset.kind = kind;
-  if (kind === "photo" && state.photo?.stage === "analyzing") startPhotoTicker();
+  if (kind === "photo" && state.photo?.stage === "analyzing")
+    startPhotoTicker();
   else stopPhotoTicker();
 }
 
@@ -1532,7 +1632,8 @@ function openDialog(kind) {
   modalFocus();
   if (kind === "barcode" && state.barcode?.stage === "scanning") {
     window.setTimeout(() => {
-      if (state.dialog === "barcode" && state.barcode?.stage === "scanning") void startBarcodeScanner();
+      if (state.dialog === "barcode" && state.barcode?.stage === "scanning")
+        void startBarcodeScanner();
     }, 30);
   }
 }
@@ -1665,7 +1766,7 @@ function photoResultMarkup(p) {
     ${sheetHeadMarkup("Проверьте, что получилось", "Поправьте название или граммы, если модель ошиблась.")}
     <div class="result-photo">
       <img src="${escapeHtml(p.previewUrl)}" alt="Фото блюда">
-      <span class="result-photo-badge"><span>${escapeHtml(r.emoji || "🍽️")}</span><b>≈ <span id="photo-badge-kcal">${formatNumber(totals.kcal)}</span> ккал</b></span>
+      <span class="result-photo-badge"><b>≈ <span id="photo-badge-kcal">${formatNumber(totals.kcal)}</span> ккал</b></span>
     </div>
     <div class="form-field dish-name-field">
       <label for="photo-name">Название блюда</label>
@@ -1673,7 +1774,7 @@ function photoResultMarkup(p) {
     </div>
     <div class="confidence-row">
       <span class="confidence-dot confidence-${escapeHtml(r.confidence || "medium")}"></span>
-      <span>${confidenceLabel(r.confidence)} оценка ИИ · проверьте порцию</span>
+      <span>${confidenceLabel(r.confidence)} оценка ИИ, проверьте порцию</span>
     </div>
     ${components}
     ${amountCardMarkup({
@@ -1736,7 +1837,10 @@ async function handlePhotoFile(file) {
   try {
     compressed = await compressImage(file);
   } catch (error) {
-    showToast(error?.message ?? "Не получилось открыть фото. Попробуйте другой снимок.", "error");
+    showToast(
+      error?.message ?? "Не получилось открыть фото. Попробуйте другой снимок.",
+      "error",
+    );
     haptic("error");
     return;
   }
@@ -1782,7 +1886,8 @@ async function requestPhotoRecognition() {
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (state.photo !== p || state.dialog !== "photo") return;
-    p.error = error?.message ?? "Не получилось распознать блюдо. Попробуйте ещё раз.";
+    p.error =
+      error?.message ?? "Не получилось распознать блюдо. Попробуйте ещё раз.";
     p.stage = error?.code === "NO_FOOD" ? "nofood" : "error";
     renderDialog();
     haptic("error");
@@ -1848,7 +1953,8 @@ async function addPhotoEntry() {
     if (state.photo !== p) return;
     p.busy = false;
     if (button) setButtonBusy(button, false);
-    p.error = error?.message ?? "Не получилось добавить блюдо. Попробуйте ещё раз.";
+    p.error =
+      error?.message ?? "Не получилось добавить блюдо. Попробуйте ещё раз.";
     showDialogError("photo-error", p.error);
     haptic("error");
   }
@@ -1881,7 +1987,15 @@ function photoToManual() {
 /* -------------------------------------------------------------------------- */
 
 function newBarcodeForm() {
-  return { name: "", brand: "", kcal: "", protein: "", fat: "", carbs: "", grams: "100" };
+  return {
+    name: "",
+    brand: "",
+    kcal: "",
+    protein: "",
+    fat: "",
+    carbs: "",
+    grams: "100",
+  };
 }
 
 function newBarcodeState(mealType) {
@@ -1905,7 +2019,7 @@ function productCardMarkup(product, code) {
   const brand = product?.brand || "";
   const per100 = product?.per100;
   const meta = per100
-    ? `На 100 г: ${formatNumber(per100.kcal)} ккал · Б ${formatMacro(per100.protein)} · Ж ${formatMacro(per100.fat)} · У ${formatMacro(per100.carbs)}`
+    ? `На 100 г: ${formatNumber(per100.kcal)} ккал, Б ${formatMacro(per100.protein)}, Ж ${formatMacro(per100.fat)}, У ${formatMacro(per100.carbs)}`
     : "КБЖУ пока нет в базе";
   const sourceLabel =
     product?.source === "openfoodfacts"
@@ -1990,9 +2104,16 @@ function barcodeDialogMarkup() {
     const totals = scalePer100(product.per100, b.grams);
     const presets = [{ label: "100 г", grams: 100 }];
     if (product.servingGrams && Math.abs(product.servingGrams - 100) > 1) {
-      presets.push({ label: `${product.servingGrams} г`, grams: product.servingGrams });
+      presets.push({
+        label: `${product.servingGrams} г`,
+        grams: product.servingGrams,
+      });
     }
-    const max = Math.max(1000, Math.ceil(b.grams / 100) * 100 + 200, Math.ceil((product.servingGrams || 100) * 2 / 100) * 100);
+    const max = Math.max(
+      1000,
+      Math.ceil(b.grams / 100) * 100 + 200,
+      Math.ceil(((product.servingGrams || 100) * 2) / 100) * 100,
+    );
     return `
       ${sheetHeadMarkup("Продукт найден", "Проверьте порцию и приём пищи — потом добавим в дневник.")}
       ${productCardMarkup(product, b.code)}
@@ -2109,14 +2230,23 @@ async function startBarcodeScanner() {
     await startScanner("barcode-reader", (code) => {
       void handleBarcodeDetected(code);
     });
-    if (state.barcode !== b || b.stage !== "scanning" || state.dialog !== "barcode") {
+    if (
+      state.barcode !== b ||
+      b.stage !== "scanning" ||
+      state.dialog !== "barcode"
+    ) {
       void stopScanner();
       return;
     }
     const status = dialogEl.querySelector("#scanner-status");
     if (status) status.textContent = "Наведите камеру на штрихкод";
   } catch (error) {
-    if (state.barcode !== b || b.stage !== "scanning" || state.dialog !== "barcode") return;
+    if (
+      state.barcode !== b ||
+      b.stage !== "scanning" ||
+      state.dialog !== "barcode"
+    )
+      return;
     const message = friendlyCameraError(error);
     b.cameraError = message;
     markScannerFailed(message);
@@ -2156,7 +2286,9 @@ async function lookupBarcode(rawCode) {
   const aborter = new AbortController();
   activeAbort = aborter;
   try {
-    const product = await api(`/products/barcode/${encodeURIComponent(code)}`, { signal: aborter.signal });
+    const product = await api(`/products/barcode/${encodeURIComponent(code)}`, {
+      signal: aborter.signal,
+    });
     if (state.barcode !== b || state.dialog !== "barcode") return;
     b.product = product;
     b.grams = 100;
@@ -2177,7 +2309,8 @@ async function lookupBarcode(rawCode) {
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (state.barcode !== b || state.dialog !== "barcode") return;
-    b.error = error?.message ?? "Не получилось выполнить поиск. Попробуйте ещё раз.";
+    b.error =
+      error?.message ?? "Не получилось выполнить поиск. Попробуйте ещё раз.";
     b.stage = "error";
     renderDialog();
     haptic("error");
@@ -2192,7 +2325,8 @@ function rescanBarcode() {
   state.barcode = newBarcodeState(meal);
   renderDialog();
   window.setTimeout(() => {
-    if (state.dialog === "barcode" && state.barcode?.stage === "scanning") void startBarcodeScanner();
+    if (state.dialog === "barcode" && state.barcode?.stage === "scanning")
+      void startBarcodeScanner();
   }, 30);
 }
 
@@ -2204,7 +2338,8 @@ function restartBarcodeCamera() {
   b.stage = "scanning";
   renderDialog();
   window.setTimeout(() => {
-    if (state.dialog === "barcode" && state.barcode?.stage === "scanning") void startBarcodeScanner();
+    if (state.dialog === "barcode" && state.barcode?.stage === "scanning")
+      void startBarcodeScanner();
   }, 30);
 }
 
@@ -2266,7 +2401,8 @@ async function addFoundBarcode() {
     if (state.barcode !== b) return;
     b.busy = false;
     if (button) setButtonBusy(button, false);
-    b.error = error?.message ?? "Не получилось добавить продукт. Попробуйте ещё раз.";
+    b.error =
+      error?.message ?? "Не получилось добавить продукт. Попробуйте ещё раз.";
     showDialogError("barcode-error", b.error);
     haptic("error");
   }
@@ -2294,7 +2430,9 @@ async function handleBarcodeImageFile(file) {
     b.error = error?.message ?? "Не получилось распознать штрихкод на фото.";
     showDialogError("barcode-error", b.error);
     const status = dialogEl.querySelector("#scanner-status");
-    if (status) status.textContent = "Камера остановлена — нажмите «Перезапустить камеру»";
+    if (status)
+      status.textContent =
+        "Камера остановлена — нажмите «Перезапустить камеру»";
     haptic("error");
   }
 }
@@ -2303,11 +2441,13 @@ async function handleBarcodeImageFile(file) {
 /*                            Manual entry dialog                             */
 /* -------------------------------------------------------------------------- */
 
-const round1 = (value) => Math.round((Number(value) + Number.EPSILON) * 10) / 10;
+const round1 = (value) =>
+  Math.round((Number(value) + Number.EPSILON) * 10) / 10;
 
 function draftPer100(fields) {
   const kcal = parseDecimal(fields.kcal);
-  if (!Number.isFinite(kcal) || kcal < 0) return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  if (!Number.isFinite(kcal) || kcal < 0)
+    return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   const macro = (value) => {
     const raw = String(value ?? "").trim();
     if (raw === "") return 0;
@@ -2325,12 +2465,26 @@ function draftPer100(fields) {
 /** Строгая проверка формы КБЖУ. Возвращает ошибку и поле, которое нужно подсветить. */
 function parseNutritionDraft(fields) {
   const name = String(fields.name ?? "").trim();
-  if (!name) return { ok: false, error: "Укажите название блюда или продукта.", field: "name" };
-  if (name.length > 160) return { ok: false, error: "Название получилось слишком длинным.", field: "name" };
+  if (!name)
+    return {
+      ok: false,
+      error: "Укажите название блюда или продукта.",
+      field: "name",
+    };
+  if (name.length > 160)
+    return {
+      ok: false,
+      error: "Название получилось слишком длинным.",
+      field: "name",
+    };
 
   const kcal = parseDecimal(fields.kcal);
   if (!Number.isFinite(kcal) || kcal < 0 || kcal > 1000) {
-    return { ok: false, error: "Укажите калорийность на 100 г — от 0 до 1000.", field: "kcal" };
+    return {
+      ok: false,
+      error: "Укажите калорийность на 100 г — от 0 до 1000.",
+      field: "kcal",
+    };
   }
   const macro = (value, label, field) => {
     const raw = String(value ?? "").trim();
@@ -2350,13 +2504,22 @@ function parseNutritionDraft(fields) {
 
   const grams = parseDecimal(fields.grams);
   if (!Number.isFinite(grams) || grams < 1 || grams > 5000) {
-    return { ok: false, error: "Укажите порцию от 1 до 5000 г.", field: "grams" };
+    return {
+      ok: false,
+      error: "Укажите порцию от 1 до 5000 г.",
+      field: "grams",
+    };
   }
   return {
     ok: true,
     value: {
       name,
-      per100: { kcal: round1(kcal), protein: protein.value, fat: fat.value, carbs: carbs.value },
+      per100: {
+        kcal: round1(kcal),
+        protein: protein.value,
+        fat: fat.value,
+        carbs: carbs.value,
+      },
       grams: round1(grams),
     },
   };
@@ -2364,7 +2527,8 @@ function parseNutritionDraft(fields) {
 
 function manualPreviewTotals(m) {
   const grams = parseDecimal(m.grams);
-  if (!Number.isFinite(grams) || grams <= 0) return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  if (!Number.isFinite(grams) || grams <= 0)
+    return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   return scalePer100(draftPer100(m), grams);
 }
 
@@ -2373,14 +2537,15 @@ function manualDialogMarkup() {
   if (!m) return "";
   const totals = manualPreviewTotals(m);
   const quick = state.commonFoods
+    .slice(0, 4)
     .map(
       (food) =>
-        `<button class="quick-pick" type="button" data-action="manual-quick" data-id="${escapeHtml(food.id)}" aria-label="${escapeHtml(`${food.name}, ${food.per100.kcal} ккал на 100 г`)}"><i aria-hidden="true">${escapeHtml(food.emoji)}</i>${escapeHtml(food.name)} <small>${formatNumber(food.per100.kcal)} ккал</small></button>`,
+        `<button class="quick-pick" type="button" data-action="manual-quick" data-id="${escapeHtml(food.id)}" aria-label="${escapeHtml(`${food.name}, ${food.per100.kcal} ккал на 100 г`)}">${escapeHtml(food.name)} <small>${formatNumber(food.per100.kcal)} ккал</small></button>`,
     )
     .join("");
   return `
     ${sheetHeadMarkup("Добавить вручную", "Введите значения с упаковки — на 100 г. Порцию можно изменить.")}
-    ${quick ? `<div class="quick-picks" aria-label="Частые продукты">${quick}</div>` : ""}
+    ${quick ? `<div class="quick-picks-block"><span class="quick-picks-label">Частые продукты</span><div class="quick-picks" aria-label="Частые продукты">${quick}</div></div>` : ""}
     <form id="manual-form" novalidate>
       <div class="form-field">
         <label for="manual-name">Название</label>
@@ -2448,8 +2613,17 @@ function openManualFlow(prefill = null, mealType = null) {
     busy: false,
   };
   if (prefill) {
-    for (const key of ["name", "brand", "grams", "kcal", "protein", "fat", "carbs"]) {
-      if (prefill[key] !== undefined && prefill[key] !== null) manual[key] = String(prefill[key]);
+    for (const key of [
+      "name",
+      "brand",
+      "grams",
+      "kcal",
+      "protein",
+      "fat",
+      "carbs",
+    ]) {
+      if (prefill[key] !== undefined && prefill[key] !== null)
+        manual[key] = String(prefill[key]);
     }
   }
   state.manual = manual;
@@ -2553,7 +2727,8 @@ async function submitManual() {
     if (state.manual !== m) return;
     m.busy = false;
     if (button) setButtonBusy(button, false);
-    m.error = error?.message ?? "Не получилось добавить блюдо. Попробуйте ещё раз.";
+    m.error =
+      error?.message ?? "Не получилось добавить блюдо. Попробуйте ещё раз.";
     showDialogError("manual-error", m.error);
     haptic("error");
   }
@@ -2565,7 +2740,8 @@ async function submitManual() {
 
 function barcodeFormTotals(b) {
   const grams = parseDecimal(b.form.grams);
-  if (!Number.isFinite(grams) || grams <= 0) return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  if (!Number.isFinite(grams) || grams <= 0)
+    return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   return scalePer100(draftPer100(b.form), grams);
 }
 
@@ -2602,13 +2778,20 @@ async function submitBarcodeManual() {
   b.busy = true;
   const button = document.getElementById("barcode-manual-add-btn");
   setButtonBusy(button, true, "Добавляю…");
-  const brand = String(b.form.brand ?? "").trim().slice(0, 100);
+  const brand = String(b.form.brand ?? "")
+    .trim()
+    .slice(0, 100);
   const code = b.code;
   try {
     if (code && b.save) {
       await api("/products/custom", {
         method: "POST",
-        body: { barcode: code, name: parsed.value.name, brand: brand || undefined, per100: parsed.value.per100 },
+        body: {
+          barcode: code,
+          name: parsed.value.name,
+          brand: brand || undefined,
+          per100: parsed.value.per100,
+        },
       });
     }
     const body = {
@@ -2628,7 +2811,8 @@ async function submitBarcodeManual() {
     if (state.barcode !== b) return;
     b.busy = false;
     if (button) setButtonBusy(button, false);
-    b.error = error?.message ?? "Не получилось добавить продукт. Попробуйте ещё раз.";
+    b.error =
+      error?.message ?? "Не получилось добавить продукт. Попробуйте ещё раз.";
     showDialogError("barcode-error", b.error);
     haptic("error");
   }
@@ -2663,7 +2847,11 @@ function entryDialogMarkup() {
   const totals = entryPreviewTotals(e);
   const max = Math.max(1000, Math.ceil(e.grams / 100) * 100 + 200);
   const presets = [];
-  if (Math.abs(e.grams - entry.grams) > 0.05) presets.push({ label: `Как было · ${formatMacro(entry.grams)} г`, grams: entry.grams });
+  if (Math.abs(e.grams - entry.grams) > 0.05)
+    presets.push({
+      label: `Как было, ${formatMacro(entry.grams)} г`,
+      grams: entry.grams,
+    });
   const sourceNote = entry.brand
     ? entry.brand
     : entry.barcode
@@ -2675,12 +2863,11 @@ function entryDialogMarkup() {
           : "Добавлено вручную";
   const composition =
     entry.components?.length > 1
-      ? `<p class="form-hint">Состав: ${escapeHtml(entry.components.map((c) => `${c.name} ${formatMacro(c.grams)} г`).join(" · "))}</p>`
+      ? `<p class="form-hint">Состав: ${escapeHtml(entry.components.map((c) => `${c.name} ${formatMacro(c.grams)} г`).join(", "))}</p>`
       : "";
   return `
     ${sheetHeadMarkup("Запись в дневнике", "Можно изменить порцию, приём пищи или удалить запись.")}
     <div class="entry-detail-card">
-      <span class="entry-detail-emoji" aria-hidden="true">${escapeHtml(entry.emoji || "🍽️")}</span>
       <span class="entry-detail-text"><b>${escapeHtml(entry.name)}</b><span>${escapeHtml(sourceNote)}</span></span>
     </div>
     <div class="field-block">
@@ -2741,7 +2928,12 @@ async function saveEntryEdit() {
   try {
     const res = await api("/diary/entries", {
       method: "PATCH",
-      body: { date: state.selectedDate, id: e.entry.id, grams: Math.round(grams * 10) / 10, type: e.type },
+      body: {
+        date: state.selectedDate,
+        id: e.entry.id,
+        grams: Math.round(grams * 10) / 10,
+        type: e.type,
+      },
     });
     state.day = res.day;
     state.stats = null;
@@ -2753,7 +2945,8 @@ async function saveEntryEdit() {
     if (state.entryEdit !== e) return;
     e.busy = false;
     if (button) setButtonBusy(button, false);
-    e.error = error?.message ?? "Не получилось сохранить запись. Попробуйте ещё раз.";
+    e.error =
+      error?.message ?? "Не получилось сохранить запись. Попробуйте ещё раз.";
     showDialogError("entry-error", e.error);
     haptic("error");
   }
@@ -2777,7 +2970,8 @@ async function deleteEntry() {
   } catch (error) {
     if (state.entryEdit !== e) return;
     e.busy = false;
-    e.error = error?.message ?? "Не получилось удалить запись. Попробуйте ещё раз.";
+    e.error =
+      error?.message ?? "Не получилось удалить запись. Попробуйте ещё раз.";
     showDialogError("entry-error", e.error);
     haptic("error");
   }
@@ -2812,7 +3006,8 @@ function setFlowGrams(context, value, { skipInput = false } = {}) {
   if (input && !skipInput) input.value = formatEditable(next);
   const range = document.getElementById(`${context}-grams-range`);
   if (range) {
-    if (next > Number(range.max)) range.max = String(Math.ceil(next / 500) * 500);
+    if (next > Number(range.max))
+      range.max = String(Math.ceil(next / 500) * 500);
     range.value = String(clamp(next, Number(range.min), Number(range.max)));
   }
   const total = dialogEl.querySelector(`[data-grams-total="${context}"]`);
@@ -2823,13 +3018,16 @@ function setFlowGrams(context, value, { skipInput = false } = {}) {
 function selectMeal(context, meal) {
   if (!MEAL_TYPES.includes(meal)) return;
   if (context === "photo" && state.photo) state.photo.mealType = meal;
-  else if (context === "barcode" && state.barcode) state.barcode.mealType = meal;
+  else if (context === "barcode" && state.barcode)
+    state.barcode.mealType = meal;
   else if (context === "manual" && state.manual) state.manual.mealType = meal;
   else if (context === "entry" && state.entryEdit) state.entryEdit.type = meal;
   else return;
   dialogEl
     .querySelectorAll(`[data-action="select-meal"][data-context="${context}"]`)
-    .forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.meal === meal)));
+    .forEach((chip) =>
+      chip.setAttribute("aria-pressed", String(chip.dataset.meal === meal)),
+    );
   haptic("selection");
 }
 
@@ -2928,7 +3126,8 @@ async function handleAction(action, target, event) {
       break;
     case "select-date": {
       const date = target.dataset.date;
-      if (!date || (date === state.selectedDate && state.day?.date === date)) return;
+      if (!date || (date === state.selectedDate && state.day?.date === date))
+        return;
       haptic("selection");
       void loadDay(date, { preserve: true });
       break;
@@ -2993,7 +3192,8 @@ async function handleAction(action, target, event) {
       break;
     case "grams-step": {
       const context = target.dataset.context;
-      const next = currentFlowGrams(context) + Number(target.dataset.delta || 0);
+      const next =
+        currentFlowGrams(context) + Number(target.dataset.delta || 0);
       setFlowGrams(context, next);
       haptic("selection");
       break;
@@ -3059,7 +3259,11 @@ function handleDocumentInput(event) {
     if (!ob) return;
     const field = target.dataset.obField;
     const normalized = obNormalizeField(field, target.value);
-    if ((field === "age" || field === "heightCm") && target.value !== normalized) target.value = normalized;
+    if (
+      (field === "age" || field === "heightCm") &&
+      target.value !== normalized
+    )
+      target.value = normalized;
     ob.data[field] = normalized;
     saveDraft();
     updateOnboardingCta();
@@ -3109,7 +3313,8 @@ function handleDocumentInput(event) {
 function handleDocumentChange(event) {
   const target = event.target;
   if (!(target instanceof HTMLInputElement)) return;
-  if (target.id === "bc-save" && state.barcode) state.barcode.save = target.checked;
+  if (target.id === "bc-save" && state.barcode)
+    state.barcode.save = target.checked;
 }
 
 function handleDocumentFocusOut(event) {
@@ -3139,7 +3344,8 @@ function handleDocumentSubmit(event) {
     const input = form.querySelector("#barcode-code-input");
     const code = String(input?.value ?? "").replace(/\D/g, "");
     if (!/^\d{8,14}$/.test(code)) {
-      if (state.barcode) state.barcode.error = "Введите от 8 до 14 цифр штрихкода.";
+      if (state.barcode)
+        state.barcode.error = "Введите от 8 до 14 цифр штрихкода.";
       showDialogError("barcode-error", "Введите от 8 до 14 цифр штрихкода.");
       input?.setAttribute("aria-invalid", "true");
       input?.focus();
@@ -3177,7 +3383,8 @@ function handleImageError(event) {
   const thumb = target.closest(".product-thumb");
   if (thumb) {
     target.remove();
-    if (!thumb.querySelector("svg")) thumb.insertAdjacentHTML("beforeend", icon("bowl-food"));
+    if (!thumb.querySelector("svg"))
+      thumb.insertAdjacentHTML("beforeend", icon("bowl-food"));
   }
 }
 
@@ -3206,7 +3413,6 @@ function init() {
   document.addEventListener("error", handleImageError, true);
   photoInput.addEventListener("change", handlePhotoInputChange);
   barcodeFileInput.addEventListener("change", handleBarcodeFileInputChange);
-  window.addEventListener("scroll", updateFabVisibility, { passive: true });
   void boot();
 }
 
