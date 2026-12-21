@@ -55,9 +55,9 @@ services/calorie-miniapp/
 
 Сервис слушает `127.0.0.1:8731`; nginx отдаёт его по HTTPS на `/miniapp/`.
 Данные — `data/calorie-miniapp/users/<telegram_id>.json` (gitignored). Внешние
-библиотеки фронтенда: `html5-qrcode` (Apache-2.0, штрихкоды), Phosphor Icons
-(MIT), шрифты Golos Text и Unbounded (OFL) — всё лежит локально в `public/assets`,
-CDN не используется.
+библиотеки фронтенда: `@zxing/library` 0.23.0 (Apache-2.0, локальное сканирование
+штрихкодов), Phosphor Icons (MIT), шрифты Golos Text и Unbounded (OFL) — всё лежит
+локально в `public/assets`, CDN не используется.
 
 ## API
 
@@ -69,7 +69,7 @@ CDN не используется.
 | Метод | Путь | Назначение |
 | --- | --- | --- |
 | GET | `/api/health` | проверка живости |
-| GET | `/api/bootstrap?date=YYYY-MM-DD` | пользователь, профиль, норма, день, подсказки |
+| GET | `/api/bootstrap?date=YYYY-MM-DD` | пользователь, профиль, норма, день, частые и сохранённые блюда |
 | PUT | `/api/profile` | сохранить анкету, вернуть норму |
 | GET | `/api/diary?date=` | записи и итоги дня |
 | POST | `/api/diary/entries` | добавить запись (photo/barcode/manual) |
@@ -77,7 +77,7 @@ CDN не используется.
 | DELETE | `/api/diary/entries?date=&id=` | удалить запись |
 | GET | `/api/stats?end=&days=14` | итоги по дням |
 | GET | `/api/products/barcode/:code` | найти продукт по штрихкоду |
-| POST | `/api/products/custom` | запомнить продукт пользователя |
+| POST | `/api/products/custom` | запомнить продукт по штрихкоду или своё блюдо (ручное обновляется по названию) |
 | POST | `/api/recognize` | распознать фото через GigaChat |
 
 Распознавание сериализовано (у GigaChat физлица один поток), лимит по умолчанию
@@ -109,9 +109,9 @@ node services/calorie-miniapp/server.ts
 node --test services/calorie-miniapp/lib/*.test.ts
 ```
 
-46 тестов: расчёты КБЖУ, initData, хранилище, продукты (OFF/barcode-list/кэш),
+47 тестов: расчёты КБЖУ, initData, хранилище, продукты (OFF/barcode-list/кэш),
 разбор vision-ответа, интеграционный HTTP (авторизация, дневник, статистика,
-штрихкоды, лимит распознавания, статика и path traversal). Визуальный e2e —
+штрихкоды, свои блюда, лимит распознавания, статика и path traversal). Визуальный e2e —
 Playwright на 390×844: онбординг, ручное добавление, штрихкод, фото, прогресс,
 профиль, редактирование/удаление, тёмная тема.
 

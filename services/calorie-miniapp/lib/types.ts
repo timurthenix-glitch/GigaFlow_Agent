@@ -79,6 +79,7 @@ export interface StoredProduct {
   brand?: string;
   imageUrl?: string;
   per100: Per100;
+  defaultGrams?: number;
   createdAt: string;
   updatedAt: string;
 }

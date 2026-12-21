@@ -366,13 +366,13 @@ legend {
 }
 .sk-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   background: none;
   animation: none;
 }
 .sk-actions i {
-  height: 66px;
+  height: 82px;
   border-radius: 14px;
   background: linear-gradient(
     100deg,
@@ -1249,7 +1249,7 @@ legend {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 .brand {
   font-size: 16px;
@@ -1282,18 +1282,18 @@ legend {
   transform: scale(0.95);
 }
 .home-intro {
-  margin: 2px 2px 13px;
+  margin: 0 2px 10px;
 }
 .home-date {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 550;
   letter-spacing: 0.01em;
 }
 .home-title {
   font-family: var(--font-display);
-  font-size: clamp(23px, 6.5vw, 29px);
+  font-size: clamp(22px, 6vw, 26px);
   line-height: 1.15;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1304,8 +1304,8 @@ legend {
   display: flex;
   gap: 5px;
   overflow-x: auto;
-  padding: 4px 2px 6px;
-  margin: 0 -2px 11px;
+  padding: 2px 2px 4px;
+  margin: 0 -2px 8px;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
 }
@@ -1317,8 +1317,8 @@ legend {
   width: auto;
   min-width: 0;
   max-width: none;
-  min-height: 64px;
-  padding: 4px 0;
+  min-height: 56px;
+  padding: 3px 0;
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink-soft);
@@ -1374,7 +1374,7 @@ legend {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: 18px 16px 16px;
+  padding: 15px 14px 14px;
   border-radius: 18px;
   background: var(--hero-bg);
   color: var(--hero-ink);
@@ -1401,9 +1401,9 @@ legend {
 }
 .hero-ring {
   position: relative;
-  width: min(232px, 68vw);
+  width: min(190px, 58vw);
   aspect-ratio: 1;
-  margin: 2px auto 0;
+  margin: 0 auto;
   display: grid;
   place-items: center;
 }
@@ -1457,7 +1457,7 @@ legend {
 .hero-kcal {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(38px, 11.2vw, 47px);
+  font-size: clamp(34px, 9.8vw, 42px);
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: #f6faef;
@@ -1471,13 +1471,13 @@ legend {
 .hero-status {
   display: flex;
   justify-content: center;
-  margin: 0 auto 13px;
+  margin: 0 auto 11px;
 }
 .hero-status span {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 12px;
+  padding: 6px 11px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: none;
@@ -1486,6 +1486,10 @@ legend {
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
+}
+.hero-status.start span {
+  background: var(--lime);
+  color: #14271c;
 }
 .hero-status .icon {
   width: 15px;
@@ -1504,7 +1508,7 @@ legend {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  padding: 14px 0 0;
+  padding: 12px 0 0;
   border-top: 1px solid rgba(244, 247, 241, 0.14);
 }
 .hero-macro {
@@ -1569,136 +1573,68 @@ legend {
 .fill-carbs {
   background: #ff917d;
 }
-.quick {
-  margin-top: 13px;
+.quick-actions {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
 }
-.photo-cta {
-  position: relative;
+.quick-action {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 13px;
-  width: 100%;
-  padding: 14px 14px;
-  border-radius: 16px;
-  background: var(--hero-bg);
-  color: var(--hero-ink);
-  text-align: left;
-  box-shadow: none;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 11px 8px 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  text-align: center;
   transition:
     transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 0.2s ease;
 }
-.photo-cta:active {
-  transform: scale(0.97);
+.quick-action:active {
+  transform: scale(0.96);
 }
-.cta-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--hero-ink);
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.cta-icon .icon {
-  width: 25px;
-  height: 25px;
-}
-.cta-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  position: relative;
-  z-index: 1;
-}
-.cta-text b {
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  font-weight: 650;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
-}
-.cta-text span {
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--hero-muted);
-}
-.cta-arrow {
+.quick-action-ic {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--hero-ink);
-  display: grid;
-  place-items: center;
-  flex: none;
-  position: relative;
-  z-index: 1;
-}
-.cta-arrow .icon {
-  width: 18px;
-  height: 18px;
-}
-.quick-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.quick-tile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 11px;
-  min-width: 0;
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  text-align: left;
-  transition:
-    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.2s ease;
-}
-.quick-tile:active {
-  transform: scale(0.97);
-}
-.tile-ic {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  border-radius: 11px;
   display: grid;
   place-items: center;
   flex: none;
 }
-.tile-ic .icon {
-  width: 21px;
-  height: 21px;
+.quick-action-ic .icon {
+  width: 20px;
+  height: 20px;
 }
-.tile-ic.cyan {
-  background: var(--surface-2);
-  color: var(--ink-soft);
-}
-.tile-ic.peach {
-  background: var(--surface-2);
-  color: var(--ink-soft);
-}
-.quick-tile b {
-  display: block;
-  font-size: 13.5px;
+.quick-action b {
+  font-family: var(--font-display);
+  font-size: 13px;
   font-weight: 650;
-  letter-spacing: -0.015em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
-.quick-tile small {
-  display: block;
-  margin-top: 1px;
-  font-size: 11.5px;
-  line-height: 1.25;
-  color: var(--muted);
+.quick-action.photo {
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+}
+.quick-action.photo .quick-action-ic {
+  background: var(--lime);
+  color: #173b2d;
+}
+.quick-action.barcode .quick-action-ic {
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+.quick-action.manual .quick-action-ic {
+  background: var(--fat-soft);
+  color: var(--fat);
 }
 .meals-card {
   margin-top: 13px;
@@ -2032,6 +1968,7 @@ dialog.sheet::backdrop {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom));
   padding: 4px 18px calc(18px + env(safe-area-inset-bottom));
 }
 .sheet-close {
@@ -2129,6 +2066,9 @@ dialog.sheet::backdrop {
   box-shadow: none;
 }
 .add-option .tile-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 46px;
   height: 46px;
   border-radius: 16px;
@@ -2495,8 +2435,119 @@ dialog.sheet::backdrop {
   font-weight: 450;
   color: var(--muted);
 }
-.quick-picks-block {
-  margin: 0 0 12px;
+.manual-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--surface-2);
+}
+.manual-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.manual-tab[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.manual-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--lime-soft);
+  color: var(--lime-deep);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+.name-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.name-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  transition:
+    background-color 0.18s ease,
+    transform 0.15s ease;
+}
+.name-suggestion:active {
+  transform: scale(0.985);
+  background: var(--lime-soft);
+}
+.name-suggestion-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.name-suggestion-main b {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.name-suggestion-main small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.name-suggestion-kcal {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.name-suggestion-kcal small {
+  font-size: 10.5px;
+  font-weight: 450;
+  color: var(--muted);
+}
+.manual-library {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.food-library-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.manual-save-row {
+  margin-top: 12px;
+}
+.food-pick-group {
+  min-width: 0;
 }
 .quick-picks-label {
   display: block;
@@ -2506,25 +2557,25 @@ dialog.sheet::backdrop {
   font-weight: 600;
 }
 .quick-picks {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
   margin: 0;
   padding: 0;
 }
 .quick-pick {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 12px;
-  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 9px 11px;
+  border-radius: 12px;
   background: var(--surface-2);
   color: var(--ink-soft);
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
+  text-align: left;
   transition:
     transform 0.15s ease,
     background-color 0.2s ease;
@@ -2533,10 +2584,17 @@ dialog.sheet::backdrop {
   transform: scale(0.96);
   background: var(--lime-soft);
 }
+.quick-pick-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
 .quick-pick small {
   font-weight: 450;
   font-size: 11.5px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Photo flow */
@@ -3988,20 +4046,17 @@ dialog.sheet::backdrop {
   .hero-macro-val {
     font-size: 12px;
   }
-  .quick-tile {
-    padding: 10px 9px;
-    gap: 8px;
+  .quick-action {
+    min-height: 78px;
+    padding: 10px 6px 9px;
   }
-  .tile-ic {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
+  .quick-action-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
   }
-  .quick-tile b {
+  .quick-action b {
     font-size: 12.5px;
-  }
-  .quick-tile small {
-    font-size: 11px;
   }
 }
 

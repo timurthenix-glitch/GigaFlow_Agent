@@ -66,6 +66,7 @@ const state = {
   profile: null,
   targets: null,
   commonFoods: [],
+  savedFoods: [],
   view: "home",
   today: todayISO(),
   selectedDate: todayISO(),
@@ -231,8 +232,8 @@ function bootMarkup() {
       </div>
       <div class="boot-skeleton" aria-hidden="true">
         <div class="sk sk-greeting"></div>
+        <div class="sk sk-actions"><i></i><i></i><i></i></div>
         <div class="sk sk-hero"></div>
-        <div class="sk sk-actions"><i></i><i></i></div>
         <div class="sk sk-list"></div>
       </div>
       <p class="boot-caption">Загружаем дневник…</p>
@@ -326,6 +327,7 @@ async function boot() {
     state.profile = data.profile;
     state.targets = data.targets;
     state.commonFoods = data.commonFoods ?? [];
+    state.savedFoods = data.savedFoods ?? [];
     state.day = data.day;
     state.selectedDate = data.day?.date ?? state.today;
     state.view = "home";
@@ -962,6 +964,7 @@ function heroMarkup() {
   let statusIcon = "sparkle";
   let statusText;
   if (eaten === 0) {
+    statusClass = "start";
     statusIcon = "fork-knife";
     statusText = "Начните с первого блюда";
   } else if (Math.abs(remaining) <= 5) {
@@ -1040,22 +1043,19 @@ function dateStripMarkup() {
 
 function quickActionsMarkup() {
   return `
-    <div class="quick">
-      <button class="photo-cta" type="button" data-action="pick-photo">
-        <span class="cta-icon">${icon("camera")}</span>
-        <span class="cta-text"><b>Посчитать по фото</b><span>Сфотографируйте блюдо или выберите из галереи</span></span>
-        <span class="cta-arrow">${icon("arrow-up-right")}</span>
+    <div class="quick-actions" role="group" aria-label="Добавить еду">
+      <button class="quick-action photo" type="button" data-action="pick-photo" aria-label="Посчитать блюдо по фото">
+        <span class="quick-action-ic">${icon("camera")}</span>
+        <b>Фото</b>
       </button>
-      <div class="quick-row">
-        <button class="quick-tile" type="button" data-action="open-barcode">
-          <span class="tile-ic cyan">${icon("barcode")}</span>
-          <span><b>Штрихкод</b><small>Российские продукты</small></span>
-        </button>
-        <button class="quick-tile" type="button" data-action="open-manual">
-          <span class="tile-ic peach">${icon("pencil-simple")}</span>
-          <span><b>Вручную</b><small>Своё блюдо или продукт</small></span>
-        </button>
-      </div>
+      <button class="quick-action barcode" type="button" data-action="open-barcode" aria-label="Найти продукт по штрихкоду">
+        <span class="quick-action-ic">${icon("barcode")}</span>
+        <b>Штрихкод</b>
+      </button>
+      <button class="quick-action manual" type="button" data-action="open-manual" aria-label="Добавить блюдо вручную">
+        <span class="quick-action-ic">${icon("pencil-simple")}</span>
+        <b>Вручную</b>
+      </button>
     </div>`;
 }
 
@@ -1108,8 +1108,8 @@ function mealsMarkup() {
 
 function homeSkeletonMarkup() {
   return `
-    <div class="sk sk-hero" aria-hidden="true"></div>
-    <div class="sk sk-actions" aria-hidden="true" style="margin-top:13px"><i></i><i></i></div>
+    <div class="sk sk-actions" aria-hidden="true" style="margin-top:13px"><i></i><i></i><i></i></div>
+    <div class="sk sk-hero" aria-hidden="true" style="margin-top:13px"></div>
     <div class="sk sk-list" aria-hidden="true" style="margin-top:13px"></div>`;
 }
 
@@ -1125,17 +1125,17 @@ function homeHeaderMarkup() {
       <div class="brand"><img src="./assets/mark.svg" alt="" width="29" height="29"><span>GigaFlow</span><em>Питание</em></div>
       <button class="avatar-btn" type="button" data-action="switch-view" data-view="profile" aria-label="Открыть профиль">${escapeHtml(initialOf(user?.firstName))}</button>
     </header>
+    ${dateStripMarkup()}
     <div class="home-intro">
       <p class="home-date">${escapeHtml(todayLabel)}</p>
       <h1 class="home-title">${escapeHtml(heading)}</h1>
-    </div>
-    ${dateStripMarkup()}`;
+    </div>`;
 }
 
 function homeMarkup() {
   const dayReady = state.day && state.day.date === state.selectedDate;
   const body = dayReady
-    ? `${heroMarkup()}${quickActionsMarkup()}${mealsMarkup()}`
+    ? `${quickActionsMarkup()}${heroMarkup()}${mealsMarkup()}`
     : homeSkeletonMarkup();
   return `<main class="screen home-screen">${homeHeaderMarkup()}${body}</main>`;
 }
@@ -2158,7 +2158,7 @@ function barcodeDialogMarkup() {
     <form id="barcode-manual-form" novalidate>
       <div class="form-field">
         <label for="bc-name">Название продукта</label>
-        <input class="text-input" id="bc-name" type="text" maxlength="160" autocomplete="off" data-bc-field="name" value="${escapeHtml(form.name)}" data-autofocus>
+        <input class="text-input" id="bc-name" type="text" maxlength="160" autocomplete="off" data-bc-field="name" value="${escapeHtml(form.name)}">
       </div>
       <div class="form-field">
         <label for="bc-brand">Бренд <span class="field-optional">необязательно</span></label>
@@ -2542,24 +2542,145 @@ function manualPreviewTotals(m) {
   return scalePer100(draftPer100(m), grams);
 }
 
+function normalizeFoodName(value) {
+  return String(value ?? "")
+    .toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function editDistance(left, right) {
+  if (left === right) return 0;
+  if (!left.length) return right.length;
+  if (!right.length) return left.length;
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= left.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= right.length; j += 1) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[right.length];
+}
+
+function foodNameSimilarity(query, name) {
+  const q = normalizeFoodName(query);
+  const n = normalizeFoodName(name);
+  if (!q || !n) return 0;
+  if (q === n) return 1;
+  if (q.length < 2) return 0;
+  if (n.startsWith(q)) return 0.93;
+  if (n.includes(q)) return 0.82;
+  if (q.startsWith(n)) return 0.78;
+  return Math.max(0, 1 - editDistance(q, n) / Math.max(q.length, n.length));
+}
+
+function manualFoodMatches(query) {
+  const q = normalizeFoodName(query);
+  if (q.length < 2) return [];
+  const seen = new Set();
+  const catalog = [
+    ...state.savedFoods.map((food) => ({ food, saved: true })),
+    ...state.commonFoods.map((food) => ({ food, saved: false })),
+  ];
+  return catalog
+    .map(({ food, saved }) => ({
+      food,
+      saved,
+      score: foodNameSimilarity(q, food.name),
+    }))
+    .filter((item) => item.score >= 0.55)
+    .sort(
+      (a, b) =>
+        Number(b.saved) - Number(a.saved) ||
+        b.score - a.score ||
+        a.food.name.localeCompare(b.food.name, "ru"),
+    )
+    .filter((item) => {
+      const key = normalizeFoodName(item.food.name);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 3);
+}
+
+function manualSuggestionsMarkup(m) {
+  if (!m.showSuggestions) return "";
+  const matches = manualFoodMatches(m.name);
+  if (!matches.length) return "";
+  return `<div class="name-suggestions" role="group" aria-label="Похожие блюда">${matches
+    .map(
+      ({ food, saved }) => `
+      <button class="name-suggestion" type="button" data-action="manual-quick" data-id="${escapeHtml(food.id)}">
+        <span class="name-suggestion-main"><b>${escapeHtml(food.name)}</b><small>${saved ? "В моих блюдах" : "Частый продукт"}</small></span>
+        <span class="name-suggestion-kcal">${formatNumber(food.per100.kcal)}<small> ккал</small></span>
+      </button>`,
+    )
+    .join("")}</div>`;
+}
+
+function manualSaveCopy(name) {
+  const existing = state.savedFoods.find(
+    (food) => normalizeFoodName(food.name) === normalizeFoodName(name) && name,
+  );
+  if (existing)
+    return `Обновить «${escapeHtml(existing.name)}» в моих блюдах<small>Если КБЖУ изменились, сохраню новые значения.</small>`;
+  return "Сохранить в мои блюда<small>Появится в подсказках и в разделе «Мои и частые».</small>";
+}
+
+function manualQuickPickMarkup(food) {
+  return `<button class="quick-pick" type="button" data-action="manual-quick" data-id="${escapeHtml(food.id)}" aria-label="${escapeHtml(`${food.name}, ${formatNumber(food.per100.kcal)} ккал на 100 г`)}">
+    <span class="quick-pick-name">${escapeHtml(food.name)}</span>
+    <small>${formatNumber(food.per100.kcal)} ккал</small>
+  </button>`;
+}
+
+function manualLibraryMarkup() {
+  const saved = state.savedFoods.slice(0, 8);
+  const common = state.commonFoods.slice(0, 8);
+  const group = (title, foodList) =>
+    foodList.length
+      ? `<section class="food-pick-group" aria-label="${title}"><span class="quick-picks-label">${title}</span><div class="quick-picks">${foodList.map(manualQuickPickMarkup).join("")}</div></section>`
+      : "";
+  return `
+    <div class="manual-library">
+      ${
+        saved.length
+          ? group("Мои блюда", saved)
+          : `<p class="food-library-empty">Здесь появятся ваши блюда. Сохраните первое — и его КБЖУ можно будет подставить в один тап.</p>`
+      }
+      ${group("Частые продукты", common)}
+    </div>`;
+}
+
 function manualDialogMarkup() {
   const m = state.manual;
   if (!m) return "";
   const totals = manualPreviewTotals(m);
-  const quick = state.commonFoods
-    .slice(0, 4)
-    .map(
-      (food) =>
-        `<button class="quick-pick" type="button" data-action="manual-quick" data-id="${escapeHtml(food.id)}" aria-label="${escapeHtml(`${food.name}, ${food.per100.kcal} ккал на 100 г`)}">${escapeHtml(food.name)} <small>${formatNumber(food.per100.kcal)} ккал</small></button>`,
-    )
-    .join("");
+  const library = m.tab === "library";
   return `
-    ${sheetHeadMarkup("Добавить вручную", "Введите значения с упаковки — на 100 г. Порцию можно изменить.")}
-    ${quick ? `<div class="quick-picks-block"><span class="quick-picks-label">Частые продукты</span><div class="quick-picks" aria-label="Частые продукты">${quick}</div></div>` : ""}
+    ${sheetHeadMarkup("Добавить вручную", "Впишите своё блюдо или выберите из сохранённых. Порцию можно изменить.")}
+    <div class="manual-tabs" role="group" aria-label="Откуда взять блюдо">
+      <button class="manual-tab" type="button" aria-pressed="${!library}" data-action="manual-tab" data-tab="own">Своё блюдо</button>
+      <button class="manual-tab" type="button" aria-pressed="${library}" data-action="manual-tab" data-tab="library">Мои и частые${state.savedFoods.length ? `<span class="manual-tab-count">${state.savedFoods.length}</span>` : ""}</button>
+    </div>
+    ${
+      library
+        ? manualLibraryMarkup()
+        : `
     <form id="manual-form" novalidate>
       <div class="form-field">
-        <label for="manual-name">Название</label>
-        <input class="text-input" id="manual-name" type="text" maxlength="160" autocomplete="off" placeholder="Например, гречка с курицей" data-manual-field="name" value="${escapeHtml(m.name)}" data-autofocus>
+        <label for="manual-name">Название блюда</label>
+        <input class="text-input" id="manual-name" type="text" maxlength="160" autocomplete="off" placeholder="Например, гречка с курицей" data-manual-field="name" value="${escapeHtml(m.name)}">
+        <div id="manual-suggestions" aria-live="polite">${manualSuggestionsMarkup(m)}</div>
       </div>
       <div class="form-grid">
         <div class="form-field">
@@ -2588,14 +2709,19 @@ function manualDialogMarkup() {
         <span class="field-label">Приём пищи</span>
         ${mealChipsMarkup("manual", m.mealType)}
       </div>
+      <label class="checkbox-row manual-save-row" for="manual-save-dish">
+        <input type="checkbox" id="manual-save-dish" ${m.saveDish ? "checked" : ""}>
+        <span id="manual-save-copy">${manualSaveCopy(m.name)}</span>
+      </label>
       <div class="preview-kcal"><b id="manual-kcal-total">${formatNumber(totals.kcal)}</b><span>ккал в порции</span></div>
       ${previewMacrosMarkup("manual-preview", totals)}
       <p class="form-error" id="manual-error" role="alert" ${m.error ? "" : "hidden"}>${icon("warning-circle")}<span>${escapeHtml(m.error || "")}</span></p>
       <div class="sheet-footer">
         <button class="primary-btn" type="submit" id="manual-submit">${icon("plus")}<span>Добавить в дневник</span></button>
       </div>
-    </form>
-    <p class="sheet-note">${quick ? "Подсказки выше — усреднённые значения, их можно поправить. " : ""}После добавления запись можно изменить или удалить.</p>`;
+    </form>`
+    }
+    <p class="sheet-note">${library ? "Значения можно поправить после выбора." : "После добавления запись можно изменить или удалить."}</p>`;
 }
 
 function openManualFlow(prefill = null, mealType = null) {
@@ -2612,6 +2738,9 @@ function openManualFlow(prefill = null, mealType = null) {
   state.addMeal = mealType || state.addMeal || defaultMealType();
   const manual = {
     mealType: state.addMeal,
+    tab: "own",
+    saveDish: true,
+    showSuggestions: false,
     name: "",
     brand: "",
     grams: "100",
@@ -2657,8 +2786,25 @@ function updateManualPreview() {
   set("manual-preview-carbs", formatMacro(totals.carbs));
 }
 
+function updateManualAssist() {
+  const m = state.manual;
+  if (!m) return;
+  const suggestions = document.getElementById("manual-suggestions");
+  if (suggestions) suggestions.innerHTML = manualSuggestionsMarkup(m);
+  const saveCopy = document.getElementById("manual-save-copy");
+  if (saveCopy) saveCopy.innerHTML = manualSaveCopy(m.name);
+}
+
+function findManualFood(id) {
+  return (
+    state.savedFoods.find((food) => food.id === id) ??
+    state.commonFoods.find((food) => food.id === id) ??
+    null
+  );
+}
+
 function applyManualQuick(id) {
-  const food = state.commonFoods.find((item) => item.id === id);
+  const food = findManualFood(id);
   const m = state.manual;
   if (!food || !m) return;
   m.name = food.name;
@@ -2667,9 +2813,11 @@ function applyManualQuick(id) {
   m.fat = String(food.per100.fat);
   m.carbs = String(food.per100.carbs);
   m.grams = String(food.defaultGrams);
+  m.tab = "own";
+  m.showSuggestions = false;
   m.error = "";
   renderDialog();
-  modalFocus('[data-action="manual-quick"]');
+  modalFocus(`[data-action="manual-tab"][data-tab="own"]`);
   haptic("selection");
 }
 
@@ -2702,6 +2850,28 @@ const BARCODE_FORM_FIELD_SELECTORS = {
   carbs: "#bc-carbs-input",
 };
 
+function rememberSavedFood(product) {
+  if (!product?.code || !product.name || !product.per100) return;
+  const key = normalizeFoodName(product.name);
+  state.savedFoods = [
+    {
+      id: product.code,
+      name: product.name,
+      emoji: "",
+      defaultGrams:
+        Number.isFinite(Number(product.defaultGrams)) &&
+        Number(product.defaultGrams) > 0
+          ? Number(product.defaultGrams)
+          : 100,
+      per100: product.per100,
+    },
+    ...state.savedFoods.filter(
+      (food) =>
+        food.id !== product.code && normalizeFoodName(food.name) !== key,
+    ),
+  ];
+}
+
 async function submitManual() {
   const m = state.manual;
   if (!m || m.busy) return;
@@ -2731,8 +2901,32 @@ async function submitManual() {
       source: "manual",
     };
     const res = await api("/diary/entries", { method: "POST", body });
+    let savedDish = false;
+    let saveFailed = false;
+    if (m.saveDish) {
+      try {
+        const saved = await api("/products/custom", {
+          method: "POST",
+          body: {
+            name: parsed.value.name,
+            per100: parsed.value.per100,
+            defaultGrams: parsed.value.grams,
+          },
+        });
+        rememberSavedFood(saved?.product);
+        savedDish = Boolean(saved?.product?.code);
+      } catch {
+        saveFailed = true;
+      }
+    }
     const totals = scalePer100(parsed.value.per100, parsed.value.grams);
-    handleEntryAdded(res, `Добавлено: ${formatNumber(totals.kcal)} ккал`);
+    const kcalText = formatNumber(totals.kcal);
+    const message = saveFailed
+      ? `Добавлено: ${kcalText} ккал, но блюдо не сохранилось в мои`
+      : savedDish
+        ? `Добавлено: ${kcalText} ккал, блюдо сохранено`
+        : `Добавлено: ${kcalText} ккал`;
+    handleEntryAdded(res, message, saveFailed ? "error" : "success");
   } catch (error) {
     if (state.manual !== m) return;
     m.busy = false;
@@ -3041,7 +3235,7 @@ function selectMeal(context, meal) {
   haptic("selection");
 }
 
-function handleEntryAdded(res, message) {
+function handleEntryAdded(res, message, kind = "success") {
   state.day = res.day;
   state.selectedDate = res.day.date;
   state.stats = null;
@@ -3050,8 +3244,8 @@ function handleEntryAdded(res, message) {
   state.screen = "app";
   if (dialogEl.open) dialogEl.close();
   renderMain();
-  showToast(message || "Добавлено в дневник");
-  haptic("success");
+  showToast(message || "Добавлено в дневник", kind);
+  haptic(kind === "error" ? "warning" : "success");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -3214,6 +3408,16 @@ async function handleAction(action, target, event) {
       haptic("selection");
       break;
     }
+    case "manual-tab": {
+      const m = state.manual;
+      if (!m) return;
+      m.tab = target.dataset.tab === "library" ? "library" : "own";
+      m.error = "";
+      renderDialog();
+      modalFocus(`[data-action="manual-tab"][data-tab="${m.tab}"]`);
+      haptic("selection");
+      break;
+    }
     case "manual-quick":
       applyManualQuick(target.dataset.id);
       break;
@@ -3285,6 +3489,10 @@ function handleDocumentInput(event) {
     target.removeAttribute("aria-invalid");
     hideDialogError("manual-error");
     updateManualPreview();
+    if (target.dataset.manualField === "name") {
+      state.manual.showSuggestions = true;
+      updateManualAssist();
+    }
     return;
   }
   if (target.matches("[data-bc-field]") && state.barcode) {
@@ -3326,6 +3534,8 @@ function handleDocumentChange(event) {
   if (!(target instanceof HTMLInputElement)) return;
   if (target.id === "bc-save" && state.barcode)
     state.barcode.save = target.checked;
+  else if (target.id === "manual-save-dish" && state.manual)
+    state.manual.saveDish = target.checked;
 }
 
 function handleDocumentFocusOut(event) {

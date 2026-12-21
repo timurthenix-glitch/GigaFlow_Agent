@@ -23,11 +23,22 @@ let secretFile = "";
 let store: JsonStore;
 let server: ReturnType<typeof createAppServer>;
 let base = "";
-let lookupCalls: Array<{ code: unknown; custom: Readonly<Record<string, StoredProduct>> }> = [];
+let lookupCalls: Array<{
+  code: unknown;
+  custom: Readonly<Record<string, StoredProduct>>;
+}> = [];
 let recognizeCalls = 0;
 
-const auth42 = buildInitData(token, { id: 42, first_name: "Тимур", username: "tester" }, { authDate: nowSec });
-const authStranger = buildInitData(token, { id: 43, first_name: "Чужой" }, { authDate: nowSec });
+const auth42 = buildInitData(
+  token,
+  { id: 42, first_name: "Тимур", username: "tester" },
+  { authDate: nowSec },
+);
+const authStranger = buildInitData(
+  token,
+  { id: 43, first_name: "Чужой" },
+  { authDate: nowSec },
+);
 
 const recognitionFixture: RecognitionResult = {
   dish: "Сырники",
@@ -39,7 +50,9 @@ const recognitionFixture: RecognitionResult = {
   carbs: 40,
   per100: { kcal: 170, protein: 9, fat: 6, carbs: 20 },
   confidence: "medium",
-  components: [{ name: "сырники", grams: 200, kcal: 340, protein: 18, fat: 12, carbs: 40 }],
+  components: [
+    { name: "сырники", grams: 200, kcal: 340, protein: 18, fat: 12, carbs: 40 },
+  ],
 };
 
 function headers(initData?: string, json = true): Record<string, string> {
@@ -73,9 +86,15 @@ async function setup(): Promise<void> {
   root = await mkdtemp(path.join(os.tmpdir(), "gf-calorie-test-"));
   publicDir = path.join(root, "public");
   await mkdir(path.join(publicDir, "assets"), { recursive: true });
-  await writeFile(path.join(publicDir, "index.html"), "<!doctype html><title>Test</title><h1>GigaFlow</h1>");
+  await writeFile(
+    path.join(publicDir, "index.html"),
+    "<!doctype html><title>Test</title><h1>GigaFlow</h1>",
+  );
   await writeFile(path.join(publicDir, "app.js"), "console.log('ok');");
-  await writeFile(path.join(publicDir, "assets", "logo.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>");
+  await writeFile(
+    path.join(publicDir, "assets", "logo.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg"/>',
+  );
   secretFile = path.join(root, "secret.txt");
   await writeFile(secretFile, "TOP SECRET");
   store = new JsonStore(path.join(root, "data"), () => now);
@@ -144,11 +163,15 @@ await test("health доступен без авторизации, API треб�
   assert.equal(missing.status, 401);
   assert.equal(missing.json.error.code, "AUTH_MISSING");
 
-  const invalid = await api("GET", "/miniapp/api/bootstrap", { initData: "user=%7B%7D&hash=00" });
+  const invalid = await api("GET", "/miniapp/api/bootstrap", {
+    initData: "user=%7B%7D&hash=00",
+  });
   assert.equal(invalid.status, 401);
   assert.equal(invalid.json.error.code, "AUTH_INVALID");
 
-  const stranger = await api("GET", "/miniapp/api/bootstrap", { initData: authStranger });
+  const stranger = await api("GET", "/miniapp/api/bootstrap", {
+    initData: authStranger,
+  });
   assert.equal(stranger.status, 403);
   assert.equal(stranger.json.error.code, "NOT_ALLOWED");
 });
@@ -167,7 +190,9 @@ await test("онбординг: профиль и норма сохраняют�
   });
   assert.ok(first.json.commonFoods.length >= 15);
 
-  const badProfile = await api("PUT", "/miniapp/api/profile", { body: { sex: "male", age: 5 } });
+  const badProfile = await api("PUT", "/miniapp/api/profile", {
+    body: { sex: "male", age: 5 },
+  });
   assert.equal(badProfile.status, 400);
   assert.match(badProfile.json.error.message, /пол|цель|активность|возраст/);
 
@@ -180,7 +205,9 @@ await test("онбординг: профиль и норма сохраняют�
     activity: "moderate",
     targetWeightKg: 65,
   };
-  const saved = await api("PUT", "/miniapp/api/profile", { body: profilePayload });
+  const saved = await api("PUT", "/miniapp/api/profile", {
+    body: profilePayload,
+  });
   assert.equal(saved.status, 200);
   assert.equal(saved.json.profile.age, 30);
   assert.equal(saved.json.profile.targetWeightKg, 65);
@@ -271,7 +298,10 @@ await test("штрихкоды: поиск, сохранение своего п
   assert.equal(lookupCalls.length, 1);
   assert.equal(lookupCalls[0].code, "4607004893568");
 
-  const notFound = await api("GET", "/miniapp/api/products/barcode/4600000000099");
+  const notFound = await api(
+    "GET",
+    "/miniapp/api/products/barcode/4600000000099",
+  );
   assert.equal(notFound.status, 200);
   assert.equal(notFound.json.found, false);
 
@@ -296,7 +326,12 @@ await test("штрихкоды: поиск, сохранение своего п
   assert.equal(own.status, 200);
   assert.equal(own.json.source, "custom");
   assert.equal(own.json.name, "Мой сыр");
-  assert.deepEqual(own.json.per100, { kcal: 300, protein: 20, fat: 23, carbs: 1 });
+  assert.deepEqual(own.json.per100, {
+    kcal: 300,
+    protein: 20,
+    fat: 23,
+    carbs: 1,
+  });
   assert.equal(lookupCalls.length, 1);
   assert.ok(lookupCalls[0].custom["4607004893568"]);
 
@@ -306,9 +341,57 @@ await test("штрихкоды: поиск, сохранение своего п
   assert.equal(badProduct.status, 400);
 });
 
+await test("мои блюда: ручное блюдо сохраняется, обновляется по названию и приходит в bootstrap", async () => {
+  const created = await api("POST", "/miniapp/api/products/custom", {
+    body: {
+      name: "Гречка с курицей",
+      per100: { kcal: 120, protein: 7, fat: 3, carbs: 15 },
+      defaultGrams: 150,
+    },
+  });
+  assert.equal(created.status, 201);
+  assert.match(created.json.product.code, /^manual:/);
+
+  const updated = await api("POST", "/miniapp/api/products/custom", {
+    body: {
+      name: "  Гречка   с курицей ",
+      per100: { kcal: 130, protein: 8, fat: 4, carbs: 14 },
+      defaultGrams: 180,
+    },
+  });
+  assert.equal(updated.status, 201);
+  assert.equal(updated.json.product.code, created.json.product.code);
+  assert.equal(updated.json.product.name, "Гречка с курицей");
+
+  const bootstrap = await api("GET", "/miniapp/api/bootstrap?date=2026-12-21");
+  const savedFoods = (
+    bootstrap.json as {
+      savedFoods: Array<{
+        id: string;
+        name: string;
+        defaultGrams: number;
+        per100: Record<string, number>;
+      }>;
+    }
+  ).savedFoods;
+  const saved = savedFoods.find(
+    (food) => food.id === created.json.product.code,
+  );
+  assert.ok(saved);
+  assert.equal(saved.name, "Гречка с курицей");
+  assert.equal(saved.defaultGrams, 180);
+  assert.deepEqual(saved.per100, { kcal: 130, protein: 8, fat: 4, carbs: 14 });
+  assert.equal(
+    savedFoods.some((food) => food.id === "4607004893568"),
+    false,
+  );
+});
+
 await test("распознавание по фото: проксирует результат, проверяет запрос и лимит", async () => {
   recognizeCalls = 0;
-  const noPhoto = await api("POST", "/miniapp/api/recognize", { body: { image: "" } });
+  const noPhoto = await api("POST", "/miniapp/api/recognize", {
+    body: { image: "" },
+  });
   assert.equal(noPhoto.status, 400);
   assert.equal(noPhoto.json.error.code, "PHOTO_REQUIRED");
   assert.equal(recognizeCalls, 0);
@@ -323,9 +406,13 @@ await test("распознавание по фото: проксирует ре�
   assert.equal(first.json.components.length, 1);
   assert.equal(recognizeCalls, 1);
 
-  const second = await api("POST", "/miniapp/api/recognize", { body: { image: fakeImage } });
+  const second = await api("POST", "/miniapp/api/recognize", {
+    body: { image: fakeImage },
+  });
   assert.equal(second.status, 200);
-  const third = await api("POST", "/miniapp/api/recognize", { body: { image: fakeImage } });
+  const third = await api("POST", "/miniapp/api/recognize", {
+    body: { image: fakeImage },
+  });
   assert.equal(third.status, 429);
   assert.equal(third.json.error.code, "RECOGNITION_RATE_LIMIT");
   assert.equal(recognizeCalls, 2);
@@ -369,7 +456,9 @@ await test("статика: index с CSP, редирект без слэша, MI
   assert.equal(redirect.status, 302);
   assert.equal(redirect.headers.get("location"), "/miniapp/?x=1");
 
-  const traversal = await fetch(`${base}/miniapp/%2e%2e/${encodeURIComponent("secret.txt")}`);
+  const traversal = await fetch(
+    `${base}/miniapp/%2e%2e/${encodeURIComponent("secret.txt")}`,
+  );
   assert.equal(traversal.status, 404);
   assert.doesNotMatch(await traversal.text(), /TOP SECRET/);
 
@@ -383,9 +472,12 @@ await test("статика: index с CSP, редирект без слэша, MI
 });
 
 await test("Authorization: tma <initData> тоже принимается", async () => {
-  const response = await fetch(`${base}/miniapp/api/bootstrap?date=2026-12-21`, {
-    headers: { Authorization: `tma ${auth42}` },
-  });
+  const response = await fetch(
+    `${base}/miniapp/api/bootstrap?date=2026-12-21`,
+    {
+      headers: { Authorization: `tma ${auth42}` },
+    },
+  );
   assert.equal(response.status, 200);
   const body = (await response.json()) as { user: { id: number } };
   assert.equal(body.user.id, 42);

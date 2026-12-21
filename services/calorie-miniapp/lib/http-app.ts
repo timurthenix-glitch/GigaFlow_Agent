@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { assertUserAllowed, validateInitData } from "./auth.ts";
@@ -112,6 +117,29 @@ function htmlCsp(): string {
   ].join("; ");
 }
 
+function dishNameKey(value: string): string {
+  return value
+    .toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function savedFoodsFrom(data: UserRecord): CommonFood[] {
+  return Object.values(data.customProducts)
+    .filter((product) => product.code.startsWith("manual:"))
+    .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""))
+    .slice(0, 30)
+    .map((product) => ({
+      id: product.code,
+      name: product.name,
+      emoji: fallbackEmoji(product.name),
+      defaultGrams: product.defaultGrams ?? 100,
+      per100: product.per100,
+    }));
+}
+
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
@@ -123,22 +151,33 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(body);
 }
 
-function sendError(res: ServerResponse, error: unknown, log: (message: string) => void): void {
+function sendError(
+  res: ServerResponse,
+  error: unknown,
+  log: (message: string) => void,
+): void {
   if (error instanceof HttpError) {
     if (res.headersSent) {
       res.end();
       return;
     }
-    sendJson(res, error.status, { error: { code: error.code, message: error.message } });
+    sendJson(res, error.status, {
+      error: { code: error.code, message: error.message },
+    });
     return;
   }
-  log(`[calorie-miniapp] unexpected error: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+  log(
+    `[calorie-miniapp] unexpected error: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+  );
   if (res.headersSent) {
     res.end();
     return;
   }
   sendJson(res, 500, {
-    error: { code: "INTERNAL", message: "Что-то пошло не так. Попробуйте ещё раз." },
+    error: {
+      code: "INTERNAL",
+      message: "Что-то пошло не так. Попробуйте ещё раз.",
+    },
   });
 }
 
@@ -152,11 +191,15 @@ function extractInitData(req: IncomingMessage): string {
   const header = headerValue(req, "x-telegram-init-data");
   if (header) return header;
   const authorization = headerValue(req, "authorization");
-  if (/^tma\s+/i.test(authorization)) return authorization.replace(/^tma\s+/i, "");
+  if (/^tma\s+/i.test(authorization))
+    return authorization.replace(/^tma\s+/i, "");
   return "";
 }
 
-async function readJsonBody(req: IncomingMessage, limit: number): Promise<unknown> {
+async function readJsonBody(
+  req: IncomingMessage,
+  limit: number,
+): Promise<unknown> {
   const declared = Number(headerValue(req, "content-length"));
   if (Number.isFinite(declared) && declared > limit) {
     throw new HttpError(413, "TOO_LARGE", "Слишком большой запрос.");
@@ -164,9 +207,12 @@ async function readJsonBody(req: IncomingMessage, limit: number): Promise<unknow
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
-    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+    const buffer = Buffer.isBuffer(chunk)
+      ? chunk
+      : Buffer.from(chunk as Uint8Array);
     size += buffer.length;
-    if (size > limit) throw new HttpError(413, "TOO_LARGE", "Слишком большой запрос.");
+    if (size > limit)
+      throw new HttpError(413, "TOO_LARGE", "Слишком большой запрос.");
     chunks.push(buffer);
   }
   if (size === 0) throw badRequest("Пустой запрос.");
@@ -193,7 +239,11 @@ function optionalText(value: unknown, max: number): string | undefined {
 function sanitizeEmoji(value: unknown, name: string): string {
   if (typeof value === "string") {
     const trimmed = value.trim();
-    if (trimmed.length > 0 && trimmed.length <= 12 && /\p{Extended_Pictographic}/u.test(trimmed)) {
+    if (
+      trimmed.length > 0 &&
+      trimmed.length <= 12 &&
+      /\p{Extended_Pictographic}/u.test(trimmed)
+    ) {
       return trimmed;
     }
   }
@@ -202,7 +252,9 @@ function sanitizeEmoji(value: unknown, name: string): string {
 
 function buildDayView(data: Pick<UserRecord, "days">, date: string): DayView {
   const entries = structuredClone(data.days[date] ?? []);
-  entries.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+  entries.sort((a, b) =>
+    a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0,
+  );
   return {
     date,
     entries,
@@ -233,7 +285,11 @@ export function createAppServer(options: AppOptions): Server {
 
   function authenticate(req: IncomingMessage): AuthUser {
     if (!options.botToken) {
-      throw new HttpError(503, "NOT_CONFIGURED", "Приложение пока не настроено на сервере.");
+      throw new HttpError(
+        503,
+        "NOT_CONFIGURED",
+        "Приложение пока не настроено на сервере.",
+      );
     }
     const user = validateInitData(extractInitData(req), options.botToken, {
       maxAgeSeconds: options.maxAuthAgeSeconds,
@@ -255,7 +311,11 @@ export function createAppServer(options: AppOptions): Server {
     url: URL,
   ): Promise<void> {
     if (method === "GET" && pathname === "/api/health") {
-      sendJson(res, 200, { ok: true, service: "calorie-miniapp", version: "1.0.0" });
+      sendJson(res, 200, {
+        ok: true,
+        service: "calorie-miniapp",
+        version: "1.0.0",
+      });
       return;
     }
     const user = authenticate(req);
@@ -268,6 +328,7 @@ export function createAppServer(options: AppOptions): Server {
         targets: profileTargets(data.profile),
         day: buildDayView(data, date),
         commonFoods: [...commonFoods],
+        savedFoods: savedFoodsFrom(data),
       }));
       sendJson(res, 200, payload);
       return;
@@ -284,7 +345,9 @@ export function createAppServer(options: AppOptions): Server {
     }
 
     if (method === "PUT" && pathname === "/api/profile") {
-      const input = validateProfileInput(await readJsonBody(req, JSON_BODY_LIMIT));
+      const input = validateProfileInput(
+        await readJsonBody(req, JSON_BODY_LIMIT),
+      );
       const iso = now().toISOString();
       const result = await store.transact(user.id, (draft) => {
         const profile: Profile = {
@@ -300,21 +363,30 @@ export function createAppServer(options: AppOptions): Server {
     }
 
     if (method === "POST" && pathname === "/api/diary/entries") {
-      const body = asObject(await readJsonBody(req, JSON_BODY_LIMIT), "Заполните данные о приёме пищи.");
+      const body = asObject(
+        await readJsonBody(req, JSON_BODY_LIMIT),
+        "Заполните данные о приёме пищи.",
+      );
       const date = sanitizeDate(body.date, today());
       const type = validateMealType(body.type);
       const name = sanitizeName(body.name);
       const grams = validateGrams(body.grams);
       const per100 = validatePer100(body.per100);
-      if (typeof body.source !== "string" || !ENTRY_SOURCES.includes(body.source as EntrySource)) {
+      if (
+        typeof body.source !== "string" ||
+        !ENTRY_SOURCES.includes(body.source as EntrySource)
+      ) {
         throw badRequest("Неизвестный источник записи.");
       }
       const source = body.source as EntrySource;
       const brand = optionalText(body.brand, 100);
-      const barcodeRaw = typeof body.barcode === "string" ? body.barcode.trim() : "";
+      const barcodeRaw =
+        typeof body.barcode === "string" ? body.barcode.trim() : "";
       const barcode = barcodeRaw ? normalizeBarcode(barcodeRaw) : undefined;
       const emoji = sanitizeEmoji(body.emoji, name);
-      const components: EntryComponent[] | undefined = sanitizeComponents(body.components);
+      const components: EntryComponent[] | undefined = sanitizeComponents(
+        body.components,
+      );
       const iso = now().toISOString();
       const entry: DiaryEntry = {
         id: randomUUID(),
@@ -339,7 +411,10 @@ export function createAppServer(options: AppOptions): Server {
     }
 
     if (method === "PATCH" && pathname === "/api/diary/entries") {
-      const body = asObject(await readJsonBody(req, JSON_BODY_LIMIT), "Заполните данные записи.");
+      const body = asObject(
+        await readJsonBody(req, JSON_BODY_LIMIT),
+        "Заполните данные записи.",
+      );
       const date = sanitizeDate(body.date, today());
       const id = typeof body.id === "string" ? body.id : "";
       if (!id) throw badRequest("Не указана запись.");
@@ -349,7 +424,8 @@ export function createAppServer(options: AppOptions): Server {
         if (body.type !== undefined) entry.type = validateMealType(body.type);
         if (body.grams !== undefined) entry.grams = validateGrams(body.grams);
         if (body.name !== undefined) entry.name = sanitizeName(body.name);
-        if (body.emoji !== undefined) entry.emoji = sanitizeEmoji(body.emoji, entry.name);
+        if (body.emoji !== undefined)
+          entry.emoji = sanitizeEmoji(body.emoji, entry.name);
         entry.totals = scalePer100(entry.per100, entry.grams);
         entry.updatedAt = now().toISOString();
         return { entry, day: buildDayView(draft, date) };
@@ -378,17 +454,25 @@ export function createAppServer(options: AppOptions): Server {
     if (method === "GET" && pathname === "/api/stats") {
       const end = sanitizeDate(url.searchParams.get("end"), today());
       const daysRaw = Number(url.searchParams.get("days") ?? "14");
-      const daysCount = Number.isInteger(daysRaw) && daysRaw >= 1 && daysRaw <= 60 ? daysRaw : 14;
+      const daysCount =
+        Number.isInteger(daysRaw) && daysRaw >= 1 && daysRaw <= 60
+          ? daysRaw
+          : 14;
       const start = addDays(end, -(daysCount - 1));
       const dates: string[] = [];
-      for (let index = 0; index < daysCount; index += 1) dates.push(addDays(start, index));
+      for (let index = 0; index < daysCount; index += 1)
+        dates.push(addDays(start, index));
       const payload = await store.read(user.id, (data) => {
         const days: DayStats[] = dates.map((date) => {
           const entries = data.days[date] ?? [];
           const totals = sumTotals(entries.map((entry) => entry.totals));
           return { date, ...totals, count: entries.length };
         });
-        return { days, targets: profileTargets(data.profile), profileComplete: data.profile !== null };
+        return {
+          days,
+          targets: profileTargets(data.profile),
+          profileComplete: data.profile !== null,
+        };
       });
       sendJson(res, 200, payload);
       return;
@@ -409,14 +493,31 @@ export function createAppServer(options: AppOptions): Server {
     }
 
     if (method === "POST" && pathname === "/api/products/custom") {
-      const body = asObject(await readJsonBody(req, JSON_BODY_LIMIT), "Заполните данные продукта.");
+      const body = asObject(
+        await readJsonBody(req, JSON_BODY_LIMIT),
+        "Заполните данные продукта.",
+      );
       const name = sanitizeName(body.name);
       const per100 = validatePer100(body.per100);
       const brand = optionalText(body.brand, 100);
-      const barcodeRaw = typeof body.barcode === "string" ? body.barcode.trim() : "";
-      const code = barcodeRaw ? normalizeBarcode(barcodeRaw) : `manual:${randomUUID()}`;
+      const defaultGrams =
+        body.defaultGrams === undefined || body.defaultGrams === null
+          ? undefined
+          : validateGrams(body.defaultGrams);
+      const barcodeRaw =
+        typeof body.barcode === "string" ? body.barcode.trim() : "";
+      const barcode = barcodeRaw ? normalizeBarcode(barcodeRaw) : "";
       const iso = now().toISOString();
       const result = await store.transact(user.id, (draft) => {
+        let code = barcode;
+        if (!code) {
+          const key = dishNameKey(name);
+          const existingManual = Object.values(draft.customProducts).find(
+            (item) =>
+              item.code.startsWith("manual:") && dishNameKey(item.name) === key,
+          );
+          code = existingManual?.code ?? `manual:${randomUUID()}`;
+        }
         const existing = draft.customProducts[code];
         const product: StoredProduct = {
           code,
@@ -426,6 +527,9 @@ export function createAppServer(options: AppOptions): Server {
           updatedAt: iso,
         };
         if (brand) product.brand = brand;
+        if (defaultGrams !== undefined) product.defaultGrams = defaultGrams;
+        else if (existing?.defaultGrams !== undefined)
+          product.defaultGrams = existing.defaultGrams;
         if (existing?.imageUrl) product.imageUrl = existing.imageUrl;
         draft.customProducts[code] = product;
         return { product };
@@ -435,12 +539,21 @@ export function createAppServer(options: AppOptions): Server {
     }
 
     if (method === "POST" && pathname === "/api/recognize") {
-      const body = asObject(await readJsonBody(req, maxBodyBytes), "Добавьте фотографию блюда.");
+      const body = asObject(
+        await readJsonBody(req, maxBodyBytes),
+        "Добавьте фотографию блюда.",
+      );
       if (typeof body.image !== "string" || body.image.length < 64) {
-        throw new HttpError(400, "PHOTO_REQUIRED", "Добавьте фотографию блюда.");
+        throw new HttpError(
+          400,
+          "PHOTO_REQUIRED",
+          "Добавьте фотографию блюда.",
+        );
       }
       const nowMs = now().getTime();
-      const recent = (recognitionCalls.get(user.id) ?? []).filter((at) => nowMs - at < 3_600_000);
+      const recent = (recognitionCalls.get(user.id) ?? []).filter(
+        (at) => nowMs - at < 3_600_000,
+      );
       if (recent.length >= recognitionLimit) {
         throw new HttpError(
           429,
@@ -474,7 +587,10 @@ export function createAppServer(options: AppOptions): Server {
       return;
     }
     if (pathname === basePath) {
-      res.writeHead(302, { Location: `${basePath}/${new URL(req.url ?? "/", "http://localhost").search}`, ...securityHeaders() });
+      res.writeHead(302, {
+        Location: `${basePath}/${new URL(req.url ?? "/", "http://localhost").search}`,
+        ...securityHeaders(),
+      });
       res.end();
       return;
     }
@@ -485,12 +601,16 @@ export function createAppServer(options: AppOptions): Server {
       throw badRequest("Некорректный путь.");
     }
     if (relative === "" || relative === "/") relative = "/index.html";
-    if (relative.includes("\0") || relative.split("/").some((part) => part.startsWith(".") && part !== ".")) {
+    if (
+      relative.includes("\0") ||
+      relative.split("/").some((part) => part.startsWith(".") && part !== ".")
+    ) {
       throw notFound("Страница не найдена.");
     }
     const file = path.resolve(publicDir, `.${relative}`);
     const rel = path.relative(publicDir, file);
-    if (rel.startsWith("..") || path.isAbsolute(rel)) throw notFound("Страница не найдена.");
+    if (rel.startsWith("..") || path.isAbsolute(rel))
+      throw notFound("Страница не найдена.");
     let info;
     try {
       info = await stat(file);
@@ -520,7 +640,10 @@ export function createAppServer(options: AppOptions): Server {
     res.end(await readFile(file));
   }
 
-  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function handle(
+    req: IncomingMessage,
+    res: ServerResponse,
+  ): Promise<void> {
     const method = (req.method ?? "GET").toUpperCase();
     let url: URL;
     try {
@@ -549,7 +672,10 @@ export function createAppServer(options: AppOptions): Server {
     void handle(req, res).catch((error: unknown) => {
       if (!(error instanceof HttpError)) sendError(res, error, log);
       else if (res.headersSent) res.end();
-      else sendJson(res, error.status, { error: { code: error.code, message: error.message } });
+      else
+        sendJson(res, error.status, {
+          error: { code: error.code, message: error.message },
+        });
     });
   });
   server.requestTimeout = 130_000;
