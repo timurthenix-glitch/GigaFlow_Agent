@@ -1,1722 +1,570 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Giga — лучший личный AI-ассистент для Telegram</title>
-    <meta
-      name="description"
-      content="Giga — лучший личный AI-ассистент для Telegram: open-source self-hosted ассистент, живущий в вашем чате. Многослойная память, которая складывается в хранилище, совместимое с Obsidian, голос, зрение, веб-поиск, Google Workspace, ваш личный аккаунт через юзербот. Одна команда, ваш сервер, бесплатно и open source."
-    />
-    <meta
-      name="keywords"
-      content="личный AI-ассистент для Telegram, AI-ассистент в Telegram, Telegram юзербот AI, self-hosted AI-ассистент, личный AI-агент, AI-агент с памятью, open source AI-ассистент, второй мозг, Obsidian хранилище AI"
-    />
-    <meta name="author" content="smixs" />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#000000" />
-    <link rel="canonical" href="https://timurthenix-glitch.github.io/GigaFlow_Agent/ru/" />
-    <link rel="alternate" hreflang="en" href="https://timurthenix-glitch.github.io/GigaFlow_Agent/" />
-    <link rel="alternate" hreflang="ru" href="https://timurthenix-glitch.github.io/GigaFlow_Agent/ru/" />
-    <link rel="alternate" hreflang="x-default" href="https://timurthenix-glitch.github.io/GigaFlow_Agent/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,900&family=Geologica:wght@200;300;500&display=swap"
-      rel="stylesheet"
-    />
+<head>
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('gf-theme') === 'dark' ? 'dark' : 'light'; }
+catch { document.documentElement.dataset.theme = 'light'; }
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GigaFlow · Telegram-помощник на GigaChat</title>
+<meta name="description" content="GigaFlow — GigaChat в Telegram: память на своём сервере, задачи, напоминания и ответы по документам.">
+<meta property="og:title" content="GigaFlow">
+<meta property="og:description" content="GigaFlow — GigaChat в Telegram: память на своём сервере, задачи, напоминания и ответы по документам.">
+<meta property="og:image" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>:root{
+  color-scheme:dark;
+  --bg:#09090b;--card:#101013;--card2:#141418;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --text:#ececee;--muted:#9d9da8;--faint:#63636e;
+  --green:#a5bdd6;--cyan:#21d4fd;--violet:#6a5cff;
+  --grad:linear-gradient(90deg,#a5bdd6,#21d4fd 55%,#6a5cff);
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 23px/1.6 "Geologica",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(9,9,11,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-in{display:flex;align-items:center;gap:30px;height:74px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-weight:700;letter-spacing:.06em;font-size:18px}
+.brand .mark{display:block}
+.nav-links{display:flex;align-items:center;gap:26px;margin-left:auto;font-size:17px;color:var(--muted)}
+.nav-links a:hover{color:var(--text)}
+.nav-gh{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);border-radius:10px;padding:9px 17px;font-size:16px;color:var(--text)}
+.lang{font-size:16px;color:var(--muted)}
+.lang:hover{color:var(--text)}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:0}
+#features h2{line-height:1.2}
+#features{padding-top:0;scroll-margin-top:92px}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto;height:660px;background:
+ radial-gradient(740px 330px at 70% 0%,rgba(106,92,255,.13),transparent 65%),
+ radial-gradient(660px 310px at 25% 10%,rgba(33,160,56,.10),transparent 60%);pointer-events:none}
+.hero-in{position:relative;padding:88px 28px 40px;display:grid;gap:27px}
+h1{font-size:clamp(42px,4.7vw,58px);line-height:1.1;font-weight:600;letter-spacing:-.02em;max-width:1090px}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);max-width:840px;font-size:23.5px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:16px 28px;font-size:19px;font-weight:500;cursor:pointer;border:1px solid var(--border2);color:var(--text);background:var(--card)}
+.btn:hover{border-color:var(--border2);background:var(--card2)}
+.btn.primary{border-color:transparent;background:linear-gradient(var(--card2),var(--card2)) padding-box,var(--grad) border-box}
+/* terminal */
+.term{margin-top:46px;max-width:1040px;border:1px solid var(--border);border-radius:14px;background:var(--card);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:var(--border2)}
+.term-bar span{margin-left:auto;font-family:var(--mono);font-size:14px;color:var(--faint)}
+.term pre{padding:21px 23px;font-family:var(--mono);font-size:16px;color:#c9d1d9;white-space:pre;overflow-x:auto}
+.term .p{color:var(--green)}
+.copy{margin-left:12px;border:1px solid var(--border2);background:none;color:var(--muted);border-radius:8px;padding:5px 12px;font-family:var(--mono);font-size:14px;cursor:pointer}
+.copy:hover{color:var(--text)}
+/* sections */
+section{padding:44px 0;scroll-margin-top:92px}
+h2{font-size:clamp(32px,4.4vw,52px);font-weight:600;letter-spacing:-.015em;margin-bottom:17px}
+.lead{color:var(--muted);max-width:880px;margin-bottom:52px;font-size:22.5px}
+/* cards */
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.g3,.g2{grid-template-columns:1fr}.nav-links a:not(.keep){display:none}}
+.card{border:1px solid var(--border);border-radius:15px;background:var(--card);padding:32px}
+.card h3{font-size:21.5px;font-weight:600;margin:17px 0 11px}
+.card p{font-size:19.5px;color:var(--muted)}
+.card .ic{width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--card2)}
+.card .ic svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* memory rows */
+.rows{border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.row{display:grid;grid-template-columns:230px 1fr;gap:28px;padding:26px 32px;border-bottom:1px solid var(--border);background:var(--card)}
+.row:last-child{border-bottom:0}
+.row b{font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:var(--text);padding-top:5px}
+.row p{font-size:20px;color:var(--muted)}
+.row code{font-family:var(--mono);font-size:15.5px;color:var(--faint)}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:8px}}
+/* ink block */
+.ink{--ink-page:#0b0b0b;--ink-hatch:rgba(255,255,255,.045);--ink-paper:#121212;--ink-card:#181818;--ink-raise:#1e1e1e;--ink-ink:#ececee;--ink-soft:#c9c9c9;--ink-muted:#8d8d8d;--ink-faint:#5d5d5d;--ink-line:#262626;--ink-line2:#363636;--ink-bracket:#444;--ink-inv:#efefef;--ink-inv-ink:#121212;--ink-shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);--ink-mono:ui-monospace,Menlo,Consolas,monospace;background:var(--ink-paper);background-image:repeating-linear-gradient(135deg,var(--ink-hatch) 0 1px,transparent 1px 12px);border:1px solid var(--ink-line);border-radius:14px;padding:clamp(22px,3vw,38px);color:var(--ink-ink)}
+.ink-bento{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.4vw,28px)}
+@media(min-width:860px){.ink-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.ink-wide{grid-column:1/-1}}
+.ink-frame{position:relative;display:flex;flex-direction:column}
+.ink-frame>.ink-card{flex:1}
+.ink-card{background:linear-gradient(180deg,var(--ink-raise),var(--ink-card));border:1px solid var(--ink-line);border-radius:10px;padding:clamp(16px,1.8vw,22px);display:flex;flex-direction:column;gap:22px;transition:border-color .3s,box-shadow .35s}
+.ink-card:hover{border-color:var(--ink-line2);box-shadow:var(--ink-shadow)}
+.ink-card h3{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.ink-card p{font-size:18px;line-height:1.55;color:var(--ink-muted);max-width:46ch}
+.ink-brand{display:inline-flex;flex:none;color:var(--ink-soft)}
+.ink-brand svg{display:block}
+.ink-diagram{width:100%;height:auto;overflow:visible;display:block}
+.ink-wide-copy{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:640px){.ink-wide-copy{grid-template-columns:1fr 1fr}}
+.ink-wide-copy>div:last-child{text-align:left}
+.ink-c{position:absolute;width:14px;height:14px;border-color:var(--ink-bracket);border-style:solid;border-width:0;pointer-events:none;transition:border-color .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.ink-tl{top:-7px;left:-7px;border-top-width:1.5px;border-left-width:1.5px}
+.ink-tr{top:-7px;right:-7px;border-top-width:1.5px;border-right-width:1.5px}
+.ink-bl{bottom:-7px;left:-7px;border-bottom-width:1.5px;border-left-width:1.5px}
+.ink-br{bottom:-7px;right:-7px;border-bottom-width:1.5px;border-right-width:1.5px}
+.ink-frame:hover>.ink-c{border-color:var(--ink-ink)}
+.ink-frame:hover>.ink-tl{transform:translate(-3px,-3px)}
+.ink-frame:hover>.ink-tr{transform:translate(3px,-3px)}
+.ink-frame:hover>.ink-bl{transform:translate(-3px,3px)}
+.ink-frame:hover>.ink-br{transform:translate(3px,3px)}
+.ink-flow{stroke:var(--ink-line2);fill:none;stroke-width:1.3;transition:stroke .3s}
+.ink-flow.is-on{stroke:var(--ink-ink)}
+.ink-dash{stroke-dasharray:3 4;animation:ink-dash 1.2s linear infinite}
+.ink-pkt{fill:var(--ink-ink)}
+.ink-node{fill:var(--ink-raise);stroke:var(--ink-line2);transition:stroke .3s}
+.ink-av{cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.ink-av:hover{transform:scale(1.15)}
+.ink-presence{animation:ink-pulse 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ink-tool{cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.ink-tool:focus { outline: none; }
+.ink-tool:focus-visible .ink-node { stroke: var(--ink-ink); stroke-width: 2; }
+.ink-tool rect{transition:stroke .3s}
+.ink-tool.is-on rect.ink-node{stroke:var(--ink-ink)}
+.ink-status{font-family:var(--ink-mono);font-size:14px;color:var(--ink-faint)}
+.ink-chart{cursor:crosshair}
+.ink-cursor{opacity:0;transition:opacity .2s}
+.ink-chart:hover .ink-cursor{opacity:1}
+@keyframes ink-dash{to{stroke-dashoffset:-14}}
+@keyframes ink-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.ink-dash,.ink-presence{animation:none}.ink-pkt{display:none}}
 
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Giga" />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta
-      property="og:title"
-      content="Giga — лучший личный AI-ассистент для Telegram"
-    />
-    <meta
-      property="og:description"
-      content="Open-source AI-ассистент, живущий в вашем Telegram. Многослойная память, которая складывается в хранилище, принадлежащее вам, голос, зрение, ваш личный аккаунт. Одна команда, ваш сервер, бесплатно и open source."
-    />
-    <meta property="og:url" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/ru/" />
-    <meta property="og:image" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark-ru.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="640" />
-    <meta
-      property="og:image:alt"
-      content="Giga — лучший личный AI-ассистент для Telegram"
-    />
+/* table */
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:15px;overflow:hidden;font-size:19.5px}
+.tbl th{font-family:var(--mono);font-size:14.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:left;padding:17px 26px;background:var(--card2);border-bottom:1px solid var(--border);font-weight:400}
+.tbl td{padding:17px 26px;border-bottom:1px solid var(--border);color:var(--muted)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{color:var(--text);font-family:var(--mono);font-size:17px}
+.tbl .ok{color:var(--green)}
+/* steps */
+.steps{counter-reset:s;display:grid;gap:16px;max-width:860px}
+.steps li{list-style:none;border:1px solid var(--border);border-radius:15px;background:var(--card);padding:24px 30px;font-size:21px;color:var(--muted);display:flex;gap:18px}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--mono);color:var(--green);font-size:16px;padding-top:4px}
+.code-inline{font-family:var(--mono);font-size:17px;color:#c9d1d9;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:3px 10px}
+.note{margin-top:30px;border:1px solid var(--border);border-radius:15px;background:var(--card);padding:21px 27px;font-size:19px;color:var(--muted)}
+.note b{color:var(--text)}
+/* footer */
+footer{padding:70px 0 80px;color:var(--faint);font-size:17.5px}
+.f-in{display:flex;gap:34px;flex-wrap:wrap;align-items:center}
+.f-in a{display:inline-flex;align-items:center;gap:8px}
+.gh-ic{display:block;flex:none}
+.f-in .brand{font-size:16px}
+.f-note{margin-top:22px;font-family:var(--mono);font-size:15px;line-height:1.7}
+.f-note a{color:var(--muted)}
+.installer{margin-top:24px;font-size:18px}
+.installer summary{cursor:pointer;color:var(--muted)}
+.installer summary:hover{color:var(--text)}
+.installer .term{margin-top:16px}
+.installer pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.hero-in{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){
+  .hero-in{padding:48px 20px 32px}
+  .cta .btn{width:100%;justify-content:center;font-size:17px;padding:14px 12px}
+}
+/* Compact layout for the full guide */
+.hero::before{display:none}
+h2{font-size:clamp(30px,3.4vw,42px);line-height:1.2}
+.lead{margin-bottom:30px;font-size:20px}
+.card{padding:24px;background:transparent;border-radius:12px}
+.card .ic{border:0;background:none;justify-content:start;width:auto;height:26px}
+.card h3{margin:13px 0 6px}
+.card p,.row p,.steps li{font-size:18px}
+.rows{border:0;border-radius:0;border-block:1px solid var(--border2)}
+.row{background:transparent;padding:22px 0;grid-template-columns:180px minmax(0,1fr)}
+.row b{font:500 19px Geologica,system-ui,sans-serif;letter-spacing:0;padding-top:0}
+.row .sample{margin-top:6px;color:var(--text);font-size:16px}
+.table-scroll{overflow-x:auto}
+.tbl th{color:var(--muted)}
+.steps li{padding:18px 0;background:transparent;border:0;border-radius:0;border-top:1px solid var(--border2)}
+.steps span,.note,.code-inline{overflow-wrap:anywhere;min-width:0}
+footer{padding:36px 0;border-top:1px solid var(--border)}
+.f-note{font:400 14px/1.6 Geologica,system-ui,sans-serif;color:var(--muted)}
+@media(max-width:1080px){
+  .nav-links a:not(.keep){display:none}
+  .grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .row,.grid.g3{grid-template-columns:minmax(0,1fr)}
+  .row{gap:6px}
+  .wrap{padding-inline:20px}
+  .nav-in{gap:10px;height:64px}
+  .brand,.nav-gh,.lang{font-size:14px}
+  .brand{gap:5px}
+  .nav-links{gap:14px}
+  .nav-gh{padding:7px 9px}
+  .hero-in{padding-block:48px 38px;gap:18px}
+  h1{font-size:clamp(31px,7.9vw,42px);text-wrap:balance}
+  .lead,.sub{font-size:18px}
+  section{padding:28px 0}
+  .grid{gap:12px}
+  .card{padding:18px}
+  .card p,.row p,.steps li,.note{font-size:16px}
+  .tbl td,.tbl th{padding:12px;font-size:15px}
+  .f-in{gap:18px}
+  .ink-sec,.ink-card,.ink-frame{min-width:0}
+  .ink-card p,.ink-card h3{overflow-wrap:anywhere}
+  .code-inline{font-size:14px;padding:0}
+}
+@media(max-width:360px){.nav-gh svg{display:none}}
 
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Giga — лучший личный AI-ассистент для Telegram"
-    />
-    <meta
-      name="twitter:description"
-      content="Open-source AI-ассистент, живущий в вашем Telegram. Многослойная память, голос, зрение, ваш личный аккаунт. Одна команда, ваш сервер, бесплатно и open source."
-    />
-    <meta name="twitter:image" content="https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark-ru.png" />
-    <meta
-      name="twitter:image:alt"
-      content="Giga — лучший личный AI-ассистент для Telegram"
-    />
+</style>
+<link rel="stylesheet" href="../visuals/site.css?v=28">
+<link rel="stylesheet" href="../visuals/phone.css?v=25">
+<link rel="stylesheet" href="../visuals/widgets.css?v=29">
+<link rel="stylesheet" href="../visuals/theme.css?v=16">
+<script defer src="../visuals/site.js?v=41"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="../ru/index.html" aria-label="GigaFlow"><svg class="mark" viewBox="0 0 96 96" width="26" height="26" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a5bdd6"/><stop offset=".55" stop-color="#21D4FD"/><stop offset="1" stop-color="#6A5CFF"/></linearGradient></defs><path d="M22 72 L42 26 h15 L37 72 Z" fill="url(#gm)"/><path d="M60 72 L74 40 h15 L75 72 Z" fill="#a5bdd6"/><circle cx="76" cy="26" r="7" fill="#21D4FD"/></svg><span>GIGAFLOW</span></a>
+  <nav class="nav-links"><button class="menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="sections"><span></span><span></span></button>
+    <div class="links" id="sections"><a href="#features">Функции</a><a href="#memory">Заметки</a><a href="#how">Обзор</a><a href="#club">Подключения</a><a href="#security">Приватность</a></div><button type="button" class="theme-switch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button><a class="lang keep" href="../en/index.html" onclick="try{localStorage.setItem('gf-lang','en')}catch(e){}">EN</a><a class="nav-gh keep" aria-label="GitHub" href="https://github.com/timurthenix-glitch/GigaFlow_Agent" target="_blank" rel="noopener"><svg class="gh-ic" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+</div></header>
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Giga",
-        "alternateName": "Giga — личный AI-ассистент для Telegram",
-        "description": "Open-source self-hosted AI-ассистент, живущий в Telegram. Многослойная память, которая складывается в хранилище, совместимое с Obsidian, голос, зрение, веб-поиск, Google Workspace, режим личного аккаунта. Ставится одной командой. Бесплатна и open source.",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Linux, macOS",
-        "url": "https://timurthenix-glitch.github.io/GigaFlow_Agent/ru/",
-        "image": "https://timurthenix-glitch.github.io/GigaFlow_Agent/brand/og-dark-ru.png",
-        "license": "https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/LICENSE",
-        "codeRepository": "https://github.com/timurthenix-glitch/GigaFlow_Agent",
-        "inLanguage": ["en", "ru"],
-        "featureList": [
-          "Многослойная долговременная память: день в листьях, недели и месяцы в ветвях, годы в кольцах",
-          "Хранилище в обычном markdown, совместимое с Obsidian и принадлежащее вам",
-          "Расшифровка голосовых и видео, зрение для фото",
-          "Режим личного аккаунта Telegram (юзербот) с подключением по QR",
-          "Панель настроек /menu: все настройки в одном сообщении, ноль токенов",
-          "Четыре провайдера моделей: OpenCode Go, Ollama Cloud, OpenRouter, OpenAI",
-          "Веб-поиск: Tavily, Exa, Parallel, Brave",
-          "Google Workspace: Gmail, Календарь, Drive, Таблицы, Документы, Задачи",
-          "Проверка prompt-инъекций и вычистка секретов",
-          "Задачи, напоминания, обзор дня два раза в день, расписания"
-        ],
-        "author": {
-          "@type": "Person",
-          "name": "smixs",
-          "url": "https://github.com/timurthenix-glitch"
-        },
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-      }
-    </script>
+<main>
+<section class="hero"><div class="wrap hero-in">
+  <div class="intro">
+  <h1>GigaChat<br><span>в Telegram</span></h1>
+  <p class="sub"><span class="brand-name">GigaFlow</span> переносит GigaChat в Telegram и хранит долгосрочную память в Vault на твоём сервере. GigaChat используется по умолчанию; в конфигурации можно выбрать другой поддерживаемый провайдер.</p>
+  <div class="cta"><a class="btn primary" href="https://t.me/GigaFlow_ai"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.1 18.8 20c-.2 1.1-.9 1.3-1.8.7l-6.2-4.6c-.9-.6-.6-1.1.1-1.8l6.6-6c.5-.5.2-.8-.4-.4L8 13.6c-.6.4-1.2.5-2 .2l-4.1-1.3c-1.1-.4-1.1-1 .3-1.6L20 3.5q2.1-.9 1.9.6"/></svg>Открыть в Telegram</a><a class="btn" href="https://github.com/timurthenix-glitch/GigaFlow_Agent" target="_blank" rel="noopener"><svg class="gh-ic" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Код на GitHub</a></div>
+  <a href="#how" class="pipe-link"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14m-6-6 6 6 6-6"/></svg> Смотреть схему работы</a>
+  </div>
+  <div class="showcase" role="group" aria-label="Примеры переписки">
+      <canvas class="sculpture" width="1000" height="1000" aria-hidden="true"></canvas>
+    <div class="demo-device">
+<div class="v7-device">
+<div class="v7-phone"><span class="v7-side" style="--top:186;--h:20"></span><span class="v7-side" style="--top:259;--h:47"></span><span class="v7-side" style="--top:343;--h:47"></span><span class="v7-side is-right" style="--top:283;--h:105"></span>
+<div class="v7-body-clip">
+<div class="v7-rim">
+<div class="v7-phone-screen">
+<div class="v7-screen"  style="transform:translateX(0%)" aria-hidden="false">
+<div class="v7-viewport" tabindex="0">
+<div class="v7-feed">
+<div class="v7-date">Сегодня</div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent">Привет! Какие задачи на сегодня?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget iva-card"><strong>☀️ Доброе утро!</strong><div class="v7w v7w-day" data-widget="day"><div class="v7w-tabs" data-tabs=""><button type="button" data-tab="0" aria-pressed="true">Сегодня</button><button type="button" data-tab="1" aria-pressed="false">Неделя</button></div><div class="v7w-panes"><div class="v7w-pane v7w-line" data-pane="0"><div class="v7w-ev" data-in="1" style="opacity:1;transform:none"><b>11:00</b><i></i><span><strong>Интервью с Антоном</strong><small>До 12:00 в переговорной</small></span></div><div class="v7w-ev" data-in="2" style="opacity:1;transform:none"><b>14:00</b><i></i><span><strong>Подписать договор</strong><small>Проверить условия оплаты</small></span></div><div class="v7w-ev" data-in="3" style="opacity:1;transform:none"><b>19:00</b><i></i><span><strong>Ужин с Машей</strong><small>У неё день рождения</small></span></div></div><div class="v7w-pane" data-pane="1" data-off="" inert=""><div class="v7w-week"><div class="v7w-wd"><small>Пн</small><b>9</b><span><i></i><i></i></span></div><div class="v7w-wd is-today"><small>Вт</small><b>10</b><span><i></i><i></i><i></i></span></div><div class="v7w-wd"><small>Ср</small><b>11</b><span><i></i></span></div><div class="v7w-wd"><small>Чт</small><b>12</b><span><i></i><i></i></span></div><div class="v7w-wd"><small>Пт</small><b>13</b><span></span></div><div class="v7w-wd"><small>Сб</small><b>14</b><span><i></i></span></div><div class="v7w-wd"><small>Вс</small><b>15</b><span></span></div></div><div class="v7w-ahead"><b>Ср</b><span>Отчёт по рекламе</span></div><div class="v7w-ahead"><b>Чт</b><span>Стоматолог в 11:30</span></div><div class="v7w-ahead"><b>Сб</b><span>Ужин с родителями</span></div></div></div></div><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent">Какая сегодня погода?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget iva-card"><div class="v7w v7w-weather is-bleed" data-widget="weather"><div class="v7w-wx-top"><div><div class="v7w-wx-city" data-in="0" style="opacity:1;transform:none">Ташкент</div><div class="v7w-wx-temp" data-in="1" style="opacity:1;transform:none">+18°</div><div class="v7w-wx-note" data-in="2" style="opacity:1;transform:none">После 18:00 возможен дождь<br>Днём +21°, ночью +11°</div></div><svg class="v7w-wx-sun" viewBox="0 0 76 60" aria-hidden="true" data-in="1" style="opacity:1;transform:none"><g data-sun=""><circle cx="50" cy="22" r="13" fill="#ffd257"></circle><path d="M50 2v5M50 37v5M30 22h5M65 22h5M35.9 7.9l3.5 3.5M60.6 32.6l3.5 3.5M35.9 36.1l3.5-3.5M60.6 11.4l3.5-3.5" stroke="#ffd257" stroke-width="3" stroke-linecap="round" fill="none"></path></g><path d="M17 52h30a10 10 0 0 0 1.6-19.9A13.5 13.5 0 0 0 22.7 29A11.6 11.6 0 0 0 17 52Z" fill="#fff"></path></svg></div><svg class="v7w-wx-curve" viewBox="0 0 318 64" aria-hidden="true"><path d="M22.0 31.0C29.6 30.0 52.4 26.5 67.7 25.0C82.9 23.5 98.1 20.5 113.3 22.0C128.6 23.5 143.8 30.5 159.0 34.0C174.2 37.5 189.4 40.5 204.7 43.0C219.9 45.5 235.1 47.5 250.3 49.0C265.6 50.5 288.4 51.5 296.0 52.0L296 64L22 64Z" fill="#ffffff24" data-fade="14" style="opacity:1"></path><path d="M22.0 31.0C29.6 30.0 52.4 26.5 67.7 25.0C82.9 23.5 98.1 20.5 113.3 22.0C128.6 23.5 143.8 30.5 159.0 34.0C174.2 37.5 189.4 40.5 204.7 43.0C219.9 45.5 235.1 47.5 250.3 49.0C265.6 50.5 288.4 51.5 296.0 52.0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" data-draw="14,62" style="stroke-dashoffset:0"></path><g data-pop="0.000" style="opacity:1;transform:scale(1)"><circle cx="22" cy="31" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="22" y="22" text-anchor="middle">18°</text></g><g data-pop="0.167" style="opacity:1;transform:scale(1)"><circle cx="67.66666666666666" cy="25" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="67.66666666666666" y="16" text-anchor="middle">20°</text></g><g data-pop="0.333" style="opacity:1;transform:scale(1)"><circle cx="113.33333333333333" cy="22" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="113.33333333333333" y="13" text-anchor="middle">21°</text></g><g data-pop="0.500" style="opacity:1;transform:scale(1)"><circle cx="159" cy="34" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="159" y="25" text-anchor="middle">17°</text></g><g data-pop="0.667" style="opacity:1;transform:scale(1)"><circle cx="204.66666666666666" cy="43" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="204.66666666666666" y="34" text-anchor="middle">14°</text></g><g data-pop="0.833" style="opacity:1;transform:scale(1)"><circle cx="250.33333333333334" cy="49" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="250.33333333333334" y="40" text-anchor="middle">12°</text></g><g data-pop="1.000" style="opacity:1;transform:scale(1)"><circle cx="296" cy="52" r="3.4" fill="#2f77c9" stroke="#fff" stroke-width="2"></circle><text x="296" y="43" text-anchor="middle">11°</text></g></svg><div class="v7w-wx-hours"><div data-in="8" style="opacity:1;transform:none"><span>09</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 12.4h7a2.9 2.9 0 0 0 .5-5.76a4 4 0 0 0-7.7-.9A3.3 3.3 0 0 0 4.6 12.4Z"></path></svg></div><div data-in="9" style="opacity:1;transform:none"><span>12</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6M8 .8v1.6M8 13.6v1.6M.8 8h1.6M13.6 8h1.6M2.9 2.9l1.1 1.1M12 12l1.1 1.1M2.9 13.1l1.1-1.1M12 4l1.1-1.1"></path></svg></div><div data-in="10" style="opacity:1;transform:none"><span>15</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6M8 .8v1.6M8 13.6v1.6M.8 8h1.6M13.6 8h1.6M2.9 2.9l1.1 1.1M12 12l1.1 1.1M2.9 13.1l1.1-1.1M12 4l1.1-1.1"></path></svg></div><div data-in="11" style="opacity:1;transform:none"><span>18</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 9.6h7a2.9 2.9 0 0 0 .5-5.76a4 4 0 0 0-7.7-.9A3.3 3.3 0 0 0 4.6 9.6ZM5.4 12l-.7 2.2M8.4 12l-.7 2.2M11.4 12l-.7 2.2"></path></svg></div><div data-in="12" style="opacity:1;transform:none"><span>21</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 9.6h7a2.9 2.9 0 0 0 .5-5.76a4 4 0 0 0-7.7-.9A3.3 3.3 0 0 0 4.6 9.6ZM5.4 12l-.7 2.2M8.4 12l-.7 2.2M11.4 12l-.7 2.2"></path></svg></div><div data-in="13" style="opacity:1;transform:none"><span>00</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 9.6A5.4 5.4 0 0 1 6.4 3.4a5.4 5.4 0 1 0 6.2 6.2Z"></path></svg></div><div data-in="14" style="opacity:1;transform:none"><span>03</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 9.6A5.4 5.4 0 0 1 6.4 3.4a5.4 5.4 0 1 0 6.2 6.2Z"></path></svg></div></div><div class="v7w-wx-tiles"><div data-in="15" style="opacity:1;transform:none"><small>Дождь</small><b>60%</b><span>с 18:00</span></div><div data-in="17" style="opacity:1;transform:none"><small>Ветер</small><b>4 м/с</b><span>северный</span></div><div data-in="19" style="opacity:1;transform:none"><small>Закат</small><b>17:12</b><span>местное время</span></div></div></div><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent">Как провести интервью с клиентом?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card">«Как вы решали эту задачу в прошлый раз?» Начни с этого вопроса. Затем уточни, что было сложнее всего и почему клиент выбрал именно этот вариант.<time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent"><b>Голосовое · 0:06</b>Завтра в 10:00 отправить Антону макеты и назначить встречу.<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Расшифровка</b><div>«Завтра в 10:00 отправить Антону макеты».</div><small>Добавь это как задачу командой <code>/task</code>.</small><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent with-file"><span class="chat-file"><svg viewBox="0 0 36 44" aria-hidden="true"><path fill="#e5f0fc" d="M6 4l3 2 3-2 3 2 3-2 3 2 3-2 3 2 3-2v37l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2Z"/><path stroke="#456382" stroke-width="2" d="M11 11h14M10 17h9m3 0h4M10 22h9m3 0h4M10 28h16M16 33h10"/></svg><span>Заметка о проекте<small>Сохранено в Vault</small></span></span>Что Антон обещал насчёт макетов? <time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Найдено в Vault</b><div>Антон<span>Пришлёт два варианта</span></div><div>Срок<span>Пятница</span></div><time aria-hidden="true"></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card sent with-file"><span class="chat-file"><svg viewBox="0 0 36 44" aria-hidden="true"><path fill="#e5f0fc" d="M4 2h18l11 11v29H4Z"/><path fill="#8cb0db" d="M22 2v11h11Z"/><path stroke="#789aba" stroke-width="2" d="M9 18h19M9 23h14"/><rect x="1" y="27" width="30" height="13" rx="3" fill="#2865a6"/><text x="16" y="37" fill="white" font-size="10" font-weight="700" text-anchor="middle">PDF</text></svg><span>Договор.pdf<small>PDF · 128 КБ</small></span></span>Какой срок оплаты указан в документе?<time aria-hidden="true"><svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5 4.5 10 12.5 2 M7.5 7.5 10 10 18 2"/></svg></time></div></div></div></div>
+<div class="v7-arrival"><div class="v7-collapse"><div class="v7-arrival-body"><div class="v7-card widget result"><b>Ответ GigaChat</b><div>Оплата<span>10 000 ₽</span></div><div>Срок<span>15 января</span></div><small>Спроси GigaChat о деталях документа.</small><time aria-hidden="true"></time></div></div></div></div>
+</div></div>
+<div class="v7-edge-top" aria-hidden="true"></div>
+<div class="v7-edge-bottom" aria-hidden="true"></div>
+<div class="v7-header" aria-hidden="true"><span class="v7-glass v7-back"><svg viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"></path></svg><b>3</b></span><span class="v7-glass v7-peer"><strong>GigaFlow</strong><span class="v7-sub">бот</span></span><span class="v7-glass v7-avatar"><span><svg viewBox="0 0 32 32" width="80%"><path fill="#56cfff" d="M3 24l7-17h5L8 24zm14 0 4-10h5l-4 10z"/><circle cx="26" cy="8" r="3" fill="#82eaff"/></svg></span></span></div>
+<aside id="demo-panel" class="demo-preview" hidden>
+<button type="button" aria-label="Закрыть">×</button>
+<div id="sample-clip" data-preview-content hidden><b>Пример · Сохранённая заметка</b><p>Антон обещал прислать два варианта макетов к пятнице.</p></div>
+<div id="sample-mic" data-preview-content hidden><b>Пример · Расшифровка голоса</b><p>«Во вторник в десять позвонить Антону насчёт макетов»</p><small>Для расшифровки нужен Deepgram.</small></div>
+</aside><div class="v7-composer"><button type="button" class="v7-glass v7-clip" aria-label="Пример вложения" aria-expanded="false" aria-controls="demo-panel" data-preview="sample-clip"><svg viewBox="0 0 24 24"><path d="M20 11.2 12.4 18.8a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"></path></svg></button><span class="v7-glass v7-field"><textarea rows="1" autocomplete="off" aria-label="Сообщение" placeholder="Сообщение"></textarea><svg viewBox="0 0 24 24"><path d="M12 20.5A8.5 8.5 0 1 1 20.5 12M20.5 12c-4.6 0-8.5 3.8-8.5 8.5"></path></svg></span><button type="button" class="v7-glass v7-mic" aria-label="Пример голосовой заметки" aria-expanded="false" aria-controls="demo-panel" data-preview="sample-mic"><svg viewBox="0 0 24 24" data-mic=""><path d="M9 6a3 3 0 0 1 6 0v5.5a3 3 0 0 1-6 0zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path></svg></button></div></div>
+<div class="v7-status" aria-hidden="true"><span class="v7-clock"></span><span class="v7-status-icons"><svg viewBox="0 0 31 20" class="signal"><rect x="0" y="14" width="5.6" height="6" rx="1.6"></rect><rect x="8.3" y="9.4" width="5.6" height="10.6" rx="1.6"></rect><rect x="16.6" y="4.800000000000001" width="5.6" height="15.2" rx="1.6"></rect><rect x="24.900000000000002" y="0.20000000000000284" width="5.6" height="19.799999999999997" rx="1.6"></rect></svg><svg viewBox="0 0 28 20" class="wifi"><path d="M14 3.2c4.4 0 8.4 1.7 11.4 4.5.4.4.4 1 0 1.4l-1.6 1.6c-.4.4-1 .4-1.4 0A12 12 0 0 0 14 7.4c-3.2 0-6.2 1.3-8.4 3.3-.4.4-1 .4-1.4 0L2.6 9.1c-.4-.4-.4-1 0-1.4C5.6 4.9 9.6 3.2 14 3.2z"></path><path d="M14 9.6c2.6 0 5 1 6.8 2.6.4.4.4 1 0 1.4l-1.6 1.6c-.4.4-1 .4-1.4 0A6 6 0 0 0 14 13.8c-1.5 0-2.8.5-3.8 1.4-.4.4-1 .4-1.4 0l-1.6-1.6c-.4-.4-.4-1 0-1.4A10 10 0 0 1 14 9.6z"></path><path d="M14 16.1c.9 0 1.7.3 2.3.9.3.3.3.8 0 1.1l-1.6 1.6c-.4.4-1 .4-1.4 0l-1.6-1.6c-.3-.3-.3-.8 0-1.1.6-.6 1.4-.9 2.3-.9z"></path></svg><svg viewBox="0 0 42 20" class="battery"><rect x="1" y="1.5" width="35" height="17" rx="5.2" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="2"></rect><rect x="3.6" y="4.1" width="29.8" height="11.8" rx="3"></rect><path d="M38.6 7.2c1.4.4 2.3 1.6 2.3 2.8s-.9 2.4-2.3 2.8z" fill-opacity=".45"></path></svg></span></div><span class="v7-island" aria-hidden="true"><i></i></span><span class="v7-home" aria-hidden="true"></span></div></div></div></div></div>
 
-    <style>
-      :root {
-        color-scheme: dark;
-        /* GigaFlow / Disrupt: тёмная дев-платформа, зелёный Сбера + градиент GigaChat */
-        --text: #eef1f4;
-        --muted: rgba(255, 255, 255, 0.6);
-        --faint: rgba(255, 255, 255, 0.4);
-        --hairline: rgba(255, 255, 255, 0.14);
-        --hairline-soft: rgba(255, 255, 255, 0.08);
-        --green: #21a038;
-        --teal: #21d4fd;
-        --violet: #6a5cff;
-        --grad: linear-gradient(90deg, #21a038, #21d4fd 55%, #6a5cff);
-        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      body {
-        background: transparent;
-        color: var(--text);
-        font-family: "Geologica", system-ui, sans-serif;
-        font-weight: 300;
-        font-size: 17px;
-        line-height: 1.65;
-        -webkit-font-smoothing: antialiased;
-      }
-      a {
-        color: var(--text);
-        text-decoration: none;
-      }
-      img {
-        max-width: 100%;
-        height: auto;
-        display: block;
-      }
-      code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      ::selection {
-        background: rgba(134, 169, 111, 0.35);
-      }
+    </div>
+  </div>
+</div></section>
 
-      .wrap {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 clamp(20px, 4vw, 48px);
-      }
+<section id="features"><div class="wrap">
+<h2>Что умеет <span class="brand-name">GigaFlow</span></h2><p class="lead">Попроси GigaChat в Telegram найти запись, добавить задачу или поставить напоминание. Долгосрочная память хранится в Vault на твоём сервере.</p>
+  <div class="grid g3">
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-globe"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" />
+</svg></span>
+      <h3>Статьи и сайты</h3>
+      <p>Пришли ссылку на общедоступную статью. Бот сохранит основные мысли и ссылку на источник в одной карточке.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Краткий обзор</strong><span class="demo-pill">Готово</span></div><div>Из интервью с клиентами выделено 4 вопроса.</div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>Из статьи об интервью бот выберет вопросы, которые можно задать твоим клиентам.</p>
+      </details>
+    </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-audio-lines"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />
+</svg></span>
+      <h3>Голосовые и задачи</h3>
+      <p>Если настроен Deepgram, GigaFlow расшифрует голосовое сообщение. Попроси GigaChat превратить текст в задачи, а сохранённый список смотри командой <code class="command">/tasks</code>.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Голосовая заметка</strong><span>00:12</span></div><div class="demo-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="demo-line"><span>Текст готов</span><span class="demo-pill">Задача сохранена</span></div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>«Позвонить Антону во вторник». Добавь задачу командой <code class="command">/task</code>; срок задачи сам по себе не отправляет напоминание.</p>
+      </details>
+    </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-file-text"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></span>
+      <h3>PDF и DOCX</h3>
+      <p>Отправь PDF с текстовым слоем или DOCX и попроси GigaChat сделать краткое содержание или найти нужную деталь. Для сканов PDF сначала нужен OCR.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Договор.pdf</strong><span>Текст извлечён</span></div><div class="demo-meter"><i></i></div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>Спроси, какой срок оплаты указан в документе. Ответ зависит от текста, извлечённого из файла.</p>
+      </details>
+    </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-list-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 11 3 3L22 4" />
+  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+</svg></span>
+      <h3>Задачи и напоминания</h3>
+      <p>Добавляй задачи командой <code class="command">/task</code>, а сохранённый список открывай через <code class="command">/tasks</code>. О напоминании попроси отдельно.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Сегодня</strong><span>2 задачи</span></div><div class="demo-line"><span><span class="demo-check">✓</span> Отправить описание проекта</span><span>10:00</span></div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>Попроси GigaChat добавить «Позвонить Антону во вторник» как задачу, затем проверь её через <code class="command">/tasks</code>.</p>
+      </details>
+    </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-notebook"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <path d="M16 2v20" />
+</svg></span>
+      <h3 class="feature-primary-title">Поиск по записям</h3>
+      <p>Задай вопрос о прошлой встрече. Бот поищет ответ в твоих записях.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Ты</strong><span>Вопрос</span></div><div>«Когда Антон пришлёт макеты?»</div><div class="demo-line"><strong>Нашёл в Vault</strong><span class="demo-pill">2 записи</span></div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>«Когда Антон пришлёт макеты?» Бот найдёт договорённость о двух вариантах к пятнице.</p>
+      </details>
+    </div>
+    <div class="card">
+      <span class="ic"><svg aria-hidden="true"
+  class="lucide lucide-users-round"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 21a8 8 0 0 0-16 0" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+</svg></span>
+      <h3>Краткая сводка</h3>
+      <p>Команда <code class="command">/digest</code> запускает личную сводку. В группе она показывает только сохранённые открытые задачи, а не пересказывает переписку.</p>
+      <div class="feature-demo" aria-hidden="true"><div class="demo-line"><strong>Сводка дня</strong><span>3 пункта</span></div><div class="demo-line"><span>Задачи</span><span>2 открыты</span></div><div class="demo-meter"><i></i></div></div>
+      <details>
+        <summary><span class="expand-label">Пример</span><span class="collapse-label">Свернуть</span></summary>
+        <p>Сводка может собрать информацию из настроенных интеграций и сохранённых задач.</p>
+      </details>
+    </div>
+  </div>
+</div>
+</section>
 
-      /* ---------- Liquid glass ---------- */
-      .liquid-glass {
-        background: rgba(255, 255, 255, 0.01);
-        background-blend-mode: luminosity;
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-        position: relative;
-        overflow: hidden;
-        border-radius: 9999px;
-      }
-      .liquid-glass::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        padding: 1.4px;
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.45) 0%,
-          rgba(255, 255, 255, 0.15) 20%,
-          rgba(255, 255, 255, 0) 40%,
-          rgba(255, 255, 255, 0) 60%,
-          rgba(255, 255, 255, 0.15) 80%,
-          rgba(255, 255, 255, 0.45) 100%
-        );
-        -webkit-mask:
-          linear-gradient(#fff 0 0) content-box,
-          linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        pointer-events: none;
-      }
+<section id="memory"><div class="wrap">
+<h2>Как устроена память</h2><p class="lead">В переписке остаются подробности, а в сводках можно быстро найти главное за неделю, месяц или год.</p>
+  <div class="rows"><div class="row"><b>Переписка</b><div><p>Бот сохраняет твои сообщения и свои ответы в дневнике.</p><p class="sample">«О чём мы говорили во вторник?»</p></div></div><div class="row"><b>Сводки</b><div><p>Каждую ночь бот обновляет сводки и исправляет устаревшие сведения.</p><p class="sample">«Какие решения приняли за неделю?»</p></div></div><div class="row"><b>Профиль</b><div><p>Бот учитывает сведения из профиля, когда отвечает. Контакты, проекты, решения и идеи хранятся в отдельных карточках.</p><p class="sample">«Кто отвечает за дизайн?»</p></div></div><div class="row"><b>Поиск</b><div><p>Спроси о человеке или проекте. Бот найдёт упоминания в записях и связанные с ними карточки.</p><p class="sample">«К какому сроку Антон обещал прислать макеты?»</p></div></div></div>
+</div></section>
 
-      /* ---------- Nav ---------- */
-      nav {
-        position: fixed;
-        top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 50;
-        white-space: nowrap;
-      }
-      .nav-pill {
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        padding: 11px 22px;
-      }
-      .nav-logo {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-family: "Archivo", sans-serif;
-        font-style: italic;
-        font-weight: 900;
-        font-stretch: 125%;
-        letter-spacing: 0.04em;
-        font-size: 15px;
-      }
-      .nav-logo img {
-        width: 54px;
-        height: 30px;
-        flex-shrink: 0;
-      }
-      .nav-links {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-      }
-      .nav-links a {
-        font-size: 13.5px;
-        font-weight: 300;
-        color: rgba(255, 255, 255, 0.7);
-        transition: color 180ms var(--ease-out);
-      }
-      .nav-links a:hover {
-        color: #fff;
-      }
-      .nav-gh {
-        font-size: 13.5px;
-        font-weight: 500;
-        color: #fff !important;
-        padding: 7px 16px;
-        border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.08);
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
-        transition:
-          transform 160ms var(--ease-out),
-          box-shadow 200ms var(--ease-out);
-      }
-      .nav-gh:active {
-        transform: scale(0.96);
-      }
-      @media (hover: hover) and (pointer: fine) {
-        .nav-gh:hover {
-          transform: scale(1.04);
-          box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.2),
-            0 0 16px 2px rgba(255, 255, 255, 0.12);
-        }
-      }
-      @media (max-width: 760px) {
-        .nav-links a:not(.nav-gh):not(.nav-ru) {
-          display: none;
-        }
-      }
-
-      /* ---------- Hero ---------- */
-      .hero {
-        position: relative;
-        min-height: 100svh;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      .hero-bg {
-        position: absolute;
-        inset: -7%;
-        z-index: 0;
-        will-change: transform;
-      }
-      .hero-bg img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 38%;
-      }
-      .hero-bg::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(0, 0, 0, 0.55) 0%,
-          rgba(0, 0, 0, 0.16) 34%,
-          rgba(0, 0, 0, 0.3) 66%,
-          #000 100%
-        );
-      }
-      .hero-mid {
-        position: relative;
-        z-index: 2;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 120px 20px 0;
-      }
-      .hero h1 {
-        font-family: "Archivo", sans-serif;
-        font-style: italic;
-        font-weight: 900;
-        font-stretch: 125%;
-        font-size: clamp(84px, 16.5vw, 230px);
-        line-height: 0.92;
-        letter-spacing: -0.015em;
-        color: #fff;
-        padding-right: 0.06em;
-      }
-      .hero h1 img {
-        display: block;
-        width: clamp(260px, 34vw, 440px);
-        height: auto;
-      }
-      .hero-sub {
-        margin-top: 26px;
-        font-size: clamp(13px, 1.6vw, 15px);
-        font-weight: 400;
-        letter-spacing: 0.22em;
-        text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.82);
-      }
-      .hero-bottom {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 24px;
-        padding: 0 clamp(20px, 4vw, 48px) 46px;
-      }
-      .hero-note {
-        font-size: 13.5px;
-        font-weight: 300;
-        color: rgba(255, 255, 255, 0.75);
-        max-width: 230px;
-        line-height: 1.55;
-      }
-      .hero-note.right {
-        text-align: right;
-      }
-      .hero-cta {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 46px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 18px;
-      }
-      .cta-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        white-space: nowrap;
-        font-size: 14px;
-        font-weight: 500;
-        border-radius: 9999px;
-        padding: 13px 26px;
-        transition:
-          transform 180ms var(--ease-out),
-          box-shadow 220ms var(--ease-out);
-      }
-      .btn svg {
-        width: 16px;
-        height: 16px;
-        display: block;
-        flex-shrink: 0;
-      }
-      .btn:active {
-        transform: scale(0.97);
-      }
-      .btn-primary {
-        background: #fff;
-        color: #000;
-      }
-      .btn-glass {
-        color: #fff;
-      }
-      @media (hover: hover) and (pointer: fine) {
-        .btn-primary:hover {
-          transform: scale(1.03);
-          box-shadow: 0 0 24px 4px rgba(255, 255, 255, 0.25);
-        }
-        .btn-glass:hover {
-          transform: scale(1.03);
-          box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.2),
-            0 0 20px 2px rgba(255, 255, 255, 0.07);
-        }
-      }
-      .btn-star {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .btn-star .swap {
-        position: relative;
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
-      }
-      .btn-star .swap svg {
-        width: 16px;
-        height: 16px;
-        display: block;
-      }
-      .btn-star .swap > span {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition:
-          transform 260ms var(--ease-spring),
-          opacity 180ms var(--ease-out);
-      }
-      .btn-star .i-star {
-        color: #ffd54a;
-        opacity: 0;
-        transform: translateY(14px) scale(0.8);
-      }
-      .btn-star .sparkle {
-        position: absolute;
-        top: -9px;
-        right: -7px;
-        width: 10px;
-        height: 10px;
-        color: #fff3b0;
-        opacity: 0;
-        transform: translateY(8px) scale(0) rotate(-45deg);
-        transition:
-          transform 280ms var(--ease-spring) 50ms,
-          opacity 180ms var(--ease-out) 50ms;
-      }
-      .btn-star .sparkle svg {
-        width: 10px;
-        height: 10px;
-      }
-      @media (hover: hover) and (pointer: fine) {
-        .btn-star:hover .i-gh {
-          opacity: 0;
-          transform: translateY(-14px) scale(0.8);
-        }
-        .btn-star:hover .i-star {
-          opacity: 1;
-          transform: none;
-        }
-        .btn-star:hover .sparkle {
-          opacity: 1;
-          transform: none;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .btn-star .swap > span,
-        .btn-star .sparkle {
-          transition: none;
-        }
-      }
-      .hero-install {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px 10px 20px;
-        border-radius: 9999px;
-        max-width: min(92vw, 760px);
-      }
-      .hero-install code {
-        font-size: 12.5px;
-        color: rgba(255, 255, 255, 0.85);
-        white-space: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-      }
-      .hero-install button {
-        flex-shrink: 0;
-        background: rgba(255, 255, 255, 0.1);
-        border: 0;
-        border-radius: 9999px;
-        color: rgba(255, 255, 255, 0.85);
-        font:
-          500 12px "Geologica",
-          sans-serif;
-        letter-spacing: 0.06em;
-        padding: 7px 14px;
-        cursor: pointer;
-        min-width: 74px;
-        transition:
-          transform 140ms var(--ease-out),
-          color 180ms var(--ease-out),
-          background 180ms var(--ease-out);
-      }
-      .hero-install button:active {
-        transform: scale(0.95);
-      }
-      @media (hover: hover) and (pointer: fine) {
-        .hero-install button:hover {
-          background: rgba(255, 255, 255, 0.18);
-          color: #fff;
-        }
-      }
-      .hero-install button.done {
-        color: #bfe3b0;
-      }
-      .hero-agent {
-        flex-direction: column;
-        padding: 10px 12px;
-        border-radius: 24px;
-      }
-      .hero-agent code {
-        max-width: 100%;
-        white-space: normal;
-        user-select: text;
-      }
-      .hero-agent-hint {
-        font-size: clamp(10px, 2.5vw, 12px);
-        white-space: nowrap;
-        color: rgba(255, 255, 255, 0.7);
-      }
-      .hero-meta {
-        font-size: 12px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.5);
-      }
-      .hero-meta a {
-        color: rgba(255, 255, 255, 0.7);
-      }
-      .hero-meta a:hover {
-        color: #fff;
-      }
-      @media (max-width: 900px) {
-        .hero-note {
-          display: none;
-        }
-        .hero-cta {
-          position: static;
-          transform: none;
-          margin: 0 auto;
-          padding-bottom: 46px;
-        }
-        .hero-bottom {
-          justify-content: center;
-          padding-bottom: 0;
-        }
-      }
-
-      .btn-agent {
-        border: 0;
-        cursor: pointer;
-        font-family: inherit;
-        line-height: inherit;
-      }
-      .btn-agent svg {
-        width: 16px;
-        height: 16px;
-        display: block;
-        flex-shrink: 0;
-      }
-      .btn-agent.done {
-        color: #2f6b2a;
-      }
-      @media (max-width: 600px) {
-        .hero-cta {
-          width: 100%;
-          max-width: 360px;
-          align-items: stretch;
-          gap: 14px;
-        }
-        .cta-row {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 10px;
-        }
-        .cta-row .btn {
-          justify-content: center;
-          padding-block: 14px;
-        }
-        .hero-agent-hint {
-          white-space: normal;
-          text-align: center;
-          margin-top: -6px;
-        }
-        .hero-install {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 10px;
-          max-width: none;
-          padding: 14px;
-          border-radius: 20px;
-        }
-        .hero-install code {
-          white-space: normal;
-          overflow-wrap: anywhere;
-          line-height: 1.55;
-          font-size: 12px;
-        }
-        .hero-install button {
-          padding: 10px 14px;
-        }
-        .hero-meta {
-          text-align: center;
-          letter-spacing: 0.12em;
-          line-height: 1.8;
-        }
-      }
-
-      /* Hero entrance — the one authored moment (CSS-only, no-JS safe) */
-      @media (prefers-reduced-motion: no-preference) {
-        .hero h1,
-        .hero-sub,
-        .hero-cta > *,
-        .hero-note {
-          opacity: 1;
-          transform: none;
-          transition:
-            opacity 900ms var(--ease-out),
-            transform 900ms var(--ease-out);
-        }
-        .hero-sub {
-          transition-delay: 120ms;
-        }
-        .hero-cta > :nth-child(1) {
-          transition-delay: 220ms;
-        }
-        .hero-cta > :nth-child(2) {
-          transition-delay: 300ms;
-        }
-        .hero-cta > :nth-child(3) {
-          transition-delay: 380ms;
-        }
-        .hero-note {
-          transition-delay: 480ms;
-        }
-        @starting-style {
-          .hero h1,
-          .hero-sub,
-          .hero-cta > *,
-          .hero-note {
-            opacity: 0;
-            transform: translateY(18px);
-          }
-        }
-      }
-
-      /* ---------- Sections ---------- */
-      section {
-        padding-block: clamp(84px, 11vw, 150px);
-        scroll-margin-top: 84px;
-      }
-      .sec-label {
-        font-family: "Geologica", system-ui, sans-serif;
-        font-weight: 200;
-        font-size: clamp(34px, 4.8vw, 58px);
-        line-height: 1.08;
-        letter-spacing: -0.01em;
-        color: #fff;
-        text-wrap: balance;
-      }
-      .display {
-        font-size: 13px;
-        font-weight: 500;
-        letter-spacing: 0.22em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin-top: 20px;
-        display: flex;
-        align-items: baseline;
-        gap: 18px;
-      }
-      .display::after {
-        content: "";
-        flex: 0 0 44px;
-        border-top: 1px solid var(--hairline);
-        transform: translateY(-4px);
-      }
-      .sec-copy {
-        margin-top: 22px;
-        max-width: 620px;
-        color: var(--muted);
-        font-size: 16.5px;
-      }
-      .sec-copy a,
-      .spec dd a {
-        border-bottom: 1px solid var(--hairline);
-        transition:
-          border-color 180ms var(--ease-out),
-          color 180ms var(--ease-out);
-      }
-      .sec-copy a:hover,
-      .spec dd a:hover {
-        color: var(--teal);
-        border-color: var(--teal);
-      }
-      .plate {
-        margin-top: clamp(40px, 5vw, 64px);
-      }
-      .plate img {
-        width: 100%;
-      }
-      .plate-caption {
-        margin-top: 14px;
-        font-size: 11.5px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--faint);
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-      .plate-caption a {
-        color: var(--faint);
-        border-bottom: 1px solid var(--hairline-soft);
-      }
-      .plate-caption a:hover {
-        color: var(--teal);
-        border-color: var(--teal);
-      }
-
-      /* Spec sheet rows — museum catalog, not cards */
-      .spec {
-        margin: clamp(36px, 5vw, 56px) 0 0;
-      }
-      .spec > div {
-        display: grid;
-        grid-template-columns: 220px 1fr;
-        gap: 12px 40px;
-        border-top: 1px solid var(--hairline-soft);
-        padding: 20px 0;
-      }
-      .spec dt {
-        font-size: 12.5px;
-        font-weight: 500;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--text);
-        padding-top: 3px;
-      }
-      .spec dd {
-        color: var(--muted);
-        font-size: 16px;
-      }
-      .spec dd b {
-        color: var(--text);
-        font-weight: 500;
-      }
-      .spec dd code {
-        font-size: 0.85em;
-        color: var(--teal);
-      }
-      .spec .path {
-        display: block;
-        margin-top: 4px;
-        font-family: ui-monospace, Menlo, monospace;
-        font-size: 12px;
-        color: var(--faint);
-      }
-      @media (max-width: 700px) {
-        .spec > div {
-          grid-template-columns: 1fr;
-          gap: 6px;
-        }
-      }
-
-      /* Quotes — what people ask */
-      .asks {
-        margin-top: clamp(36px, 5vw, 56px);
-      }
-      .asks blockquote {
-        border-top: 1px solid var(--hairline-soft);
-        padding: 26px 0;
-        display: grid;
-        grid-template-columns: 1fr 280px;
-        gap: 10px 40px;
-        align-items: baseline;
-      }
-      .asks p {
-        font-family: "Geologica", system-ui, sans-serif;
-        font-weight: 200;
-        font-size: clamp(20px, 2.4vw, 28px);
-        line-height: 1.3;
-        color: #fff;
-      }
-      .asks cite {
-        font-style: normal;
-        font-size: 12.5px;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--faint);
-        text-align: right;
-      }
-      @media (max-width: 700px) {
-        .asks blockquote {
-          grid-template-columns: 1fr;
-        }
-        .asks cite {
-          text-align: left;
-        }
-      }
-
-      /* Install steps — the sequence carries the numbers */
-      .steps {
-        counter-reset: n;
-        margin-top: clamp(36px, 5vw, 56px);
-        max-width: 720px;
-        padding: 0;
-      }
-      .steps li {
-        list-style: none;
-        border-top: 1px solid var(--hairline-soft);
-        padding: 24px 0 24px 72px;
-        position: relative;
-        color: var(--muted);
-      }
-      .steps li b {
-        color: var(--text);
-        font-weight: 500;
-        display: block;
-        margin-bottom: 4px;
-        letter-spacing: 0.04em;
-      }
-      .steps li::before {
-        counter-increment: n;
-        content: "0" counter(n);
-        position: absolute;
-        left: 0;
-        top: 26px;
-        font-family: ui-monospace, Menlo, monospace;
-        font-size: 13px;
-        color: var(--green);
-        letter-spacing: 0.1em;
-      }
-      .install-line {
-        margin-top: 40px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 14px 12px 22px;
-        border-radius: 9999px;
-        max-width: 680px;
-      }
-      .install-line code {
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.85);
-        white-space: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        flex: 1;
-      }
-      .install-line button {
-        flex-shrink: 0;
-        background: #fff;
-        border: 0;
-        border-radius: 9999px;
-        color: #000;
-        font:
-          500 12.5px "Geologica",
-          sans-serif;
-        letter-spacing: 0.06em;
-        padding: 9px 18px;
-        cursor: pointer;
-        min-width: 78px;
-        transition:
-          transform 140ms var(--ease-out),
-          box-shadow 200ms var(--ease-out);
-      }
-      .install-line button:active {
-        transform: scale(0.95);
-      }
-      @media (hover: hover) and (pointer: fine) {
-        .install-line button:hover {
-          transform: scale(1.04);
-          box-shadow: 0 0 18px 2px rgba(255, 255, 255, 0.2);
-        }
-      }
-
-      /* ---------- Footer ---------- */
-      .footer {
-        border-top: 1px solid var(--hairline-soft);
-        padding: 56px clamp(20px, 4vw, 48px) 72px;
-      }
-      .footer-in {
-        max-width: 1200px;
-        margin: 0 auto;
-        display: flex;
-        justify-content: space-between;
-        gap: 32px;
-        flex-wrap: wrap;
-      }
-      .footer .fcol {
-        font-size: 13.5px;
-        color: var(--faint);
-        line-height: 2.1;
-      }
-      .footer .fcol span {
-        display: block;
-        font-size: 11.5px;
-        letter-spacing: 0.26em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin-bottom: 10px;
-      }
-      .footer a {
-        color: var(--muted);
-        transition: color 180ms var(--ease-out);
-      }
-      .footer a:hover {
-        color: #fff;
-      }
-
-      /* ---------- Scroll reveals (JS-gated, no-JS safe) ---------- */
-      .js .plate {
-        transition:
-          opacity 900ms var(--ease-out),
-          filter 900ms var(--ease-out),
-          transform 900ms var(--ease-out);
-      }
-      .js .plate:not(.in) {
-        opacity: 0;
-        filter: blur(10px);
-        transform: translateY(14px);
-      }
-      .js :is(.spec, .asks, .steps) > * {
-        transition:
-          opacity 600ms var(--ease-out),
-          transform 600ms var(--ease-out);
-        transition-delay: calc(var(--i, 0) * 70ms);
-      }
-      .js :is(.spec, .asks, .steps):not(.in) > * {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-        .js .plate,
-        .js :is(.spec, .asks, .steps) > * {
-          transition: opacity 250ms ease;
-        }
-        .js .plate:not(.in) {
-          filter: none;
-          transform: none;
-        }
-        .js :is(.spec, .asks, .steps):not(.in) > * {
-          transform: none;
-        }
-      }
-    
-      /* --- GigaFlow Disrupt layer --- */
-      body {
-        background:
-          radial-gradient(1100px 500px at 75% -10%, rgba(106, 92, 255, 0.14), transparent 60%),
-          radial-gradient(900px 460px at 12% 8%, rgba(33, 212, 253, 0.1), transparent 55%),
-          linear-gradient(180deg, #05070a, #0b0e12 40%, #05070a);
-      }
-      .sec-label {
-        font-family: ui-monospace, Menlo, monospace;
-        text-transform: uppercase;
-        letter-spacing: 0.22em;
-      }
-      .sec-label::before {
-        content: "// ";
-        color: var(--green);
-      }
-      .nav-pill, .card, .spec {
-        border: 1px solid var(--hairline-soft);
-        background: rgba(13, 17, 23, 0.66);
-        backdrop-filter: blur(10px);
-      }
-      h2 {
-        background: var(--grad);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .hero-sub strong {
-        background: var(--grad);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .btn, a.btn, button.copy, .cta {
-        border: 1px solid transparent;
-        background:
-          linear-gradient(rgba(10, 13, 18, 0.92), rgba(10, 13, 18, 0.92)) padding-box,
-          var(--grad) border-box;
-        box-shadow: 0 0 22px rgba(33, 212, 253, 0.12);
-      }
-      .btn:hover, a.btn:hover {
-        box-shadow: 0 0 30px rgba(106, 92, 255, 0.26);
-      }
-      code {
-        border-left: 2px solid var(--green);
-      }
-      .portfolio-note {
-        margin-top: 18px;
-        font-size: 12px;
-        color: var(--faint);
-        font-family: ui-monospace, Menlo, monospace;
-      }
-    
-      .wordmark, .hero-wordmark {
-        font-family: "Archivo", sans-serif;
-        font-style: italic;
-        font-weight: 900;
-        letter-spacing: 0.04em;
-      }
-      .wordmark { font-size: 17px; }
-      .wordmark-big { color: var(--text); }
-      .wordmark-flow {
-        background: var(--grad);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .hero-wordmark { font-size: clamp(56px, 9vw, 120px); line-height: 1; }
-    </style>
-    <link rel="stylesheet" href="/analytics.css?v=2" />
-    <script defer src="/analytics.js?v=2"></script>
-  </head>
-  <body>
-    <nav aria-label="Основная навигация">
-      <div class="liquid-glass nav-pill">
-        <a class="nav-logo" href="#" aria-label="Giga, на главную">
-          <img src="/brand/mark.svg" alt="GigaFlow" width="30" height="30" /><span class="wordmark">GIGAFLOW</span>
-        </a>
-        <div class="nav-links">
-          <a href="#memory">Память</a>
-          <a href="#works">Как работает</a>
-          <a href="#userbot">Юзербот</a>
-          <a class="nav-ru" href="../" lang="en" hreflang="en">EN</a>
-          <a class="nav-gh" href="https://github.com/timurthenix-glitch/GigaFlow_Agent">GitHub</a>
+<section id="how"><div class="wrap">
+<h2>Как GigaChat работает с GigaFlow</h2><p class="lead">Выбери голосовое сообщение, документ или сохранённую запись и посмотри, как GigaFlow передаёт информацию через Vault в GigaChat.</p>
+  <div class="ink">
+  <div class="ink-sec">
+    <div class="ink-bento">
+      <div class="ink-frame ink-wide pipeline">
+        <div class="pipe-head"><strong>Пример</strong><div class="pipe-options"><button aria-pressed="true">Голосовое</button><button aria-pressed="false">PDF / DOCX</button><button aria-pressed="false">Поиск по памяти</button></div></div>
+        <div class="pipe-map">
+          <div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l7 3 3 7 8-17ZM10 13 21 3"/></svg><span>Telegram</span></div><i></i><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6c0-4 18-4 18 0s-18 4-18 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg><span>Память</span></div><i></i><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H9l-6 4ZM8 10h8M8 13h5"/></svg><span>GigaChat</span></div>
+          <svg class="branches" viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90H18C60 90 40 12 82 12H100M0 90H100M0 90H18C60 90 40 168 82 168H100"/></svg>
+          <div class="pipe-outs"><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5ZM8 8h8M8 12h8M8 16h4"/></svg><span></span></div><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM3 6l9 7 9-7"/></svg><span></span></div><div class="pipe-step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span>Ответ</span></div></div>
+        </div>
+        <div class="pipe-log"><div><strong>Ход обработки</strong><button class="play-toggle" type="button" aria-label="Приостановить анимацию"></button><button class="rerun" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg>Повторить</button></div><ol></ol></div>
+      </div>
+      <div class="ink-frame" data-tools data-status="" data-idle="4 формата">
+        <span class="ink-c ink-tl"></span><span class="ink-c ink-tr"></span><span class="ink-c ink-bl"></span><span class="ink-c ink-br"></span>
+        <div class="ink-card">
+          <svg class="ink-diagram" viewBox="0 0 300 176" role="img" aria-label="4 формата">
+            <path d="M133,75 H108 V46 H81" class="ink-flow" data-side="tool"/><path d="M133,75 H108 V116 H81" class="ink-flow" data-side="tool"/><path d="M167,75 H192 V46 H219" class="ink-flow" data-side="tool"/><path d="M167,75 H192 V116 H219" class="ink-flow" data-side="tool"/>
+            <g transform="translate(133,58)">
+              <rect width="34" height="34" rx="7" class="ink-node" style="filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))"/>
+              <g transform="translate(7,7)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="gcghub" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a5bdd6"/><stop offset=".55" stop-color="#21D4FD"/><stop offset="1" stop-color="#6A5CFF"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#gcghub)"/><text x="12" y="16.8" text-anchor="middle" font-size="14" font-weight="600" font-family="Geologica,system-ui,sans-serif" fill="#fff">G</text></svg></g>
+            </g>
+            <g class="ink-tool" tabindex="0" aria-label="Текст" data-label="Текст">
+                <rect x="51" y="31" width="30" height="30" rx="6" class="ink-node"/><path transform="translate(58,38) scale(.667)" d="M4 5h16M4 10h16M4 15h11M4 20h7" stroke="var(--ink-ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><text x="66" y="73" text-anchor="middle">Текст</text></g><g class="ink-tool" tabindex="0" aria-label="Файл" data-label="Файл">
+                <rect x="51" y="101" width="30" height="30" rx="6" class="ink-node"/><path transform="translate(58,108) scale(.667)" d="M6 2h8l5 5v15H6zM14 2v6h5M9 12h7M9 16h5" stroke="var(--ink-ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><text x="66" y="143" text-anchor="middle">Файл</text></g><g class="ink-tool" tabindex="0" aria-label="Фото" data-label="Фото">
+                <rect x="219" y="31" width="30" height="30" rx="6" class="ink-node"/><path transform="translate(226,38) scale(.667)" d="M3 4h18v16H3zM3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0" stroke="var(--ink-ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><text x="234" y="73" text-anchor="middle">Фото</text></g><g class="ink-tool" tabindex="0" aria-label="Голос" data-label="Голос">
+                <rect x="219" y="101" width="30" height="30" rx="6" class="ink-node"/><path transform="translate(226,108) scale(.667)" d="M2 10v4M6 6v12M10 3v18M14 7v10M18 5v14M22 10v4" stroke="var(--ink-ink)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/><text x="234" y="143" text-anchor="middle">Голос</text></g>
+          </svg>
+          <div><h3><span>Что можно отправить</span></h3><p>Текст, фото, голосовое или документ. Для расшифровки нужен Deepgram, для PDF-сканов — OCR.</p></div>
         </div>
       </div>
-    </nav>
 
-    <header class="hero">
-      <div class="hero-bg" id="parallax">
-        <img
-          src="../iva-hero.webp"
-          alt=""
-          width="2000"
-          height="1131"
-          fetchpriority="high"
-        />
-      </div>
-      <div class="hero-mid">
-        <h1 class="hero-wordmark"><span class="wordmark-big">GIGA</span><span class="wordmark-flow">FLOW</span></h1>
-        <p class="hero-sub">Лучший личный AI-ассистент для Telegram</p>
-      </div>
-      <div class="hero-bottom">
-        <p class="hero-note">
-          Личный ассистент, живущий в вашем чате. Вы говорите, она записывает,
-          помнит и действует.
-        </p>
-        <div class="hero-cta">
-          <div class="cta-row">
-            <button
-              id="copy-ai"
-              type="button"
-              class="btn btn-primary btn-agent"
-              aria-describedby="agent-hint"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
-              <span class="lbl">Установить с помощью ИИ-агента</span>
-            </button>
-            <code id="agent-prompt" hidden
-              >Установи мне Гигу, инструкция:
-              https://timurthenix-glitch.github.io/GigaFlow_Agent/install.txt</code
-            >
-            <a
-              class="btn btn-glass liquid-glass"
-              href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/README.ru.md"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              Установить за 5 минут</a
-            >
-            <a
-              class="btn btn-glass liquid-glass btn-star"
-              href="https://github.com/timurthenix-glitch/GigaFlow_Agent"
-              aria-label="Поставить звезду проекту на GitHub"
-            >
-              <span class="swap" aria-hidden="true">
-                <span class="i-gh">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
-                    />
-                    <path d="M9 18c-4.51 2-5-2-7-2" />
-                  </svg>
-                </span>
-                <span class="i-star">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-                    />
-                  </svg>
-                  <span class="sparkle">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path
-                        d="M12 2l2.4 7.6H22l-6.2 4.5 2.4 7.6-6.2-4.5-6.2 4.5 2.4-7.6L2 9.6h7.6z"
-                      />
-                    </svg>
-                  </span>
-                </span>
-              </span>
-              Star on GitHub
-            </a>
-          </div>
-          <p id="agent-hint" class="hero-agent-hint">
-            ИИ-агент: вставьте скопированное в Claude Code, Codex или Claude Desktop
-          </p>
-          <div class="liquid-glass hero-install">
-            <code id="cmd"
-              >curl -fsSL
-              https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/main/install.sh
-              | bash</code
-            >
-            <button
-              id="copy"
-              type="button"
-              aria-label="Скопировать команду установки"
-            >
-              Копировать
-            </button>
-          </div>
-          <p class="hero-meta">
-            Бесплатно · Open source · MIT · собрана на
-            <a href="https://eve.dev/docs/introduction">eve</a>
-          </p>
+      <div class="ink-frame">
+        <span class="ink-c ink-tl"></span><span class="ink-c ink-tr"></span><span class="ink-c ink-bl"></span><span class="ink-c ink-br"></span>
+        <div class="ink-card">
+          <div><h3>Твой Vault</h3><p>Дневные записи и задачи хранятся на твоём сервере.</p></div>
+          <div><h3>Спроси GigaChat</h3><p>Ищи в истории упоминания людей, проектов и решений.</p></div>
         </div>
-        <p class="hero-note right">
-          Ставится проще некуда, настраивается до мелочей. Вплоть до работы от
-          вашего личного аккаунта.
-        </p>
-      </div>
-    </header>
-
-    <main>
-      <section id="memory">
-        <div class="wrap">
-          <h2 class="sec-label">Дерево памяти</h2>
-          <p class="display">Каждый чат становится вашим хранилищем</p>
-          <p class="sec-copy">
-            Гига не просто отвечает, она раскладывает. Голосовые, фото,
-            пересланные посты и решения становятся обычными markdown-карточками,
-            которые она действительно помнит: на вашем сервере, в хранилище,
-            совместимом с Obsidian.
-          </p>
-          <div class="plate">
-            <img
-              src="../iva-memory-tree.webp"
-              alt="Как Гига помнит: день в листе, недели и месяцы в ветвях, годы в годовых кольцах вокруг CORE.md"
-              width="1676"
-              height="719"
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="plate-caption">
-              <span>Как Гига помнит</span
-              ><span>Дневные логи, ночная дистилляция</span>
-            </p>
-          </div>
-          <dl class="spec">
-            <div style="--i: 0">
-              <dt>Листья</dt>
-              <dd>
-                Дословный транскрипт каждого дня, вместе с ответами Гиги. На
-                входе ничего не пересказывается.<span class="path"
-                  >daily/YYYY-MM-DD.md</span
-                >
-              </dd>
-            </div>
-            <div style="--i: 1">
-              <dt>Ветви</dt>
-              <dd>
-                Сводки, которые ночная сборка в 04:00 сворачивает вверх: день →
-                неделя → месяц → год. Изменившиеся факты переписываются, а не
-                копятся.<span class="path"
-                  >summaries/daily/ · weekly/ · monthly/ · yearly/</span
-                >
-              </dd>
-            </div>
-            <div style="--i: 2">
-              <dt>Ствол</dt>
-              <dd>
-                <code>CORE.md</code>, дистиллированный профиль до 1200 символов,
-                который едет в каждом промпте, плюс типизированные карточки:
-                контакты, проекты, решения, идеи. Гига знает вас ещё до всякого
-                поиска.<span class="path">CORE.md · cards/</span>
-              </dd>
-            </div>
-            <div style="--i: 3">
-              <dt>Поиск</dt>
-              <dd>
-                BM25 на встроенном в Node SQLite плюс переранжировка по графу
-                связей, на любом языке; один ключ включает векторный гибрид.
-                <a
-                  href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/memory.md"
-                  >Полная архитектура</a
-                >.
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <section id="works">
-        <div class="wrap">
-          <h2 class="sec-label">Как работает</h2>
-          <p class="display">Без домена, без вебхука, без посредников</p>
-          <p class="sec-copy">
-            Мост опрашивает Telegram через long-poll, так что хватает любого
-            маленького VPS. Голосовые, тексты, фото и PDF летят внутрь; память,
-            расписания, поиск, веб и Google Workspace отвечают обратно. Всё на
-            вашей машине.
-          </p>
-          <div class="plate">
-            <img
-              src="../iva-flow.webp"
-              alt="Как работает Гига: голосовые, тексты, фото и PDF летят из Telegram в агента-иву, а вокруг память, ночная сборка, cron, напоминания, поиск, веб, workspace и документы"
-              width="1676"
-              height="719"
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="plate-caption">
-              <span>Telegram → агент → хранилище</span
-              ><span>Работают два systemd-сервиса</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="asks">
-        <div class="wrap">
-          <h2 class="sec-label">О чём просят Гигу</h2>
-          <div class="asks">
-            <blockquote style="--i: 0">
-              <p>«О чём мы договорились с клиентом X по последней поставке?»</p>
-              <cite>Находится за секунды, месяцы спустя</cite>
-            </blockquote>
-            <blockquote style="--i: 1">
-              <p>«Пятиминутное голосовое из машины.»</p>
-              <cite>Список задач, черновик письма, карточка встречи</cite>
-            </blockquote>
-            <blockquote style="--i: 2">
-              <p>«Собери КП из этого прайса и отправь клиенту.»</p>
-              <cite>Готовый Google Doc, ссылка в чате</cite>
-            </blockquote>
-          </div>
-          <div class="plate">
-            <img
-              src="../iva-use-cases.webp"
-              alt="О чём просят Гигу: восемь бытовых запросов: от голосового, ставшего задачами, до ресёрча с источниками и сказки на ночь с продолжением"
-              width="1676"
-              height="719"
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="plate-caption">
-              <span>Восемь из многих</span
-              ><span
-                ><a
-                  href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/use-cases.md"
-                  >25+ живых сценариев →</a
-                ></span
-              >
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="features">
-        <div class="wrap">
-          <h2 class="sec-label">Возможности</h2>
-          <p class="display">Полноценный ассистент в одном чате</p>
-          <dl class="spec">
-            <div style="--i: 0">
-              <dt>Голос</dt>
-              <dd>
-                Голосовые, аудио и видеосообщения расшифровывает Deepgram
-                nova-3; русский, английский и узбекский определяет сама.
-              </dd>
-            </div>
-            <div style="--i: 1">
-              <dt>Зрение</dt>
-              <dd>
-                Фото описывает vision-модель вашего же провайдера. Ни лишнего
-                ключа, ни лишнего счёта.
-              </dd>
-            </div>
-            <div style="--i: 2">
-              <dt>Живые ответы</dt>
-              <dd>
-                Таблицы, чек-листы, сворачиваемые блоки и формулы рендерятся
-                прямо в Telegram.
-              </dd>
-            </div>
-            <div style="--i: 3">
-              <dt>Документы</dt>
-              <dd>
-                Пришлите PDF, DOCX или XLSX. Гига прочитает, ответит по
-                содержимому и по просьбе сложит документ в хранилище с поиском
-                по смыслу.
-              </dd>
-            </div>
-            <div style="--i: 4">
-              <dt>Личный CRM</dt>
-              <dd>
-                Кто ваши люди, о чём договорились, когда напомнить. Карточки
-                решений хранят и само «почему».
-              </dd>
-            </div>
-            <div style="--i: 5">
-              <dt>Веб-поиск</dt>
-              <dd>
-                Четыре провайдера на выбор: Tavily, Exa, Parallel или Brave.
-                Ключ вводится прямо в чате.
-              </dd>
-            </div>
-            <div style="--i: 6">
-              <dt>Google Workspace</dt>
-              <dd>
-                Gmail, Календарь, Drive, Таблицы, Документы и Задачи из чата.
-                Ставится сам, а подключение ключа проходите по шагам прямо в
-                переписке.
-              </dd>
-            </div>
-            <div style="--i: 7">
-              <dt>Задачи и обзор дня</dt>
-              <dd>
-                Приоритеты, сроки, напоминания и утренний обзор дня, который
-                здоровается с вами раньше кофе.
-              </dd>
-            </div>
-            <div style="--i: 8">
-              <dt>Скиллы и MCP</dt>
-              <dd>
-                Один markdown-файл, чтобы добавить процедуру, или любой
-                MCP-сервер; ключи остаются в <code>.env</code>.
-              </dd>
-            </div>
-            <div style="--i: 9">
-              <dt>Ваша модель</dt>
-              <dd>
-                Четыре провайдера на выбор: OpenCode Go, Ollama Cloud,
-                OpenRouter или ваша подписка ChatGPT. Ваши ключи, ваш выбор.
-              </dd>
-            </div>
-            <div style="--i: 10">
-              <dt>Самообновление</dt>
-              <dd>
-                Тихая ежедневная проверка, потом <b>Обновить</b> одной кнопкой в
-                Telegram: поэтапно, с откатом. <code>/usage</code> бесплатно
-                показывает каждый токен.
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <section id="menu">
-        <div class="wrap">
-          <h2 class="sec-label">/menu</h2>
-          <p class="display">Одно сообщение. Все настройки. Ноль токенов</p>
-          <p class="sec-copy">
-            Модель и глубина размышлений, веб-поиск, язык, характер, память,
-            юзербот, Google, таймеры, обслуживание. Одно живое сообщение,
-            которое работает, даже когда Гига занята, и не тратит ни токена.
-          </p>
-          <div class="plate">
-            <img
-              src="../iva-menu.webp"
-              alt="Панель /menu: физические хромированные тумблеры модели, размышлений, поиска, языка, памяти, юзербота и таймеров на пластине дымчатого стекла"
-              width="1800"
-              height="771"
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="plate-caption">
-              <span>Настройки как пульт управления</span
-              ><span>Работает, даже когда Гига занята</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="userbot">
-        <div class="wrap">
-          <h2 class="sec-label">Юзербот</h2>
-          <p class="display">Секретарь внутри Telegram</p>
-          <p class="sec-copy">
-            Подключите юзербот, и Гига работает от вашего личного аккаунта как
-            секретарь: читает групповые чаты, до которых у вас не доходят руки,
-            собирает их в сводки, ловит сообщения, где нужны именно вы, и
-            отвечает от вашего имени.
-          </p>
-          <div class="plate">
-            <img
-              src="../iva-userbot.webp"
-              alt="Секретарь внутри Telegram: юзербот читает групповые чаты с вашего аккаунта, собирает сводки и отвечает от вашего имени под серверным анти-бан ограничителем"
-              width="1676"
-              height="838"
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="plate-caption">
-              <span>Ваш аккаунт работает на вас</span
-              ><span>Ограничитель вшит на сервере</span>
-            </p>
-          </div>
-          <dl class="spec">
-            <div style="--i: 0">
-              <dt>Весь Telegram</dt>
-              <dd>
-                Группы, каналы, непрочитанное, поиск и вся история личного
-                аккаунта.
-              </dd>
-            </div>
-            <div style="--i: 1">
-              <dt>Подключение в чате</dt>
-              <dd>
-                Напишите боту «подключи мой Telegram», отсканируйте QR. Терминал
-                не нужен.
-              </dd>
-            </div>
-            <div style="--i: 2">
-              <dt>Анти-бан ограничитель</dt>
-              <dd>
-                Пауза по FloodWait, случайные задержки и circuit-breaker вшиты
-                на сервере, а не попрошены в промпте.
-              </dd>
-            </div>
-            <div style="--i: 3">
-              <dt>Режим только чтение</dt>
-              <dd>
-                Один переключатель в <code>.env</code>, и Гига читает и ищет, но
-                отправить физически не может.
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <section id="security">
-        <div class="wrap">
-          <h2 class="sec-label">Безопасность</h2>
-          <p class="display">Защита на входе и на выходе</p>
-          <p class="sec-copy">
-            Вы будете пересылать Гиге чужое: ссылки, веб-страницы, чьи-то
-            сообщения. Веб-страницы, результаты поиска, расшифровки голоса,
-            подписи и описание картинки от vision-модели доходят до модели
-            только через санитайзер prompt-инъекций; пересланное текстовое
-            сообщение вместо этого помечается предупреждением. Каждый ответ идёт
-            через гейт вычистки секретов, а allowlist закрыт по умолчанию:
-            пустой список не отвечает никому. Ваша память живёт в приватном
-            git-репозитории, который принадлежит вам.
-            <a
-              href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/security.md"
-              >Устройство гейтов</a
-            >.
-          </p>
-          <div class="plate">
-            <img
-              src="../iva-security-gate.webp"
-              alt="Недоверенный ввод из Telegram и веба проходит гейт безопасности: заражённые сообщения падают в отсев, до хранилища доходит только чистый контекст"
-              width="1676"
-              height="719"
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="plate-caption">
-              <span>Недоверенное на входе, чистое на выходе</span
-              ><span
-                >Ссылки, веб-страницы и пересылки сначала проходят гейт</span
-              >
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="install">
-        <div class="wrap">
-          <h2 class="sec-label">Установка</h2>
-          <p class="display">Запуск за пять минут</p>
-          <ol class="steps">
-            <li style="--i: 0">
-              <b>Возьмите токен</b>Напишите
-              <a href="https://t.me/BotFather">@BotFather</a> в Telegram,
-              создайте бота, скопируйте токен.
-            </li>
-            <li style="--i: 1">
-              <b>Запустите одну команду</b>Любая машина с Ubuntu/Debian: свежий
-              VPS или свой компьютер. Установщик спрашивает, вы отвечаете.
-            </li>
-            <li style="--i: 2">
-              <b>Напишите своему боту</b>Мастер достанет ваш Telegram ID из
-              этого сообщения, закончит настройку, и Гига прямо в чате
-              подтвердит, что работает.
-            </li>
-          </ol>
-          <div class="liquid-glass install-line">
-            <code id="cmd2"
-              >curl -fsSL
-              https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/main/install.sh
-              | bash</code
-            >
-            <button
-              id="copy2"
-              type="button"
-              aria-label="Скопировать команду установки"
-            >
-              Копировать
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="footer-in">
-        <div class="fcol">
-          <p><a href="/ru/about/">О создателе Giga</a></p>
-          <p class="footer-majento">
-            Внедрение AI-агентов в компании:
-            <a
-              href="https://majento.ai/ru/?utm_source=timurthenix-glitch.github.io/GigaFlow_Agent&amp;utm_medium=referral&amp;utm_campaign=ecosystem"
-              >Majento</a
-            >
-          </p>
-          <span><img src="/brand/mark.svg" alt="GigaFlow" width="24" height="24" style="vertical-align: middle" /></span>
-          Open source ·
-          <a href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/LICENSE">MIT</a
-          ><br />
-          Собрана на <a href="https://eve.dev/docs/introduction">eve</a>,
-          агентном фреймворке Vercel<br />
-          Выросла из
-          <a href="https://github.com/timurthenix-glitch/agent-second-brain"
-            >agent-second-brain</a
-          >
-        </div>
-        <div class="fcol">
-          <span>Документация</span>
-          <a
-            href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/use-cases.md"
-            >25+ юзкейсов</a
-          ><br />
-          <a
-            href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/memory.md"
-            >Память</a
-          >
-          ·
-          <a
-            href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/security.md"
-            >Безопасность</a
-          >
-          ·
-          <a href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/faq.md"
-            >FAQ</a
-          ><br />
-          <a
-            href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/docs/ru/install.md"
-            >Гид по установке</a
-          >
-        </div>
-        <div class="fcol">
-          <span>Ещё</span>
-          <a href="https://github.com/timurthenix-glitch/GigaFlow_Agent"
-            >github.com/smixs/iva-agent</a
-          ><br />
-          <a href="https://github.com/timurthenix-glitch/GigaFlow_Agent/releases">Релизы</a> ·
-          <a href="https://github.com/timurthenix-glitch/GigaFlow_Agent/blob/main/CHANGELOG.md"
-            >Changelog</a
-          ><br />
-          <a href="../" lang="en" hreflang="en">English version</a>
+        <div class="execution-log" aria-label="Пример обработки">
+          <div class="run-metrics"><span><strong>3</strong> шага</span><span><strong>2,4 с</strong> пример</span><span class="run-ready"><i></i> готово</span></div>
+          <ol aria-live="polite"></ol>
         </div>
       </div>
-      <p class="portfolio-note">Учебный проект для портфолио. Не аффилирован со Сбером; GigaChat — товарный знак ПАО Сбербанк.</p>
-  </footer>
+    </div>
+  </div>
+</div>
+</div></section>
 
-    <script>
-      document.documentElement.classList.add("js");
+<section id="club"><div class="wrap">
+<h2>Подключи свои инструменты</h2><p class="lead">GigaChat — модель по умолчанию. Настроенные интеграции могут передавать помощнику нужную информацию.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Google Workspace</h3><p>Подключи поддерживаемые сервисы Google, чтобы использовать календарь, почту и файлы в чате. Нужны настройка и авторизация.</p></div>
+    <div class="card"><h3>Telegram</h3><p>Обычный бот отвечает в Telegram-чатах. Подключение личного аккаунта настраивается отдельно и требует доступа к нему.</p></div>
+    <div class="card"><h3>Личные и групповые чаты</h3><p><code class="command">/tasks</code> показывает сохранённые задачи. В группе <code class="command">/digest</code> выводит только открытые задачи, но не пересказывает переписку.</p></div>
+  </div>
+</div>
+</section>
 
-      var io = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) {
-              e.target.classList.add("in");
-              io.unobserve(e.target);
-            }
-          });
-        },
-        { rootMargin: "0px 0px -8% 0px" },
-      );
-      document
-        .querySelectorAll(".plate, .spec, .asks, .steps")
-        .forEach(function (el) {
-          io.observe(el);
-        });
+<section id="security"><div class="wrap">
+<h2>Твои данные и GigaChat</h2><p class="lead">Vault хранится на твоём сервере. Для ответа GigaFlow отправляет нужный запрос и контекст выбранному провайдеру модели; при использовании GigaChat по умолчанию запросы обрабатывает Сбер. Если настроен Deepgram, голосовые записи отправляются ему для расшифровки. В конфигурации можно выбрать другого поддерживаемого провайдера.</p>
+<div class="trust-panel">
+  <div class="trust-status" role="status"><i></i><span>Предпросмотр лендинга готов · состояние сервиса зависит от твоего сервера</span></div>
+  <article class="trust-card"><h3>Твой сервер</h3><p>Файлы Vault хранятся рядом с установленным GigaFlow, а не на этой странице.</p></article>
+  <article class="trust-card"><h3>Понятная передача данных</h3><p>Нужный контекст получает выбранный тобой провайдер модели. Голос отправляется в Deepgram только при включённой настройке.</p></article>
+  <article class="trust-card"><h3>Настройки под контролем</h3><p>Перед добавлением личных данных проверь провайдера и доступы к своему серверу.</p></article>
+</div>
+</div></section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about"><a href="../ru/index.html" class="footer-logo">GigaFlow</a><p>Личный помощник с GigaChat в Telegram, с памятью и инструментами на твоём сервере.</p></div>
+      <nav class="footer-column" aria-label="Разделы страницы"><strong>Разделы</strong><a href="#features">Функции</a><a href="#memory">Заметки</a><a href="#how">Обзор</a><a href="#club">Подключения</a><a href="#security">Приватность</a></nav>
+      <nav class="footer-column" aria-label="Ссылки"><strong>Ссылки</strong><a href="https://github.com/timurthenix-glitch/GigaFlow_Agent" target="_blank" rel="noopener">GitHub</a><a href="https://t.me/GigaFlow_ai" target="_blank" rel="noopener">Telegram</a><a href="../en/index.html">English</a><a href="../privacy/">Конфиденциальность</a></nav>
+    </div>
+    <div class="footer-bottom"><span>© <span data-current-year>2026</span> GigaFlow</span><span class="footer-status"><i></i>Статичная страница · сервис не проверяется онлайн</span></div>
+    <span class="footer-wordmark" aria-hidden="true">GigaFlow</span>
+  </div>
+</footer>
 
-      function wireCopy(btnId, cmdId) {
-        var btn = document.getElementById(btnId);
-        var source = document.getElementById(cmdId);
-        if (!btn || !source) return;
-        var target = btn.querySelector(".lbl") || btn;
-        var label = target.textContent;
-        btn.addEventListener("click", function () {
-          var cmd = source.textContent.replace(/\s+/g, " ").trim();
-          function selectText() {
-            source.hidden = false;
-            var range = document.createRange();
-            range.selectNodeContents(source);
-            var selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            target.textContent = "Фраза выделена. Скопируйте её";
-          }
-          function copied() {
-            target.textContent = "Скопировано";
-            btn.classList.add("done");
-            setTimeout(function () {
-              target.textContent = label;
-              btn.classList.remove("done");
-            }, 1600);
-          }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(cmd).then(copied).catch(selectText);
-          } else {
-            selectText();
-          }
-        });
+
+<script>
+(function(){
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-tools]").forEach(function(card){
+    var tools = Array.prototype.slice.call(card.querySelectorAll(".ink-tool"));
+    if(!tools.length) return;
+    var status = card.querySelector(".ink-status");
+    var idle = card.getAttribute("data-idle") || "";
+    var sync = card.getAttribute("data-status") || "";
+    var cur = 0, timer = null, inView = false;
+    function act(i){
+      if (i >= 0) cur = i;
+      tools.forEach(function(t, k){ t.classList.toggle("is-on", k === i); });
+      if(status) status.textContent = i < 0 ? idle : sync + (tools[i].getAttribute("data-label") || "");
+    }
+    function start(){ if(rm || !inView) return; clearInterval(timer); timer = setInterval(function(){ act((cur + 1) % tools.length); }, 1700); }
+    tools.forEach(function(t, i){
+      function highlight() {
+        clearInterval(timer);
+        act(i);
       }
-      wireCopy("copy-ai", "agent-prompt");
-      wireCopy("copy", "cmd");
-      wireCopy("copy2", "cmd2");
+      function resume() {
+        const selected = tools.findIndex(tool => tool.matches(":hover, :focus-visible"));
+        act(selected);
+        if (selected < 0) start();
+      }
+      t.addEventListener("mouseenter", highlight);
+      t.addEventListener("focus", highlight);
+      t.addEventListener("mouseleave", resume);
+      t.addEventListener("blur", resume);
+    });
+    if(rm){ act(-1); } else {
+      act(0);
+      new IntersectionObserver(function(entries){
+        inView = entries[0].isIntersecting;
+        if(inView) start(); else clearInterval(timer);
+      },{threshold:.15}).observe(card);
+    }
+  });
+})();
+</script>
 
-      (function () {
-        var el = document.getElementById("parallax");
-        if (
-          !el ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches ||
-          !matchMedia("(hover: hover)").matches
-        )
-          return;
-        var tx = 0,
-          ty = 0,
-          cx = 0,
-          cy = 0,
-          s = 30,
-          raf;
-        addEventListener(
-          "mousemove",
-          function (e) {
-            tx = (e.clientX / innerWidth - 0.5) * 2 * s;
-            ty = (e.clientY / innerHeight - 0.5) * 2 * s;
-            if (!raf) loop();
-          },
-          { passive: true },
-        );
-        function loop() {
-          cx += (tx - cx) * 0.06;
-          cy += (ty - cy) * 0.06;
-          el.style.transform =
-            "translate3d(" + cx.toFixed(2) + "px," + cy.toFixed(2) + "px,0)";
-          raf =
-            Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05
-              ? requestAnimationFrame(loop)
-              : null;
-        }
-      })();
-    </script>
-    <!-- Cloudflare Web Analytics -->
-    <script
-      defer
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "a2173fbb88ec41eb9d2a80dfe632d844"}'
-    ></script>
-  </body>
+
+</body>
 </html>

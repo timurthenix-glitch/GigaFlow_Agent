@@ -17,6 +17,8 @@
 
 [Сайт](https://timurthenix-glitch.github.io/GigaFlow_Agent) · [Юзкейсы](#зачем-люди-ставят-иву) · [Что умеет](#что-умеет) · [Установка](#установка) · [Память](#память---то-что-копится) · [Что нового](#что-нового) · [Документация](#документация)
 
+[GigaFlow · Установка на Ubuntu, модели и лимиты](./GIGAFLOW.md)
+
 </div>
 
 ---
@@ -34,7 +36,7 @@ Iva - self-hosted AI-ассистент в Telegram с многослойной 
 Или запустите установщик сами:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/install.sh | bash
 ```
 
 ## Зачем люди ставят Иву
@@ -47,13 +49,11 @@ curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/m
 
 ## Как это работает
 
-<img src="assets/iva-flow.webp" alt="Как работает Iva: голосовые, тексты, фото и PDF летят из Telegram в агента-иву, вокруг - память, ночная сборка, cron, напоминания, поиск, веб, workspace и документы" width="100%">
 
 Мост опрашивает Telegram через long-poll, так что публичный HTTPS, домен и webhook не нужны. Ива работает как два systemd user service, два systemd watchdog-таймера и семь внутрипроцессных eve schedules - эксплуатация описана в [docs/deploy.md](docs/deploy.md).
 
 **Зачем вам это** → [25+ живых сценариев - бизнес, работа, жизнь](docs/ru/use-cases.md).
 
-<img src="assets/iva-use-cases.webp" alt="Что просят у Ивы: восемь бытовых запросов - от голосового, ставшего задачами, до ресёрча с источниками и сказки на ночь с продолжением" width="100%">
 
 ## Что умеет
 
@@ -80,7 +80,6 @@ curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/m
 
 ## Память - то, что копится
 
-<img src="assets/iva-memory-tree.webp" alt="Как Iva помнит: лист - день, ветви - недели и месяцы, годовые кольца - годы вокруг CORE.md" width="100%">
 
 | Слой      | Что там живёт                                                                                                     | Путь                                                 |
 | --------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -96,7 +95,6 @@ curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/m
 
 ## Секретарь в Telegram
 
-<img src="assets/iva-userbot.webp" alt="Секретарь в Telegram: userbot читает групповые чаты с вашего аккаунта, собирает сводки и отвечает от вашего имени под серверным анти-бан гардрейлом" width="100%">
 
 Бот - половина Telegram. Вторая половина - ваш личный аккаунт: подключите userbot (по желанию), и Iva станет работать из него как секретарь. Читает групповые чаты, до которых у вас не доходят руки, собирает их в сводки, ловит сообщения, где нужны именно вы, и отвечает от вашего имени.
 
@@ -110,7 +108,6 @@ curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/m
 
 ## Безопасность и приватность
 
-<img src="assets/iva-security-gate.webp" alt="Недоверенный ввод из Telegram и веба проходит гейт безопасности: заражённые сообщения падают в отсев, до vault доходит только чистый контекст" width="100%">
 
 Веб-страницы, выдача поиска, расшифровки голосовых, подписи и описание присланной картинки доходят до модели только через санитайзер prompt-инъекций. На пересланном текстовом сообщении тот же гейт добавляет к ходу предупреждение, а не фильтрует текст; тела документов, чаты, прочитанные userbot-ом, и вывод `agent-browser` не проверяются вовсе. Всё, что уходит через Outbox, проходит гейт вычистки секретов, а allowlist пользователей закрыт по умолчанию: пустой список не отвечает никому. Ваша память - приватный git-репозиторий, который принадлежит вам; честная граница в том, что модель и расшифровка - облачные API, которые вы сами выбираете и оплачиваете. Устройство гейтов и полная граница: [docs/ru/security.md](docs/ru/security.md).
 
@@ -129,14 +126,14 @@ curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/m
 Одна команда на любой машине с Ubuntu/Debian - свежем VPS или собственном компьютере:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/install.sh | bash
 ```
 
 1. Возьмите токен бота у [@BotFather](https://t.me/BotFather).
 2. Запустите установщик и ответьте на его вопросы.
 3. Напишите своему боту. Мастер достанет ваш Telegram ID из этого сообщения, закончит настройку, и Ива прямо в чате подтвердит, что работает.
 
-Ставьте от обычного пользователя, не от root: shell-инструмент Ивы работает с правами того, кто её поставил. Для установки без диалога есть `--skip-setup` и `--non-interactive`. Хотите сначала прочитать скрипт - заберите его через `curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/main/install.sh -o install.sh`, прочитайте, потом `bash install.sh`. Прохождение мастера шаг за шагом и SSH-ликбез для тех, у кого VPS впервые: [docs/ru/install.md](docs/ru/install.md).
+Ставьте от обычного пользователя, не от root: shell-инструмент Ивы работает с правами того, кто её поставил. Для установки без диалога есть `--skip-setup` и `--non-interactive`. Хотите сначала прочитать скрипт - заберите его через `curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/install.sh -o install.sh`, прочитайте, потом `bash install.sh`. Прохождение мастера шаг за шагом и SSH-ликбез для тех, у кого VPS впервые: [docs/ru/install.md](docs/ru/install.md).
 
 ### Шаг 0 (опционально): подготовка свежего VPS
 
@@ -155,7 +152,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_
 - `iva update` ставит только выпуски (метки `vX.Y.Z`) — так по умолчанию.
 - В `main` только выпуски; всё принятое сначала попадает в ветку `beta`.
 - `iva beta` включает бета-обновления: вершина ветки `beta`; `iva stable` выключает их и возвращает на `main` (отката нет — догонит следующий выпуск). Потом `iva update`.
-- Новая установка сразу на бете: `curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/main/beta/install.sh | IVA_BETA=1 bash`.
+- Новая установка сразу на бете: `curl -fsSL https://raw.githubusercontent.com/timurthenix-glitch/GigaFlow_Agent/beta/install.sh | IVA_BETA=1 bash`.
 - То же в Telegram: `/menu` → 🛠 Обслуживание → 🧪 Обновления. `iva version` показывает, что включено.
 
 ### Первая минута
