@@ -183,7 +183,15 @@ await test("ProductService: OFF 404 → barcode-list.ru даёт названи�
   assert.equal(result.needsNutrition, true);
   assert.equal(result.hasNutrition, false);
   assert.equal(result.source, "barcode-list");
-  assert.equal(calls.length, 2);
+  assert.deepEqual(
+    calls.map((url) => new URL(url).hostname),
+    [
+      "world.openfoodfacts.org",
+      "xn----7sbabas4ajkhfocclk9d3cvfsa.xn--p1ai",
+      "supergraph.metro-cc.ru",
+      "barcode-list.ru",
+    ],
+  );
 });
 
 await test("ProductService: проверенная карточка находит продукт, которого нет в открытых базах", async () => {

@@ -2036,11 +2036,15 @@ function productCardMarkup(product, code) {
       ? "Open Food Facts"
       : product?.source === "national-catalog"
         ? "Национальный каталог"
-        : product?.source === "barcode-list"
-          ? "barcode-list.ru"
-          : product?.source === "custom"
-            ? "Ваш сохранённый продукт"
-            : "";
+        : product?.source === "metro"
+          ? "METRO"
+          : product?.source === "shared"
+            ? "Общий каталог"
+            : product?.source === "barcode-list"
+              ? "barcode-list.ru"
+              : product?.source === "custom"
+                ? "Ваш сохранённый продукт"
+                : "";
   const thumb = product?.imageUrl
     ? `<img src="${escapeHtml(product.imageUrl)}" alt="" referrerpolicy="no-referrer">`
     : icon("bowl-food");
@@ -2097,7 +2101,7 @@ function barcodeDialogMarkup() {
       <div class="looking-panel" role="status">
         <span class="spinner dark" aria-hidden="true"></span>
         <b>Смотрим в базу продуктов…</b>
-        <span>Open Food Facts, barcode-list.ru и Национальный каталог</span>
+        <span>Open Food Facts, Национальный каталог, METRO и barcode-list.ru</span>
       </div>
       <div class="analysis-actions"><button class="link-btn" type="button" data-action="dialog-close">Отменить</button></div>`;
   }
@@ -2150,7 +2154,7 @@ function barcodeDialogMarkup() {
   const notFound = b.stage === "notfound";
   const title = notFound ? "Продукт не найден" : "Осталось вписать КБЖУ";
   const sub = notFound
-    ? "Впишите название и данные с упаковки — сохраним продукт для этого штрихкода."
+    ? "Не нашли в открытых базах и каталогах магазинов. Впишите данные с упаковки — запомним товар для всех."
     : "Название мы нашли, а калорийность и БЖУ — нет. Впишите их с упаковки.";
   const form = b.form;
   const totals = barcodeFormTotals(b);

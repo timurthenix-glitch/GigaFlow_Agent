@@ -12,6 +12,7 @@ import path from "node:path";
 import { parseAllowedUserIds } from "./lib/auth.ts";
 import { createAppServer } from "./lib/http-app.ts";
 import { ProductService } from "./lib/products.ts";
+import { SharedProductCatalog } from "./lib/shared-products.ts";
 import { JsonStore } from "./lib/store.ts";
 import { recognizeFood, type RecognitionResult } from "./lib/vision.ts";
 
@@ -35,7 +36,10 @@ export function main(): void {
     console.warn(message);
   };
   const store = new JsonStore(dataDir);
-  const products = new ProductService({ log });
+  const sharedProducts = new SharedProductCatalog(
+    path.join(dataDir, "shared-products.json"),
+  );
+  const products = new ProductService({ log, sharedCatalog: sharedProducts });
   let visionTail: Promise<void> = Promise.resolve();
   const recognize = (input: { image: unknown; hint?: unknown; userId: number }): Promise<RecognitionResult> => {
     const run = visionTail.then(
@@ -54,6 +58,10 @@ export function main(): void {
     botToken,
     allowedIds: parseAllowedUserIds(process.env.TELEGRAM_ALLOWED_USER_IDS),
     lookupBarcode: (code, custom) => products.lookup(code, custom),
+    rememberBarcodeProduct: async (code, product) => {
+      await sharedProducts.remember(code, product);
+      products.invalidate(code);
+    },
     recognize,
     basePath: process.env.MINIAPP_BASE_PATH,
     timeZone: (process.env.ASSISTANT_TIMEZONE ?? "").trim() || "Europe/Moscow",

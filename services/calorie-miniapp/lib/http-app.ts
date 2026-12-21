@@ -52,6 +52,11 @@ export interface AppOptions {
     code: unknown,
     customProducts: Readonly<Record<string, StoredProduct>>,
   ) => Promise<ProductLookup>;
+  /** Запоминает ручную карточку со штрихкодом для всех пользователей. */
+  rememberBarcodeProduct?: (
+    code: string,
+    product: StoredProduct,
+  ) => Promise<void>;
   recognize: (input: {
     image: unknown;
     hint?: unknown;
@@ -534,6 +539,15 @@ export function createAppServer(options: AppOptions): Server {
         draft.customProducts[code] = product;
         return { product };
       });
+      if (barcode && options.rememberBarcodeProduct) {
+        try {
+          await options.rememberBarcodeProduct(barcode, result.product);
+        } catch (error) {
+          options.log?.(
+            `[calorie-miniapp] не удалось обновить общий каталог: ${(error as Error).message}`,
+          );
+        }
+      }
       sendJson(res, 201, result);
       return;
     }

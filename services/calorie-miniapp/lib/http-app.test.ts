@@ -27,6 +27,7 @@ let lookupCalls: Array<{
   code: unknown;
   custom: Readonly<Record<string, StoredProduct>>;
 }> = [];
+let sharedCalls: Array<{ code: string; product: StoredProduct }> = [];
 let recognizeCalls = 0;
 
 const auth42 = buildInitData(
@@ -140,6 +141,9 @@ async function setup(): Promise<void> {
         };
       }
       return { found: false, code: normalized };
+    },
+    rememberBarcodeProduct: async (code, product) => {
+      sharedCalls.push({ code, product });
     },
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -309,6 +313,7 @@ await test("штрихкоды: поиск, сохранение своего п
   assert.equal(invalid.status, 400);
   assert.equal(invalid.json.error.code, "BAD_BARCODE");
 
+  sharedCalls = [];
   const saved = await api("POST", "/miniapp/api/products/custom", {
     body: {
       barcode: "4607004893568",
@@ -320,6 +325,9 @@ await test("штрихкоды: поиск, сохранение своего п
   assert.equal(saved.status, 201);
   assert.equal(saved.json.product.code, "4607004893568");
   assert.equal(saved.json.product.name, "Мой сыр");
+  assert.equal(sharedCalls.length, 1);
+  assert.equal(sharedCalls[0]?.code, "4607004893568");
+  assert.equal(sharedCalls[0]?.product.name, "Мой сыр");
 
   lookupCalls = [];
   const own = await api("GET", "/miniapp/api/products/barcode/4607004893568");
@@ -339,6 +347,11 @@ await test("штрихкоды: поиск, сохранение своего п
     body: { name: "Без калорий", per100: {} },
   });
   assert.equal(badProduct.status, 400);
+  assert.equal(
+    sharedCalls.length,
+    1,
+    "блюдо без штрихкода не попадает в общий каталог",
+  );
 });
 
 await test("мои блюда: ручное блюдо сохраняется, обновляется по названию и приходит в bootstrap", async () => {
