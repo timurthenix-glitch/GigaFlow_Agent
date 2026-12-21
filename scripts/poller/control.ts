@@ -1,5 +1,11 @@
+import { coreExcerpt } from "../lib/menu/core.ts";
+const memoryPrompts = new Map<number, {id: number; expires: number}>();
+const freshChats = new Set<number>();
+import { quickMedia } from "./quick-media.ts";
+import { changeWeather } from "./weather.ts";
 import { TELEGRAM_COMPACT_ROUTE } from "#lib/telegram-compact-route.ts";
 import { localChannelUrl } from "#lib/telegram-cancel-route.ts";
+import { cutList } from "../lib/cut-list.ts";
 import { botCommands, helpText, startText, tr } from "#lib/i18n.ts";
 import {
   resetTargetForControl,
@@ -34,6 +40,7 @@ import {
   isInterruptedTap,
 } from "#lib/error-humanizer.ts";
 import { claimInterruptedTap, turnQuestion } from "#lib/turn-question.ts";
+import { resolveModelProvider } from "#lib/model-provider.ts";
 import { readEnvFresh } from "../lib/env-file.ts";
 import { redactSecretValues } from "../../packages/secret-redaction/index.ts";
 import {
@@ -144,6 +151,7 @@ type TapEdit =
 // Точки ввода-вывода handleControl, которые подменяются в тестах: ответ в чат,
 // подтверждение нажатия и вызов cancel-роута. Всё остальное остаётся дефолтным.
 export type ControlDeps = {
+  cutsImpl?: ControlTransport;
   replyImpl?: (
     chatId: number | undefined,
     text: string,
@@ -245,6 +253,7 @@ const editMessage = (
 // меню Telegram кормит таблица COMMANDS (agent/lib/i18n.ts).
 export const OUT_OF_BAND_COMMANDS = [
   "/menu",
+  "/cuts",
   "/help",
   "/start",
   "/stop",
@@ -404,7 +413,7 @@ function fullQuestion(
   return `\n\n(${label}: «${question}»)`;
 }
 
-const PRIVATE_ONLY_COMMANDS = new Set(["/menu", "/model", "/think"]);
+const PRIVATE_ONLY_COMMANDS = new Set(["/cuts", "/menu", "/model", "/think"]);
 
 // Мост ловит /stop и ■ до доставки в eve, поэтому отмена доходит до занятого агента.
 // Проверка пары и POST общие с webhook, в agent/lib/telegram-stop.ts.
@@ -640,6 +649,7 @@ type ControlIo = Required<Omit<ControlDeps, "cancelImpl">> &
   Pick<ControlDeps, "cancelImpl">;
 
 const DEFAULT_CONTROL_IO: Omit<ControlIo, "cancelImpl"> = {
+  cutsImpl: controlTg,
   replyImpl: replyTo,
   ackImpl: answerCallback,
   performResetImpl: performScopedReset,
@@ -828,6 +838,33 @@ function trustedTapOutsidePrivateChat(
 async function handleCallback(update: TelegramUpdate, io: ControlIo): Claim {
   const callback = update.callback_query;
   if (!callback || !hasCallbackData(callback)) return UNCLAIMED;
+  if (callback.data.startsWith("gf:wx:")) {
+    const id = Number(senderId(callback.from));
+    const message = callback.message;
+    if (!isTrustedSender(callback.from) || !isPrivateTelegramChat(message?.chat) ||
+        message?.chat?.id !== id || !message.message_id) {
+      await io.ackImpl(callback.id).catch(() => {});
+      return true;
+    }
+    const updated = await changeWeather(id, message.message_id, callback.data, io.cutsImpl).catch(() => false);
+    await io.ackImpl(callback.id, updated ? undefined : "Не удалось обновить прогноз. Открой /weather.").catch(() => {});
+    return true;
+  }
+  if (callback.data === "gf:memory:edit") {
+    await io.ackImpl(callback.id).catch(() => {});
+    const chat = callbackChat(callback);
+    const id = Number(senderId(callback.from));
+    if (!isTrustedSender(callback.from) || !isPrivateTelegramChat(chat) ||
+        callback.message?.chat?.id !== id) return true;
+    const sent = await io.cutsImpl("sendMessage", {
+      chat_id: id,
+      text: "Что изменить в личной памяти? Ответь на это сообщение, например «Замени мой рост на 182 см» или «Удали запись о росте».",
+      reply_markup: {force_reply: true, input_field_placeholder: "Добавь, измени или удали запись…"},
+    });
+    const promptId = (sent.result as {message_id?: number} | undefined)?.message_id;
+    if (sent.ok && promptId) memoryPrompts.set(id, {id: promptId, expires: Date.now()+600000});
+    return true;
+  }
   return dispatchCallback({ update, callback, io });
 }
 
@@ -1135,6 +1172,12 @@ async function editTappedMessage(
 
 // ── Сообщения ──
 
+const modelFollowups = new Map<number, number>();
+function asksModel(query: string) {
+  return /^(?:а |и )?(?:именно )?(?:(?:ты |у тебя |сейчас |щас )*(?:какая|какой|какую|на какой|с какой|что за)(?: (?:ты|у тебя|сейчас|щас|именно|там|у вас|версия|модель|модели|гиг[ао]чат[а-я0-9]*|gigachat\d*|работаешь|используешь|выбрана|стоит|активна|ии)){1,8}|твоя модель|назови свою модель)$/iu.test(query)
+    && /модел|гиг[ао]чат|gigachat/iu.test(query);
+}
+
 async function handleMessage(
   update: TelegramUpdate,
   io: ControlIo,
@@ -1143,9 +1186,80 @@ async function handleMessage(
   if (!msg) return false;
   const text = messageText(msg);
   const captured = await capturePendingInput(msg, text);
-  return captured === UNCLAIMED
-    ? handleCommand(update, msg, text, io)
-    : captured;
+  if (captured !== UNCLAIMED) return captured;
+  const chat = chatIdOf(msg);
+  if (chat !== undefined && isPrivateTelegramChat(msg.chat) && isAllowlisted(senderId(msg.from)) &&
+      String(chat) === senderId(msg.from) && text) {
+    const prompt = memoryPrompts.get(chat);
+    if (prompt && (text.startsWith("/") || prompt.expires < Date.now())) memoryPrompts.delete(chat);
+    else if (prompt && (msg as {reply_to_message?: {message_id?:number}}).reply_to_message?.message_id === prompt.id) {
+      memoryPrompts.delete(chat);
+      update.message = {...msg, text: "Измени только мою личную память по просьбе ниже. Сначала прочитай vault/CORE.md, сохрани остальные факты, внеси правку через write_file и проверь чтением. Подтверди только фактическое изменение. Если непонятно, уточни. Просьба: " + text};
+      return false;
+    }
+    const query = text.trim().toLowerCase().replace(/[?!.…]+$/u, "").replace(/\s+/g, " ");
+    const followup = (modelFollowups.get(chat) ?? 0) > Date.now();
+    modelFollowups.delete(chat);
+    if (asksModel(query) || (followup && /^(?:(?:а|и) )?(?:именно|точнее|какая именно|какая версия|подробнее|уточни)$/u.test(query))) {
+      let model: string;
+      try {
+        model = resolveModelProvider(await readEnvFresh(ENV_PATH)).model;
+      } catch {
+        return replyConfirmed(io, chat, "Не удалось проверить модель. Открой /menu → Модель.");
+      }
+      modelFollowups.set(chat, Date.now() + 120000);
+      return replyConfirmed(io, chat, "В настройках выбрана модель " + model + ".");
+    }
+    if (/^(?:\/memory(?:@\w+)?|(?:как (?:мне )?проверить память|что ты (?:помнишь|знаешь) обо мне|покажи (?:мою )?память)[?!.]*)$/iu.test(text)) {
+      const memory = await coreExcerpt(String(chat));
+      if (memory.error) return replyConfirmed(io, chat, "Не удалось открыть память.");
+      const body = memory.text ? "Личная память\n\n" + memory.text : "В личном профиле пока нет записей.";
+      const sent = await io.cutsImpl("sendMessage", {
+        chat_id: chat, text: body, link_preview_options: {is_disabled: true},
+        reply_markup: {inline_keyboard: [[{text:"Изменить с ИИ", callback_data:"gf:memory:edit", style:"primary"}]]},
+      });
+      return sent.ok === true || replyConfirmed(io, chat, body);
+    }
+    if (freshChats.has(chat) && !text.startsWith("/")) {
+      freshChats.delete(chat);
+      if (!("reply_to_message" in msg) && /^(?:а )?что я (?:тебе )?(?:писал|написал|говорил)(?: выше| раньше| до этого)?[?!.]*$/iu.test(text))
+        return replyConfirmed(io, chat, "Это первое сообщение после очистки диалога. Сохранённые сведения можно посмотреть через /memory.");
+    }
+    const simple = text.match(/^(?:напомни(?: мне)?|поставь напоминание)\s+(?:сегодня\s+)?(?:в|на)\s+([01]?\d|2[0-3]):([0-5]\d)(?: по времени тюмени)?[ ,:–-]+(.{1,500})$/iu);
+    if (simple && !/(?:завтра|через|кажд|ежед|понедель|вторник|среду|четверг|пятниц|суббот|воскрес|времени|часовому|по мск|\d[.:/]\d)/iu.test(simple[3])) {
+      const { exemptFromQuota } = await import("#lib/usage-limits.ts");
+      const zone = process.env["ASSISTANT_TIMEZONE_" + chat];
+      if (exemptFromQuota(String(chat)) && zone === "Asia/Yekaterinburg") {
+        const { resolveAt } = await import("#lib/reminder-time.ts");
+        const { add } = await import("#lib/reminder-store.ts");
+        const time = simple[1].padStart(2,"0") + ":" + simple[2];
+        const now = Date.now();
+        const atMs = resolveAt(time, now, zone);
+        const date = new Intl.DateTimeFormat("sv-SE",{timeZone:zone});
+        if (date.format(now) === date.format(atMs)) {
+          const { randomBytes } = await import("node:crypto");
+          await add({id:"r-"+randomBytes(3).toString("hex"), content:"text", text:simple[3],
+            chat:{id:String(chat),threadId:null},schedule:{kind:"at",atMs}});
+          const title = "✅ Напоминание создано";
+          const when = "Сегодня в " + time;
+          const prefix = title + "\n" + when + "\n\n";
+          const sent = await io.cutsImpl("sendMessage", {
+            chat_id: chat, text: prefix + simple[3],
+            entities: [
+              { type: "bold", offset: 0, length: title.length },
+              { type: "blockquote", offset: prefix.length, length: simple[3].length },
+            ],
+            link_preview_options: { is_disabled: true },
+          });
+          if (!sent.ok) await io.replyImpl(chat, prefix + simple[3]);
+          return true;
+        }
+      }
+    }
+    const reply = (msg as {reply_to_message?: {text?:string}}).reply_to_message?.text;
+    if (await quickMedia(chat, text, io.cutsImpl, reply)) return true;
+  }
+  return handleCommand(update, msg, text.replace(/^\/clear(?=@|\s|$)/i, "/new"), io);
 }
 
 function messageText(msg: TelegramMessage): string {
@@ -1271,6 +1385,13 @@ type CommandHandler = (command: ControlCommand) => Promise<boolean>;
 
 const COMMAND_HANDLERS: Record<OutOfBandCommand, CommandHandler> = {
   "/menu": openMenu,
+  "/cuts": async ({chatId, text, msg, io}) => {
+    const source = (msg as {reply_to_message?: {text?: string; caption?: string}}).reply_to_message;
+    const input = text.replace(/^\S+\s*/u, "") || source?.text || source?.caption || "";
+    const card = cutList(input);
+    const sent = await io.cutsImpl("sendMessage", {chat_id:chatId, ...card, link_preview_options:{is_disabled:true}});
+    return sent.ok === true || replyConfirmed(io,chatId,card.text);
+  },
   "/help": ({ io, chatId }) => replyConfirmed(io, chatId, helpText()),
   // /start — кнопка Start у нового пользователя. Без этой ветки приветствие уходило
   // обычным ходом в модель: платный запрос ради «привет». Отвечает мост, out-of-band.
@@ -1406,6 +1527,8 @@ async function clubLimitsLine(chatId: string): Promise<string | null> {
     const tokens = usage.tokens.toLocaleString("ru-RU");
     if (isOwnerTelegramUser(chatId))
       return `👑 Владелец — без лимитов. Сегодня: ${usage.messages} сообщ. / ${tokens} токенов.`;
+    if (!usage.messageLimit && !usage.tokenLimit)
+      return `Без дневных лимитов. Сегодня: ${usage.messages} сообщ. / ${tokens} токенов.`;
     return `Сегодня: ${usage.messages}/${usage.messageLimit} сообщ. · ${tokens}/${usage.tokenLimit.toLocaleString("ru-RU")} токенов.`;
   } catch {
     return null;
@@ -1669,6 +1792,7 @@ async function finishReset(reset: ActiveReset) {
         "⚠️ Диалог сброшен, но перезапустить Гигу не удалось.",
       )
     : reset.copy.complete;
+  if (reset.cmd === "/new") freshChats.add(reset.chatId);
   await editStatus(reset.chatId, reset.status, text);
   return true;
 }

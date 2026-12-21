@@ -892,6 +892,14 @@ export function createTelegramChannel(
                     silent,
                     bot?.token,
                   ),
+                  {
+                    // Finalize sendRichMessageDraft even for short plain replies.
+                    alwaysRich:
+                      TELEGRAM_RICH_REPLIES === "auto" &&
+                      channel.state.chatType === "private" &&
+                      tg.messageThreadId === undefined &&
+                      !quietEligible,
+                  },
                 ),
             );
             if (!result.ok) return;

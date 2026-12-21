@@ -48,7 +48,8 @@ export function telegramUserIdOfAuth(auth: {
 } | undefined): string | null {
   const pick = (attributes: Readonly<Record<string, unknown>> | null | undefined) => {
     const id = attributes?.user_id;
-    return typeof id === "string" && id.length > 0 ? id : null;
+    if (typeof id === "number" && Number.isSafeInteger(id) && id > 0) return String(id);
+    return typeof id === "string" && USER_ID_SAFE.test(id) ? id : null;
   };
   const initiator = auth?.initiator;
   if (initiator?.authenticator === "telegram-webhook") return pick(initiator.attributes);
@@ -110,4 +111,20 @@ export function isOwnerTelegramUser(userId: string | null | undefined): boolean 
 export function telegramTurnVaultDir(root: string, userId: string | null): string {
   if (!clubEnabled() || userId === null) return root;
   return userVaultDir(root, userId);
+}
+
+// File tools must use the same profile as the turn instructions.
+export function profileToolTarget(path: string, ctx: unknown, root: string) {
+  if (!clubEnabled()) return null;
+  const name = path.split(/[\\/]/).at(-1)?.toUpperCase();
+  if (name !== "CORE.MD" && name !== "PERSONA.MD") return null;
+  const id = turnTelegramUserId(ctx);
+  if (!id || !USER_ID_SAFE.test(id)) throw new Error("Missing personal profile identity");
+  const vault = userVaultDir(root, id);
+  return { vault, path: join(vault, name === "CORE.MD" ? "CORE.md" : "PERSONA.md") };
+}
+
+export function turnTimeZone(ctx: unknown): string | undefined {
+  const id = turnTelegramUserId(ctx);
+  return (id && USER_ID_SAFE.test(id) && process.env["ASSISTANT_TIMEZONE_" + id]?.trim()) || process.env.ASSISTANT_TIMEZONE;
 }

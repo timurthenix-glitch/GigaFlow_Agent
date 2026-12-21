@@ -310,8 +310,8 @@ function helperModelLabel(provider: string, env: Record<string, string>) {
       ? "claude-sonnet-5-5"
       : provider === "antigravity"
         ? ANTIGRAVITY_DEFAULT_HELPER_MODEL
-        : tr("same as Iva", "как у Ивы")
-    : model || tr("same as Iva", "как у Ивы");
+        : tr("main model", "основная модель")
+    : model || tr("main model", "основная модель");
 }
 export async function currentConfig({
   readEnv = () => readEnvValues(ENV_PATH),
@@ -349,7 +349,7 @@ const btn = (
 // cancelRow/menuRow — функции (tr на месте вызова), не module-level const с переведённой строкой.
 // Каждая — одна кнопка, обёрнутая в старый ряд richRow.
 const cancelRow = () =>
-  richRow(btn(tr("Cancel", "Отмена"), "iva_model:cancel", "danger"));
+  richRow(btn(tr("‹ Menu", "‹ Меню"), "iva_menu:r:o"));
 // Два равноправных варианта без пояснений — один ряд кнопок.
 const retryBackRows = (): RichButton[][] => [
   [
@@ -378,7 +378,7 @@ const wizardHead = (flow: unknown) =>
     : tr("🧠 Model", "🧠 Модель");
 const cancelLine = () =>
   wizardLine(cancelRow()) ??
-  button(tr("Cancel", "Отмена"), "iva_model:cancel", "danger");
+  button(tr("‹ Menu", "‹ Меню"), "iva_menu:r:o");
 const menuLine = () =>
   wizardLine(menuRow()) ?? button(tr("‹ Menu", "‹ Меню"), "iva_menu:r:o");
 const retryBackLines = () => {
@@ -826,8 +826,8 @@ async function showCliStatusScreen(st: WizardState, status: ClaudeStatus) {
             "Antigravity CLI (agy) уже стоит на сервере — войди в Google, чтобы выбрать модель Gemini.",
           )
         : tr(
-            `Iva calls the ${cliName} CLI on this server, and it isn't ready: ${escapeRichText(status.hint)}`,
-            `Ива зовёт CLI ${cliName} на этом же сервере, а он ещё не готов: ${escapeRichText(status.hint)}`,
+            `GigaFlow calls the ${cliName} CLI on this server, and it isn't ready: ${escapeRichText(status.hint)}`,
+            `GigaFlow использует CLI ${cliName} на этом же сервере, а он ещё не готов: ${escapeRichText(status.hint)}`,
           ),
       ...(canSignInHere
         ? [
@@ -1090,7 +1090,7 @@ async function showModelScreen(st: WizardState) {
   ];
   if (st.helperModel)
     lines.push(
-      button(tr("Same as Iva", "Как у Ивы"), "iva_model:helper-same"),
+      button(tr("Main model", "Основная модель"), "iva_model:helper-same"),
       button(tr("‹ Back", "‹ Назад"), "iva_model:back"),
     );
   lines.push(modelPrompt());
@@ -1273,7 +1273,7 @@ async function handleWizardText(
         `# ${wizardHead(st.flow)}`,
         tr(
           `Key rejected (${err}). Send another key or tap «Cancel».`,
-          `Ключ не принят (${err}). Пришли другой ключ или нажми «Отмена».`,
+          `Ключ не принят (${err}). Пришли другой ключ или вернись в меню.`,
         ),
         cancelLine(),
       ].join("\n\n"),
@@ -1302,7 +1302,7 @@ async function handleBaseUrlText(
         `# ${wizardHead(st.flow)}`,
         tr(
           "That isn't an endpoint address. It needs the scheme and the /v1-style suffix — e.g. https://api.example.com/v1. Send it again or tap «Cancel».",
-          "Это не адрес эндпоинта. Нужна схема и суффикс вида /v1 — напр. https://api.example.com/v1. Пришли ещё раз или нажми «Отмена».",
+          "Это не адрес эндпоинта. Нужна схема и суффикс вида /v1 — напр. https://api.example.com/v1. Пришли ещё раз или вернись в меню.",
         ),
         cancelLine(),
       ].join("\n\n"),
@@ -1663,7 +1663,7 @@ async function onWizardRestartNow(st: WizardState): Promise<boolean> {
       `# ${wizardHead(st.flow)}`,
       tr(
         "Restarting the agent… (~30s). The current conversation resumes after the restart.",
-        "Перезапускаю агента… (~30 сек). Текущий диалог продолжится после перезапуска.",
+        "Применяю настройки. Диалог сохранится.",
       ),
       menuLine(),
     ].join("\n\n"),
@@ -1677,7 +1677,7 @@ async function onWizardRestartNow(st: WizardState): Promise<boolean> {
       st.chatId,
       tr(
         `Done — the new configuration is active: ${provider} · ${model} · thinking: ${effortLabel(effort)}.`,
-        `Готово — новая конфигурация активна: ${provider} · ${model} · размышления: ${effortLabel(effort)}.`,
+        `Готово. Модель — ${model}.${effort ? " Размышления — " + effortLabel(effort) + "." : ""}`,
       ),
     );
     return true;
@@ -1799,26 +1799,9 @@ export function resetMessageCopy(
   locale = getLang(),
 ) {
   const pick = (en: string, ru: string) => (locale === "ru" ? ru : en);
-  const model = modelSummary(env);
-  const context = compactNumber(model.contextWindow);
   return cmd === "/restart"
-    ? {
-        pending: pick("◇ Restarting Iva", "◇ Перезапускаю Iva"),
-        complete: pick(
-          `♻️ Iva restarted\n\nModel: ${model.line}\nUnfinished turn cleared`,
-          `♻️ Iva перезапущена\n\nМодель: ${model.line}\nНезавершённый ход очищен`,
-        ),
-      }
-    : {
-        pending: pick(
-          "◇ Starting a new conversation",
-          "◇ Начинаю новый диалог",
-        ),
-        complete: pick(
-          `✨ New conversation ready\n\nModel: ${model.line}\nContext cleared · window ${context}`,
-          `✨ Новый диалог готов\n\nМодель: ${model.line}\nКонтекст очищен · окно ${context}`,
-        ),
-      };
+    ? { pending: pick("Restarting…", "Перезапускаю…"), complete: pick("Restarted.", "Бот перезапущен.") }
+    : { pending: pick("Clearing context…", "Очищаю контекст…"), complete: pick("New conversation started.", "✨ Новый диалог готов") };
 }
 
 /** Шов для теста: тот же шаг, что зовёт тап по кнопке провайдера. */

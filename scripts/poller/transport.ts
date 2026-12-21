@@ -38,14 +38,23 @@ async function tg(
   // upstream/NAT idle drops (~5 min) leave reused sockets half-open and stall the Bridge
   // until AbortSignal.timeout fires. Closing after each getUpdates keeps every socket
   // younger than a single poll window while interactive replies keep HTTP keep-alive.
+  const payload = await redactTelegramBody(body ?? {}) as Record<string,unknown>;
+  let upload: FormData | undefined;
+  if ((method === "sendPhoto" || method === "editMessageMedia") && payload.photo instanceof Blob) {
+    upload = new FormData();
+    for (const [key,value] of Object.entries(payload)) {
+      if (value instanceof Blob) upload.append(key,value,"weather.png");
+      else if (value !== undefined) upload.append(key,typeof value === "string" ? value : JSON.stringify(value));
+    }
+  }
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(upload ? {} : { "Content-Type": "application/json" }),
     ...(method === "getUpdates" ? { Connection: "close" } : {}),
   };
   const res = await fetch(`${base}/${method}`, {
     method: "POST",
     headers,
-    body: JSON.stringify(await redactTelegramBody(body ?? {})),
+    body: upload ?? JSON.stringify(payload),
     signal: AbortSignal.timeout(timeoutMs),
   });
   return res.json();

@@ -1,3 +1,97 @@
+const descriptions: Record<string, [string,string]> = {
+  "agent-browser": [
+    "Браузер",
+    "Открывает сайты и делает снимки страниц."
+  ],
+  "background-check": [
+    "Проверка процессов",
+    "Проверяет, завершилась ли фоновая операция."
+  ],
+  "brief": [
+    "Обзор дня",
+    "Собирает встречи, письма и задачи на сегодня."
+  ],
+  "documents": [
+    "Документы",
+    "Читает PDF, Word и Excel, находит нужные данные."
+  ],
+  "giga-image": [
+    "Изображения",
+    "Создаёт картинки по описанию через GigaChat."
+  ],
+  "goal": [
+    "Цели",
+    "Отслеживает долгосрочные цели."
+  ],
+  "goal-check": [
+    "Прогресс",
+    "Проверяет, что изменилось по цели."
+  ],
+  "google-workspace": [
+    "Google Workspace",
+    "Работает с почтой, календарём и Диском после подключения."
+  ],
+  "helper": [
+    "Помощник",
+    "Выполняет отдельные поручения в фоне."
+  ],
+  "insight": [
+    "Идея дня",
+    "Предлагает идею на основе заметок."
+  ],
+  "make-plugin": [
+    "Новые функции",
+    "Помогает создавать расширения для бота."
+  ],
+  "report-problem": [
+    "Сообщить о сбое",
+    "Собирает сведения для диагностики ошибки."
+  ],
+  "rich-post": [
+    "Публикации",
+    "Оформляет посты с иллюстрациями."
+  ],
+  "rich-replies": [
+    "Оформление ответов",
+    "Добавляет таблицы, цитаты и кнопки."
+  ],
+  "scheduling": [
+    "Расписание",
+    "Планирует напоминания и регулярные действия."
+  ],
+  "security-defense": [
+    "Защита",
+    "Проверяет подозрительные инструкции."
+  ],
+  "self-map": [
+    "Устройство бота",
+    "Объясняет доступные функции и настройки."
+  ],
+  "task-management": [
+    "Задачи",
+    "Ведёт список дел и отмечает выполненное."
+  ],
+  "telegram-userbot": [
+    "Telegram",
+    "Работает от имени подключённого аккаунта."
+  ],
+  "update-recovery": [
+    "Восстановление",
+    "Помогает при сбое обновления."
+  ],
+  "watch": [
+    "Мониторинг",
+    "Проверяет подключённые источники на изменения."
+  ],
+  "web-research": [
+    "Поиск в интернете",
+    "Ищет источники и сравнивает сведения."
+  ],
+  "widgets": [
+    "Виджеты",
+    "Показывает данные в интерактивных карточках."
+  ]
+};
 // Экран скиллов: read-only список из .eve/agent-summary.json (skills[] {name, description}),
 // по 8 на страницу. Файл — продукт сборки eve; путь от deps.root (корень репо). В worktree
 // его может не быть — тогда честный текст, а не пустой экран. Пагинацию (pg) двигает движок.
@@ -11,7 +105,7 @@ import {
   menuBackLine,
 } from "../telegram-buttons.ts";
 
-const PER_PAGE = 8;
+const PER_PAGE = 5;
 const PARENT = "gmem";
 
 interface SkillsContext {
@@ -67,7 +161,7 @@ export default {
     if (skills === null) {
       return {
         text: [
-          `# ${T("🧩 Skills", "🧩 Скиллы")}`,
+          `# ${T("🧩 Skills", "🧩 Навыки")}`,
           T(
             "Skill list is unavailable — .eve/agent-summary.json not found (it appears after a build).",
             "Список недоступен — .eve/agent-summary.json не найден (появляется после сборки).",
@@ -79,8 +173,8 @@ export default {
     if (skills.length === 0) {
       return {
         text: [
-          `# ${T("🧩 Skills", "🧩 Скиллы")}`,
-          T("No skills registered.", "Скиллов не зарегистрировано."),
+          `# ${T("🧩 Skills", "🧩 Навыки")}`,
+          T("No skills registered.", "Нет подключённых навыков."),
           menuBackLine({ tr: T }, PARENT),
         ].join("\n\n"),
       };
@@ -99,11 +193,12 @@ export default {
             .trim()
             .slice(0, 60),
         );
-        return `• ${name}${desc ? ` — ${desc}` : ""}`;
+        const entry = descriptions[displayText(skill.name, "")];
+        return entry ? T(`**${name}**\n\n> ${desc}`, `**${entry[0]}**\n\n> ${entry[1]}`) : `**${name}**\n\n> ${desc}`;
       })
-      .join("\n");
+      .join("\n\n");
     const lines = [
-      `# ${T(`🧩 Skills (${skills.length})`, `🧩 Скиллы (${skills.length})`)}`,
+      `# ${T(`🧩 Skills (${skills.length})`, `🧩 Навыки (${skills.length})`)}`,
       body,
     ];
     if (pages > 1) {

@@ -24,9 +24,9 @@ export default {
       item(T("🧠 Model", "🧠 Модель"), "iva_menu:gm:o"),
       item(T("💬 Chat", "💬 Общение"), "iva_menu:gc:o"),
       item(T("💾 Memory", "💾 Память"), "iva_menu:gmem:o"),
-      item(T("🔗 Connections", "🔗 Подключения"), "iva_menu:gcon:o"),
+      item(T("🔗 Services", "🔗 Сервисы"), "iva_menu:gcon:o"),
       item(T("🧩 Plugins", "🧩 Плагины"), "iva_menu:plg:o"),
-      item(T("⏰ Schedule", "⏰ Расписание"), "iva_menu:gsch:o"),
+      item(T("⏰ Schedule", "⏰ График"), "iva_menu:gsch:o"),
       item(T("🛠 System", "🛠 Система"), "iva_menu:gsys:o"),
       item(T("✖ Close", "✖ Закрыть"), "iva_menu:r:x", "danger"),
     ];

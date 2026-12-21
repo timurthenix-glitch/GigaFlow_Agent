@@ -19,9 +19,11 @@ import { resolveVaultDir } from "@iva/vault-dir";
 const MAX_CHARS = 800; // жёсткий лимит персоны — держим always-on пол плоским.
 
 function personaMarkdown(ctx?: unknown): string {
+  const userId = turnTelegramUserId(ctx);
+  if (!userId && process.env.TELEGRAM_SHARED_VAULT?.trim() !== "1") return "";
   const vault = telegramTurnVaultDir(
     resolveVaultDir(process.cwd()),
-    turnTelegramUserId(ctx),
+    userId,
   );
   let persona: string;
   try {

@@ -1,3 +1,4 @@
+import { turnTimeZone } from "../lib/vault-user.ts";
 import { randomBytes } from "node:crypto";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
@@ -67,20 +68,8 @@ async function addReminder(
   nowMs: number,
   chat: ReminderChat | null,
 ): Promise<RemindAdded | RemindFailure> {
-  if (input.content !== "text" && input.content !== "task")
-    return {
-      ok: false,
-      error:
-        'add needs content: "text" to send the text, "task" to execute it at the due time. Example: ' +
-        JSON.stringify({
-          action: "add",
-          content: "text",
-          text: input.text ?? "Call the clinic",
-          ...(input.cron === undefined
-            ? { at: input.at ?? "in 30m" }
-            : { cron: input.cron }),
-        }),
-    };
+  // Only an explicit task may start an agent turn at delivery time.
+  const content = input.content === "task" ? "task" : "text";
   const refusal = addFieldsRefusal(input, nowMs, tz);
   if (refusal !== null) return { ok: false as const, error: refusal };
   // Напоминание возвращается туда, где его попросили (чат и тема хода). Без Telegram-хода
@@ -98,7 +87,7 @@ async function addReminder(
     id: `r-${randomBytes(3).toString("hex")}`,
     // addFieldsRefusal пропускает только вызов с text.
     text: input.text ?? "",
-    content: input.content,
+    content,
     chat,
     ...planned,
   });
@@ -150,7 +139,7 @@ export default defineTool({
       .optional()
       .catch(undefined)
       .describe(
-        "add: обязательно text — прислать текст сразу в срок, task — выполнить задание одним ходом",
+        "add: по умолчанию text — прислать текст сразу в срок, task — выполнить задание одним ходом",
       ),
     text: z
       .string()
@@ -177,7 +166,7 @@ export default defineTool({
     id: z.string().min(1).optional().describe("remove: id из списка"),
   }),
   async execute(input, ctx): Promise<RemindAnswer> {
-    const tz = ownerTimeZone();
+    const tz = ownerTimeZone({ ASSISTANT_TIMEZONE: turnTimeZone(ctx) });
     const nowMs = Date.now();
     try {
       switch (input.action) {

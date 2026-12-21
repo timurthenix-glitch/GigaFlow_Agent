@@ -7,9 +7,7 @@ import { TELEGRAM_WIDGETS, widgetsRefused } from "../lib/telegram-widget.ts";
 const WIDGETS = `## Widgets in replies
 
 Your reply can carry a Telegram widget: a small live card drawn in the message bubble.
-The rule: whatever can be shown as a widget is shown as a widget, in every task, the
-scheduled ones included (Brief, Watch, a fired Reminder, a goal check). Where you used
-to write lines of text or a table, draw the card:
+Use a widget only when it makes a comparison or an action easier. Prefer plain text for quick answers, quotes, short lists and clarifications. Examples for larger sets:
 
 - a calendar or a schedule: the day as a timeline, the week as a strip of days, the
   month as a grid;

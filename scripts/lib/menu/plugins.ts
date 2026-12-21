@@ -389,7 +389,7 @@ async function renderPluginCard(
   if (st.data.pluginConfigDirty === name) {
     lines.push(
       button(
-        T("↻ Restart Iva to apply config", "↻ Перезапустить Иву для применения"),
+        T("↻ Restart GigaFlow to apply config", "↻ Перезапустить GigaFlow для применения"),
         `iva_menu:${SID}:rst`,
         "success",
       ),
@@ -572,8 +572,8 @@ async function applyFieldWrite(
   invalidateStatus(ctx.deps.dataDir, name);
   st.data.pluginConfigDirty = name;
   return T(
-    "Saved to config.json. Tap Restart Iva to apply.",
-    "Сохранено в config.json. Нажми «Перезапустить Иву» для применения.",
+    "Saved to config.json. Tap Restart GigaFlow to apply.",
+    "Сохранено в config.json. Нажми «Перезапустить GigaFlow» для применения.",
   );
 }
 
@@ -815,7 +815,7 @@ export default {
         ctx,
         "iva-restart",
         ["restart"],
-        T("↻ Restarting Iva…", "↻ Перезапускаю Иву…"),
+        T("↻ Restarting GigaFlow…", "↻ Перезапускаю GigaFlow…"),
       );
     }
 

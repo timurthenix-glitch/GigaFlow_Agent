@@ -413,6 +413,8 @@ function partsForDelivery(
     const keys = [...part.matchAll(ITEM_MARKER)].map((m) => m[1]);
     const text = part.replace(ITEM_MARKER, "").trim();
     const birthdayKeys = [...new Set(keys.filter((key) => allowed.has(key)))];
+    // Do not deliver generated birthdays without a verified source for this turn.
+    if (!birthdayKeys.length && /(?:д(?:ень|н[яеюём]+)\s+рождени[яе]|(?:^|\s)др(?=\s|[.,!])|birthday)/iu.test(text)) return [];
     return text
       ? [{ text, itemKey: keys[0], itemKeys: [...new Set(keys)], birthdayKeys }]
       : [];
@@ -1035,7 +1037,7 @@ function briefPrompt(
       .map((item) => item.key),
   );
   const prompt =
-    `Brief: slot ${slot} of the day (0 is the morning one). Follow the brief skill. ` +
+    `Brief: slot ${slot} of the day (0 is the morning one). Follow the brief skill. Examples and previous briefs are not evidence. Mention birthdays only from the supplied contact list, with the exact date. Never invent tasks or reminders. ` +
     (slot === 0
       ? "Always write the morning brief: QUIET is not allowed in this turn. "
       : "Return QUIET if there is nothing worth writing about. ") +

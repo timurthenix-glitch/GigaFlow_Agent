@@ -1,3 +1,4 @@
+import { turnTimeZone } from "../lib/vault-user.ts";
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
 import { defineTool } from "eve/tools";
@@ -75,7 +76,7 @@ export default defineTool({
   async execute(input, ctx) {
     try {
       const nowMs = Date.now();
-      const tz = ownerTimeZone();
+      const tz = ownerTimeZone({ ASSISTANT_TIMEZONE: turnTimeZone(ctx) });
       if (input.action === "list") {
         const prompts = await list();
         const commands = await list(commandFile());

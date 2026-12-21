@@ -17,9 +17,11 @@ import { resolveVaultDir } from "@iva/vault-dir";
 // на явное «запомни …». Clamp чистый и общий с ночным brain.
 // В клубе CORE читается из users/<id>/ — у каждого пользователя свой «кто ты».
 function coreMarkdown(ctx?: unknown): string {
+  const userId = turnTelegramUserId(ctx);
+  if (!userId && process.env.TELEGRAM_SHARED_VAULT?.trim() !== "1") return "";
   const vault = telegramTurnVaultDir(
     resolveVaultDir(process.cwd()),
-    turnTelegramUserId(ctx),
+    userId,
   );
   let core: string;
   try {

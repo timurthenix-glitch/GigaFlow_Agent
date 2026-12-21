@@ -1,3 +1,4 @@
+import { turnTimeZone } from "../lib/vault-user.ts";
 import { isHelperTurn } from "../lib/eve-auth.ts";
 import { defineDynamic, defineInstructions } from "eve/instructions";
 import { resolveTimeZone } from "@iva/timezone";
@@ -9,9 +10,10 @@ import { resolveLang } from "../lib/i18n.ts";
 // истории только дописывается. Локаль следует за языком интерфейса (кнопка в /menu
 // пишет data/settings.json на лету), поэтому язык пересчитывается КАЖДЫЙ турн, а не
 // захватывается на загрузке модуля: resolveLang читает файл без кэша.
-const TIMEZONE = resolveTimeZone(process.env.ASSISTANT_TIMEZONE);
 
-function nowMarkdown(): string {
+
+function nowMarkdown(ctx: unknown): string {
+  const TIMEZONE = resolveTimeZone(turnTimeZone(ctx));
   const lang = resolveLang();
   const locale = lang === "en" ? "en-US" : "ru-RU";
   const formatted = new Intl.DateTimeFormat(locale, {
@@ -22,11 +24,12 @@ function nowMarkdown(): string {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
   }).format(new Date());
 
   return lang === "en"
     ? `Current user date and time: ${formatted}, timezone ${TIMEZONE}.`
-    : `Текущая дата и время пользователя: ${formatted}, часовой пояс ${TIMEZONE}.`;
+    : `Текущая дата и время пользователя: ${formatted}, часовой пояс ${TIMEZONE}. Для напоминания передай местное время в инструмент планирования без пересчёта в UTC. Даже если осталось несколько секунд, проверь срок инструментом до ответа. При явном «сегодня» передай дату и время.`;
 }
 
 export default defineDynamic({
@@ -35,6 +38,6 @@ export default defineDynamic({
     "turn.started": (_event, ctx) =>
       isHelperTurn(ctx)
         ? null
-        : defineInstructions({ content: nowMarkdown(), role: "user" }),
+        : defineInstructions({ content: nowMarkdown(ctx), role: "user" }),
   },
 });

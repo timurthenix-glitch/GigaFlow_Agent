@@ -538,6 +538,7 @@ async function gigachatAccessToken(
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "application/json",
+      RqUID: crypto.randomUUID(),
       Authorization: `Basic ${gigachatBasicKey(key)}`,
     },
     body: new URLSearchParams({ scope: GIGACHAT_SCOPE }).toString(),
@@ -596,7 +597,7 @@ async function gigachatCatalog(
       `model catalog returned HTTP ${res.status}`,
       { status: res.status },
     );
-  return validOptions("gigachat", await catalogData(res)).sort((a, b) =>
+  return validOptions("gigachat", await catalogData(res)).filter(option => !/embedding/i.test(option.id)).sort((a, b) =>
     a.id.localeCompare(b.id),
   );
 }

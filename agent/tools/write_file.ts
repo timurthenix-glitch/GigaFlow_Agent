@@ -1,3 +1,4 @@
+import { profileToolTarget } from "../lib/vault-user.ts";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { existsSync, realpathSync } from "node:fs";
@@ -102,10 +103,13 @@ export default defineTool({
     path: z.string().min(1).describe("Абсолютный путь"),
     content: z.string().describe("Содержимое UTF-8"),
   }),
-  async execute({ path, content }) {
+  async execute({ path, content }, ctx) {
     const bytes = Buffer.byteLength(content, "utf8");
     try {
-      const vault = resolveVaultDir(process.cwd());
+      const root = resolveVaultDir(process.cwd());
+      const target = profileToolTarget(path, ctx, root);
+      const vault = target?.vault ?? root;
+      if (target) path = target.path;
       const blocked = unverifiable(vault, resolve(path));
       if (blocked) {
         console.error(`[write_file] ${blocked}`);

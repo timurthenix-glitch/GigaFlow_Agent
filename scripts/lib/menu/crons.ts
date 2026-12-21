@@ -38,7 +38,7 @@ const PARENT = "gsch";
 type Timer = { unit: string; next: string };
 type Translate = (english: string, russian: string) => string;
 type RollupEntry = { lastSuccessAt?: unknown };
-type MenuState = { page: number };
+type MenuState = { page: number; userId: string };
 type MenuContext = {
   deps: { dataDir: string; envPath?: string };
   tr: Translate;
@@ -68,10 +68,7 @@ function formatLastSuccess(entry: RollupEntry | undefined, T: Translate) {
     return T("never", "никогда");
   const date = new Date(at);
   if (Number.isNaN(date.getTime())) return T("never", "никогда");
-  return date
-    .toISOString()
-    .replace("T", " ")
-    .replace(/\.\d{3}Z$/, "Z");
+  return date.toISOString().slice(0, 16).replace("T", " ") + " UTC";
 }
 
 async function schedulesBlock(dataDir: string, T: Translate, envPath?: string) {
@@ -84,8 +81,8 @@ async function schedulesBlock(dataDir: string, T: Translate, envPath?: string) {
     const pending = pendingMemoryNightTime(requested, ACTIVE_MEMORY_NIGHT_TIME);
     if (pending)
       nightNotice = T(
-        `Night time ${pending} is pending. Apply with iva update --force, or npm run build and iva restart in a development checkout.`,
-        `Время ночи ${pending} ждёт сборки. Примените iva update --force; в чекауте разработчика — npm run build и iva restart.`,
+        `Night time ${pending} is pending. A rebuild is required.`,
+        `Новое время ${pending} вступит в силу после сборки.`,
       );
   } catch {
     nightNotice = T(
@@ -93,15 +90,15 @@ async function schedulesBlock(dataDir: string, T: Translate, envPath?: string) {
       "MEMORY_NIGHT_TIME невалидно: нужен HH:mm. Действует время текущей сборки.",
     );
   }
-  const lines = Object.entries(SCHEDULE_CRON).map(([name, cron]) => {
+  const lines = Object.keys(SCHEDULE_CRON).map((name) => {
     const last = formatLastSuccess(status[name], T);
-    return `| ${escapeRichText(name)} | ${escapeRichText(cron)} | ${last} |`;
+    return `| ${name === "memory-night" ? T("Memory update","Обновление памяти") : name === "jobs-watchdog" ? T("Task check","Проверка задач") : escapeRichText(name)} | ${last} |`;
   });
   return [
-    `## ${T("📅 Schedules (inside Iva)", "📅 Расписания (внутри Ивы)")}`,
+    `## ${T("📅 Background jobs", "📅 Фоновые задачи")}`,
     [
-      `| ${T("Name", "Имя")} | Cron | ${T("Last run", "Последний запуск")} |`,
-      "| --- | --- | --- |",
+      `| ${T("Name", "Имя")} | ${T("Last run", "Последний запуск")} |`,
+      "| --- | --- |",
       ...lines,
     ].join("\n"),
     ...(nightNotice ? [nightNotice] : []),
@@ -116,28 +113,17 @@ function shortText(text: string): string {
 // Ошибки чтения не подменяются пустотой: экран говорит, что именно не читается, а причина
 // уезжает в журнал — runtime-текст ошибки в чат не несём, экраны идут мимо Outbox
 // (agent/lib/outbox.ts).
-async function remindersBlock(T: Translate): Promise<string> {
+async function remindersBlock(T: Translate, userId: string): Promise<string> {
   const head = `## ${T("⏰ Reminders", "⏰ Напоминания")}`;
-  const tz = resolveTimeZone(process.env.ASSISTANT_TIMEZONE);
+  const tz = resolveTimeZone(process.env["ASSISTANT_TIMEZONE_"+userId] || process.env.ASSISTANT_TIMEZONE);
   const stamp = (at: number) => formatZoned(at, tz);
   const pulse = readTickPulse();
-  const tick =
-    pulse === null
-      ? T("dispatcher: no tick yet", "диспетчер: тиков ещё не было")
-      : Date.now() - pulse <= REMINDER_TICK_STALE_MS
-        ? T(
-            `dispatcher: last tick ${stamp(pulse).slice(11)}`,
-            `диспетчер: последний тик ${stamp(pulse).slice(11)}`,
-          )
-        : `⚠️ ${T(
-            `dispatcher: no tick since ${stamp(pulse)}`,
-            `диспетчер: тиков нет с ${stamp(pulse)}`,
-          )}`;
-
-  const parts: string[] = [head, tick];
+  const parts: string[] = [head];
+  if (pulse !== null && Date.now() - pulse > REMINDER_TICK_STALE_MS)
+    parts.push(T("⚠️ Reminders may be delayed.", "⚠️ Напоминания могут приходить с задержкой."));
   let upcoming: Awaited<ReturnType<typeof list>>;
   try {
-    upcoming = await list();
+    upcoming = (await list()).filter(row => row.status === "pending" && row.chat?.id === String(userId) && !row.chat.botId);
   } catch (error) {
     console.error("menu: reminder table unreadable:", error);
     parts.push(
@@ -149,7 +135,7 @@ async function remindersBlock(T: Translate): Promise<string> {
     return parts.join("\n\n");
   }
   if (upcoming.length === 0) {
-    parts.push(T("none", "нет"));
+    parts.push(T("No upcoming reminders", "Нет предстоящих напоминаний"));
     return parts.join("\n\n");
   }
   const body = upcoming.slice(0, 5).map((row) => {
@@ -252,7 +238,7 @@ function timersBlock(timers: Timer[], st: MenuState, T: Translate): string {
     .slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE)
     .map(
       (t) =>
-        `| ${escapeRichText(t.next)} | ${escapeRichText(t.unit.replace(/\.timer$/, ""))} |`,
+        `| ${escapeRichText(t.next.replace(/^\w{3} /, "").replace(/:00 UTC$/, " UTC"))} | ${t.unit === "iva-brain.timer" ? T("Memory maintenance","Обслуживание памяти") : t.unit === "iva-update-check.timer" ? T("Update check","Проверка обновлений") : escapeRichText(t.unit.replace(/^iva-/, "").replace(/\.timer$/, ""))} |`,
     );
   const parts = [
     [
@@ -291,13 +277,13 @@ export default {
       T,
       ctx.deps.envPath,
     );
-    const reminders = await remindersBlock(T);
+    const reminders = await remindersBlock(T, st.userId);
     const timerBlock =
       timers.length === 0
-        ? T("No Iva timers found.", "Таймеров Iva не найдено.")
+        ? T("No scheduled runs.", "Нет запланированных запусков.")
         : timersBlock(timers, st, T);
     const text = [
-      `# ${T("⏰ Timers & tasks", "⏰ Кроны и задачи")}`,
+      `# ${T("⏰ Timers & tasks", "⏰ Расписание и задачи")}`,
       timerBlock,
       taskLine,
       schedules,

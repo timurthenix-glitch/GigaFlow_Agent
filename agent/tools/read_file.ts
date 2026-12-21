@@ -1,3 +1,5 @@
+import { resolveVaultDir } from "@iva/vault-dir";
+import { profileToolTarget } from "../lib/vault-user.ts";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { open, readFile } from "node:fs/promises";
@@ -216,10 +218,10 @@ export default defineTool({
       .optional()
       .describe("Для картинки: вопрос к ней"),
   }),
-  async execute({ path, offset, limit, question }): Promise<ReadFileResult> {
+  async execute({ path, offset, limit, question }, ctx): Promise<ReadFileResult> {
     let raw: string;
     try {
-      const file = resolveVaultToolPath(path);
+      const file = profileToolTarget(path, ctx, resolveVaultDir(process.cwd()))?.path ?? resolveVaultToolPath(path);
       const handle = await open(file, "r");
       let head: Uint8Array;
       let size: number;

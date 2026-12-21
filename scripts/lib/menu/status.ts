@@ -122,7 +122,7 @@ function buildView(
   const table = [
     `| ${T("Field", "Параметр")} | ${T("Value", "Значение")} |`,
     "| --- | --- |",
-    `| ${T("Version", "Версия")} | Iva v${cell(d.version)} |`,
+    `| ${T("Version", "Версия")} | GigaFlow v${cell(d.version)} |`,
     `| ${T("Model", "Модель")} | ${cell(d.provider)} · ${cell(d.model)}${d.effort ? ` · ${T("thinking", "размышления")} ${cell(d.effort)}` : ""} |`,
     `| ${T("Context window", "Окно контекста")} | ${cell(d.contextWindow)} |`,
     `| ${T("Search", "Поиск")} | ${cell(d.searchProv)} ${d.hasKey ? "🔑" : "🔒"} |`,

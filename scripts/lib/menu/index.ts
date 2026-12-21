@@ -304,7 +304,9 @@ export function createMenu({
       // дорогой и слот не портят.
       const slot = chatId === undefined ? null : flows.get(chatId, userId);
       foreignAwait = Boolean(
-        slot && slot.flow !== "menu" && isMenuAwaitText(slot.awaitText),
+        slot && slot.flow !== "menu" && isMenuAwaitText(slot.awaitText) &&
+          !(slot.flow === "model" && messageId !== undefined && slot.msgId === messageId &&
+            early.sid === "r" && early.verb === "o"),
       );
       if (foreignAwait && !handoff && early.verb !== "x")
         staleToast = ctx.tr(

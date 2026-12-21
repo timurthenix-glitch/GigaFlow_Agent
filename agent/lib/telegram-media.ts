@@ -8,6 +8,7 @@
 //
 // Всё, что ходит наружу (Bot API, зрение, транскрипция), приходит эффектами:
 // шаг тестируется без eve и без сети.
+import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tr } from "./i18n.ts";
@@ -41,6 +42,8 @@ export type TelegramMediaEffects = {
   readonly describeImage: (
     bytes: ArrayBuffer,
     mimeType?: string,
+    question?: string,
+    mode?: "sticker",
   ) => Promise<string>;
   // Видит ли картинки сама модель чата. Видит — описание не нужно: картинку ей
   // приложит middleware провайдера по пути из контекста.
@@ -108,6 +111,35 @@ export async function processMediaPart(
       : undefined;
   const senderId =
     typeof rawFrom?.id === "string" && rawFrom.id.length > 0 ? rawFrom.id : null;
+  if (media.tag === "sticker") {
+    const sticker = raw.sticker as { is_animated?: boolean; is_video?: boolean; thumbnail?: { file_id?: string } } | undefined;
+    try {
+      const id = sticker?.is_animated ? sticker.thumbnail?.file_id :
+        sticker?.is_video ? sticker.thumbnail?.file_id || media.fileId : media.fileId;
+      if (!id) throw new Error("Missing preview");
+      const file = await fetchTelegramFile(effects.request, id, effects.botToken);
+      if (!file || "tooBig" in file || file.bytes.byteLength > 2097152) throw new Error("Invalid sticker");
+      const png = await new Promise<ArrayBuffer>((resolve, reject) => {
+        const child = execFile("ffmpeg", [
+          "-v", "error", "-protocol_whitelist", "pipe", "-threads", "1",
+          "-max_pixels", "1048576", "-i", "pipe:0", "-frames:v", "1",
+          "-f", "image2pipe", "-c:v", "png", "pipe:1",
+        ], { encoding: "buffer", timeout: 5000, maxBuffer: 5000000 },
+        (err, out) => err || !out.length ? reject(err || new Error("Empty frame")) : resolve(new Uint8Array(out).buffer));
+        child.stdin?.on("error", reject);
+        child.stdin?.end(Buffer.from(file.bytes));
+      });
+      const mood = (await effects.describeImage(png, "image/png", undefined, "sticker"))
+        .trim().toLowerCase().replace(/[.!]$/, "");
+      if (!mood) throw new Error("Empty response");
+      const safeMood = /^(отказ|приветствие|благодарность|просьба|улыбка|ирония|смех|согласие|удивление|грусть|злость|смущение|любовь|недоумение)$/.test(mood)
+        ? mood : "нейтрально";
+      return { kind: "context", context: [`[Реакция стикером: ${safeMood}]`] };
+    } catch {
+      console.warn("[telegram] sticker preview unavailable");
+      return { kind: "context", context: [tr("Sticker unavailable. Ask for a screenshot.", "Стикер не удалось рассмотреть. Попроси прислать скриншот.")] };
+    }
+  }
   try {
     let cached = null;
     if (media.fileUniqueId) {
@@ -127,7 +159,6 @@ export async function processMediaPart(
     let transcript = cached?.transcript ?? "";
     const isStillImage =
       media.tag === "photo" ||
-      media.tag === "sticker" ||
       (media.tag === "document" && (media.mimeType || "").startsWith("image/"));
     // Картинка без описания. Кому её отдать — модели чата или vision-модели — решаем
     // ниже, когда блоб уже в Vault: до saveBlob не известны ни тип файла, ни размер.
@@ -285,7 +316,7 @@ export async function processMediaPart(
         : undefined;
     if (
       dropSilent &&
-      (media.tag === "sticker" || media.tag === "animation") &&
+      media.tag === "animation" &&
       !vision &&
       !transcript &&
       !caption

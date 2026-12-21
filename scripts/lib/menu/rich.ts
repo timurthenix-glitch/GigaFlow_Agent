@@ -99,8 +99,8 @@ export default {
         ? []
         : [
             ctx.tr(
-              `⚠️ .env holds ${VAR}=${escapeRichText(invalid)} — Iva won't start on that value. Pick one of the two below.`,
-              `⚠️ В .env стоит ${VAR}=${escapeRichText(invalid)} — с таким значением Ива не стартует. Выбери один из двух.`,
+              `⚠️ .env holds ${VAR}=${escapeRichText(invalid)} — GigaFlow won't start on that value. Pick one of the two below.`,
+              `⚠️ В .env стоит ${VAR}=${escapeRichText(invalid)} — с таким значением GigaFlow не запустится. Выбери один из двух.`,
             ),
           ]),
       buttonRow([
@@ -117,8 +117,8 @@ export default {
         ? []
         : [
             ctx.tr(
-              `⚠️ .env holds ${WIDGETS}=${escapeRichText(widgetsInvalid)} — Iva won't start on that value. Pick one of the two below.`,
-              `⚠️ В .env стоит ${WIDGETS}=${escapeRichText(widgetsInvalid)} — с таким значением Ива не стартует. Выбери один из двух.`,
+              `⚠️ .env holds ${WIDGETS}=${escapeRichText(widgetsInvalid)} — GigaFlow won't start on that value. Pick one of the two below.`,
+              `⚠️ В .env стоит ${WIDGETS}=${escapeRichText(widgetsInvalid)} — с таким значением GigaFlow не запустится. Выбери один из двух.`,
             ),
           ]),
       buttonRow([

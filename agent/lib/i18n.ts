@@ -69,6 +69,7 @@ export const tr = (en: string, ru: string): string =>
 // описание команды Telegram (там аргументов быть не должно).
 export const COMMANDS: ReadonlyArray<Command> = [
   { command: "menu", en: "settings menu", ru: "меню настроек" },
+  { command: "cuts", en: "sort video edits by timecode", ru: "собрать правки по таймкодам" },
   { command: "help", en: "this list", ru: "этот список" },
   {
     command: "start",
@@ -80,6 +81,10 @@ export const COMMANDS: ReadonlyArray<Command> = [
     en: "interrupt the current turn (same as ■ in the draft)",
     ru: "прервать текущий ход (как ■ в черновике)",
   },
+  { command: "memory", en: "view personal profile", ru: "посмотреть личную память" },
+  { command: "clear", en: "reset this conversation", ru: "очистить контекст диалога" },
+  { command: "weather", en: "weather by city", ru: "погода по городу" },
+  { command: "cover", en: "YouTube thumbnail", ru: "обложка видео YouTube" },
   {
     command: "new",
     en: "start over (reset the current conversation)",
@@ -148,6 +153,7 @@ export function startText(): string {
     ? [
         "Привет, я Гига — твой личный ассистент.",
         "Просто напиши, что нужно: текстом, голосом или файлом.",
+        "Для монтажа пришли список правок с таймкодами и командой /cuts.",
         "Список команд — /help, настройки — /menu.",
       ].join("\n")
     : [

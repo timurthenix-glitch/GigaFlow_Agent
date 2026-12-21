@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { dataDirSetting } from "../../packages/data-dir/index.ts";
 
-export type RichButtonStyle = "danger" | "success" | "link";
+export type RichButtonStyle = "danger" | "success" | "link" | "primary";
 
 /**
  * Стиль меню (решение владельца 13.09.2026): по умолчанию «classic» — обычное сообщение
@@ -40,6 +40,7 @@ export function menuStyle(): MenuStyle {
 }
 
 export type ClassicScreen = {
+  entities?: {type:string; offset:number; length:number}[];
   text: string;
   reply_markup?: { inline_keyboard: ClassicButton[][] };
 };
@@ -61,9 +62,20 @@ export type ClassicButton = {
 export function screenPayload(
   markdown: string,
 ): { rich_message: { markdown: string } } | ClassicScreen {
-  return menuStyle() === "rich"
-    ? { rich_message: { markdown: blockButtons(markdown) } }
-    : classicScreen(markdown);
+  const source = markdown.replace(/<!--[^]*?(?:-->|$)/g,"");
+  if (menuStyle() === "rich") return {rich_message:{markdown:blockButtons(source)}};
+  const screen = classicScreen(source);
+  const entities: NonNullable<ClassicScreen["entities"]> = [];
+  let text = "";
+  for (const part of screen.text.split(/\n{2,}/)) {
+    const quoted = part.startsWith("> ");
+    const body = quoted ? part.replace(/^> ?/gm,"").trim() : part;
+    if (!body) continue;
+    if (text) text += "\n\n";
+    if (quoted) entities.push({ type: body.length > 420 ? "expandable_blockquote" : "blockquote", offset:text.length, length:body.length });
+    text += body;
+  }
+  return entities.length ? {...screen,text,entities} : screen;
 }
 
 const BUTTON_RE = /<tg-button(?=[\s>])([^>]*)>([\s\S]*?)<\/tg-button>/gi;
@@ -85,7 +97,7 @@ function classicButton(attrs: string, label: string): ClassicButton | null {
   const type = attr(attrs, "type");
   const style = attr(attrs, "style");
   const styled: Pick<ClassicButton, "style"> =
-    style === "danger" || style === "success" ? { style } : {};
+    style === "danger" || style === "success" || style === "primary" ? { style } : {};
   const data = attr(attrs, "data");
   const url = attr(attrs, "url");
   const copy = attr(attrs, "text");
@@ -99,6 +111,7 @@ function classicButton(attrs: string, label: string): ClassicButton | null {
 function classicLine(line: string): string {
   return line
     .replace(/^#{1,6}\s+/, "")
+    .replace(/^\*\s+/, "• ")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/\\(.)/g, "$1")
     .replace(/<[^>]+>/g, "")
@@ -221,7 +234,7 @@ export function classicScreen(markdown: string): ClassicScreen {
     : { text: body };
 }
 
-const STYLES: readonly RichButtonStyle[] = ["danger", "success", "link"];
+const STYLES: readonly RichButtonStyle[] = ["danger", "success", "link", "primary"];
 
 function isRichButtonStyle(value: unknown): value is RichButtonStyle {
   return STYLES.includes(value as RichButtonStyle);

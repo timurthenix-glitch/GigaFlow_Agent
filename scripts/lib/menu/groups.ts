@@ -55,9 +55,9 @@ function makeGroup(
 /** 🧠 Модель: модель, размышления, поиск, новые сообщения. */
 export const modelGroup = makeGroup("🧠 Model", "🧠 Модель", () => [
   { en: "🧠 Model", ru: "🧠 Модель", data: "iva_menu:mdl" },
-  { en: "🤔 Thinking", ru: "🤔 Размышления", data: "iva_menu:thk" },
+  { en: "🤔 Thinking", ru: "🤔 Анализ", data: "iva_menu:thk" },
   { en: "🔍 Search", ru: "🔍 Поиск", data: "iva_menu:srch:o" },
-  { en: "🔀 New messages", ru: "🔀 Новые сообщения", data: "iva_menu:turn:o" },
+  { en: "🔀 Queue", ru: "🔀 Очередь", data: "iva_menu:turn:o" },
 ]);
 
 /** 💬 Общение: богатые ответы, голос, язык, характер. */
@@ -71,7 +71,7 @@ export const chatGroup = makeGroup("💬 Chat", "💬 Общение", () => [
 /** 💾 Память: память, скиллы. */
 export const memoryGroup = makeGroup("💾 Memory", "💾 Память", () => [
   { en: "💾 Memory", ru: "💾 Память", data: "iva_menu:core:o" },
-  { en: "🧩 Skills", ru: "🧩 Скиллы", data: "iva_menu:sk:o" },
+  { en: "🧩 Skills", ru: "🧩 Навыки", data: "iva_menu:sk:o" },
 ]);
 
 /** 🔗 Подключения: Google, Userbot, 🤝 Коллеги. */
@@ -87,7 +87,7 @@ export const connectionsGroup = makeGroup(
 
 /** ⏰ Расписание: кроны, уведомления. */
 export const scheduleGroup = makeGroup("⏰ Schedule", "⏰ Расписание", () => [
-  { en: "⏰ Timers", ru: "⏰ Кроны", data: "iva_menu:cron:o" },
+  { en: "⏰ Timers", ru: "⏰ Расписание", data: "iva_menu:cron:o" },
   { en: "🔔 Notices", ru: "🔔 Уведомления", data: "iva_menu:ntc:o" },
 ]);
 

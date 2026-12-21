@@ -632,7 +632,7 @@ test("/start is answered by the bridge and never becomes a model turn", async ()
   assert.equal(consumed, true);
   assert.equal(replies.length, 1);
   assert.equal(replies[0][0], 7);
-  assert.match(replies[0][1], /Iva/u);
+  assert.match(replies[0][1], /Привет, я Гига/u);
   assert.match(replies[0][1], /\/help/u);
   assert.match(replies[0][1], /\/menu/u);
   assert.ok(OUT_OF_BAND_COMMANDS.includes("/start"));
@@ -845,11 +845,11 @@ test("тап по кнопке модели уходит дальше обычн
     message_thread_id: 5,
     chat,
     from: { id: 42, is_bot: false },
-    text: "Отложи на час\n\n(кнопка под сообщением Ивы: «Напомнить?»)",
+    text: "Отложи на час\n\n(кнопка под сообщением Гиги: «Напомнить?»)",
     // Пометка тапа: слив очереди отдаёт его отдельным ходом, не склеивая с соседями.
     [TELEGRAM_BUTTON_TAP_FIELD]: true,
     [TELEGRAM_BUTTON_TAP_DAILY_TEXT_FIELD]:
-      "Отложи на час\n\n(кнопка под сообщением Ивы: «Напомнить?»)",
+      "Отложи на час\n\n(кнопка под сообщением Гиги: «Напомнить?»)",
   });
 });
 
@@ -1936,7 +1936,7 @@ test("/restart says so when the service cannot restart", async () => {
         await handleControl(textUpdate(1022, "/restart"), deps),
         true,
       );
-      assert.match(edits(calls)[0] ?? "", /перезапустить Iva не удалось/u);
+      assert.match(edits(calls)[0] ?? "", /перезапустить Гигу не удалось/u);
     });
   });
 });
@@ -2325,7 +2325,7 @@ const choiceBlocks = [
 const richChoice = { rich_message: { blocks: choiceBlocks } };
 /** Текст хода по тапу под choiceBlocks: data и текст сообщения с кнопкой. */
 const choiceTurn = (data: string) =>
-  `${data}\n\n(кнопка под сообщением Ивы: «Поставить плагин?»)`;
+  `${data}\n\n(кнопка под сообщением Гиги: «Поставить плагин?»)`;
 
 function tapDeps() {
   const recorded = recordingDeps();
@@ -2977,7 +2977,7 @@ test("an English owner's «Got it: Ivan» is the bridge's; the Russian words the
     assert.equal(await handleControl(russian, deps), false);
     assert.equal(
       (russian.message as { text?: string }).text,
-      "Я в курсе: Иван\n\n(button under Iva's message: «Иван ждёт ответа про договор.»)",
+      "Я в курсе: Иван\n\n(button under Giga's message: «Иван ждёт ответа про договор.»)",
     );
     assert.deepEqual(deletes, [[7, 851]]);
   });
@@ -3037,7 +3037,7 @@ test(`property: only the exact «Я в курсе: <name>» stays in the bridge;
         );
         assert.equal(
           (update.message as { text?: string }).text,
-          `${d}\n\n(кнопка под сообщением Ивы: «Иван ждёт ответа про договор.»)`,
+          `${d}\n\n(кнопка под сообщением Гиги: «Иван ждёт ответа про договор.»)`,
         );
       },
     ),
@@ -3061,7 +3061,7 @@ test("a tap under a plain message carries the message text to the turn", async (
   assert.equal(await handleControl(update, deps), false);
   assert.equal(
     tapText(update),
-    "Составить ответ\n\n(кнопка под сообщением Ивы: «Юрий спрашивает про смету на ремонт. Составить ответ Юрию?»)",
+    "Составить ответ\n\n(кнопка под сообщением Гиги: «Юрий спрашивает про смету на ремонт. Составить ответ Юрию?»)",
   );
 });
 
@@ -3101,7 +3101,7 @@ test("a tap under a rich message carries paragraphs, lists and tables, not the b
   assert.equal(await handleControl(update, deps), false);
   const text = tapText(update) as string;
   assert.ok(
-    text.startsWith("Ответить: Юрий, смета\n\n(кнопка под сообщением Ивы: «"),
+    text.startsWith("Ответить: Юрий, смета\n\n(кнопка под сообщением Гиги: «"),
   );
   for (const part of [
     "Юрий спрашивает про смету.",
@@ -3145,7 +3145,7 @@ test("a long message text is cut to the limit with a mark at the end", async () 
   assert.ok(long.startsWith(context.slice(0, -" […обрезано]".length)));
   assert.equal(
     tapText(update),
-    `Составить ответ\n\n(кнопка под сообщением Ивы: «${context}»)`,
+    `Составить ответ\n\n(кнопка под сообщением Гиги: «${context}»)`,
   );
   // Ровно на пределе текст не режется.
   const exact = "я".repeat(TAP_CONTEXT_LIMIT);
@@ -3237,7 +3237,7 @@ test("a Try again tap after a first-request break brings the question to an empt
   const { deps } = tapDeps();
   assert.equal(await handleControl(update, deps), false);
   const turnText = (update.message as { text?: string }).text ?? "";
-  assert.ok(turnText.startsWith("Повторить\n\n(кнопка под сообщением Ивы: «"));
+  assert.ok(turnText.startsWith("Повторить\n\n(кнопка под сообщением Гиги: «"));
 
   const { MockLanguageModelV4, convertArrayToReadableStream } =
     await import("ai/test");
@@ -3320,4 +3320,21 @@ test("native stop is handled before admission and leaves the next turn and compa
   assert.equal(status.getChatStatus("7:")?.wasCancelled, undefined);
   assert.deepEqual(replies, []);
   assert.deepEqual(acks, []);
+});
+
+test("/cuts returns an ordered quote in a trusted private chat", async () => {
+  const { deps } = recordingDeps();
+  const calls: Record<string, unknown>[] = [];
+  const io = { ...deps, cutsImpl: async (method: string, data: Record<string, unknown>) => {
+    assert.equal(method, "sendMessage");
+    calls.push(data);
+    return {ok:true};
+  }};
+  const consumed = await handleControl({update_id: 710, message: {
+    message_id:710,date:1,chat,from:trustedFrom,text:"/cuts 00:45 Титры, 00:10 Звук"
+  }},io);
+  assert.equal(consumed,true);
+  assert.equal(calls.length,1);
+  assert.match(String(calls[0].text),/00:10[\s\S]+00:45/u);
+  assert.ok(calls[0].entities);
 });

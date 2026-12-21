@@ -1,3 +1,4 @@
+import { telegramTurnVaultDir } from "#lib/vault-user.ts";
 // Экран «Память» (core memory) меню (/menu → 💾). Показывает выдержку из vault/CORE.md и
 // проводит интервью из 6 свободных вопросов. Мост НЕ дистиллирует сам: он сохраняет сырые
 // ответы (core-interview.ts → vault/core-interview.md) и отдаёт их иве синтетическим
@@ -28,7 +29,7 @@ import { readSettings, writeSettings } from "#lib/settings.ts";
 
 const SID = "core";
 const PARENT = "gmem";
-const EXCERPT_LIMIT = 400;
+const EXCERPT_LIMIT = 2600;
 
 type Lang = "en" | "ru";
 type Interview = {
@@ -195,7 +196,7 @@ async function readMatchingRecovery(
   source: CallbackIdentity,
 ): Promise<RecoveryRecord | null> {
   return recoveryRecord(
-    await readInterviewRecovery(resolveVaultDir(process.cwd())),
+    await readInterviewRecovery(telegramTurnVaultDir(resolveVaultDir(process.cwd()), source.userId)),
     source,
   );
 }
@@ -209,14 +210,23 @@ async function admitOrRetry(update: SyntheticUpdate, ctx: MenuContext) {
   }
 }
 
-async function coreExcerpt(): Promise<{
+export async function coreExcerpt(userId: string): Promise<{
   text: string | null;
   error: string | null;
 }> {
   try {
     const text = (
-      await readFile(join(resolveVaultDir(process.cwd()), "CORE.md"), "utf8")
-    ).trim();
+      await readFile(join(telegramTurnVaultDir(resolveVaultDir(process.cwd()), userId), "CORE.md"), "utf8")
+    ).replace(/<!--[\s\S]*?(?:-->|$)/g, "")
+      .split(/^(?=#{1,6}\s+)/m)
+      .map(section => {
+        const [title,...lines] = section.trim().split(/\r?\n/);
+        if (!title || /^#+ (CORE|Указатели|Pointers)$/i.test(title)) return "";
+        if (!title.startsWith("#")) return section.trim().replace(/\*\*/g,"");
+        const facts = lines.map(l=>l.trim()).filter(l=>l && !/^[-*] \(.*\)$/.test(l))
+          .map(l=>l.replace(/^[-*] /,"• ").replace(/\*\*/g,""));
+        return facts.length ? [title.replace(/^#+\s*/,""),...facts].join("\n") : "";
+      }).filter(Boolean).join("\n\n");
     if (!text) return { text: null, error: null };
     return {
       text:
@@ -324,7 +334,7 @@ async function finish(
     ? { version: 1, source, update }
     : undefined;
   try {
-    await saveInterview(resolveVaultDir(process.cwd()), qa, record);
+    await saveInterview(telegramTurnVaultDir(resolveVaultDir(process.cwd()), st.userId), qa, record);
   } catch (error) {
     const message = errorMessage(error);
     return ctx.flows.screen(
@@ -343,8 +353,8 @@ async function finish(
     return ctx.flows.screen(
       st,
       `${ctx.tr(
-        "Answers saved to vault/core-interview.md. Iva is busy right now — send her «update your memory core» once she's free.",
-        "Ответы сохранены в vault/core-interview.md. Ива сейчас занята — напиши ей «обнови ядро памяти», когда освободится.",
+        "Answers saved. Ask me to update memory later.",
+        "Ответы сохранены. Чуть позже напиши «обнови память».",
       )}\n\n${menuBackLine(ctx, PARENT)}`,
     );
   }
@@ -362,8 +372,8 @@ async function finish(
     await ctx.flows.screen(
       st,
       `${ctx.tr(
-        "Sent to Iva — she'll distill your answers into the memory core and confirm.",
-        "Передал иве — она сожмёт ответы в ядро памяти и подтвердит.",
+        "I’ll update your memory and confirm.",
+        "Обновлю память и сообщу, когда всё будет готово.",
       )}\n\n${menuBackLine(ctx, PARENT)}`,
     );
     return true;
@@ -376,27 +386,27 @@ export default {
   parent: PARENT,
 
   async render(st: MenuState, ctx: MenuContext) {
-    const excerpt = await coreExcerpt();
+    const excerpt = await coreExcerpt(st.userId);
     const T = ctx.tr;
     // Тексты ошибок — не данные пользователя: их не экранируем (обратный слэш в имени
     // переменной сломал бы и сырой текст, и outbound-гейт, который читает ту же строку).
     const body = excerpt.error
       ? `${T("Vault is misconfigured:", "Хранилище не настроено:")} ${excerpt.error}`
       : excerpt.text
-        ? `${T("Current core:", "Текущее ядро:")}\n\n${escapeRichText(excerpt.text)}`
+        ? `${escapeRichText(excerpt.text).split("\n").map(line=>"> "+line).join("\n")}`
         : T("The memory core is empty.", "Ядро памяти пусто.");
     const configured = (
       readSettings().memory as { night?: unknown } | undefined
     )?.night;
     const nightOn = configured !== "off";
     const text = [
-      `# ${T("💾 Memory core", "💾 Ядро памяти")}`,
+      `# ${T("💾 Memory core", "💾 Что я помню")}`,
       body,
       button(T("Take the interview", "Пройти интервью"), `iva_menu:${SID}:go`),
       button(
         nightOn
-          ? T("🌙 Night: on", "🌙 Ночь: вкл")
-          : T("🌙 Night: off", "🌙 Ночь: выкл"),
+          ? T("🌙 Night: on", "🌙 Обновлять ночью ✓")
+          : T("🌙 Night: off", "🌙 Обновлять ночью"),
         `iva_menu:${SID}:night`,
       ),
       menuBackLine(ctx, PARENT),

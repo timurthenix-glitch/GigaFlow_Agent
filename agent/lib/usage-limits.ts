@@ -147,13 +147,18 @@ export type LimitVerdict =
       readonly usage: LimitUsage;
     };
 
+export function exemptFromQuota(userId: string): boolean {
+  return /^\d+$/.test(userId) && (process.env.USER_QUOTA_EXEMPT_IDS ?? "").split(/[,\s]+/).includes(userId);
+}
+
 export function usageFor(userId: string): LimitUsage {
+  const exempt = exemptFromQuota(userId);
   const messages = readState().messages[userId] ?? 0;
   return {
     messages,
     tokens: tokensToday(userId),
-    messageLimit: messageLimit(),
-    tokenLimit: tokenLimit(),
+    messageLimit: exempt ? 0 : messageLimit(),
+    tokenLimit: exempt ? 0 : tokenLimit(),
   };
 }
 

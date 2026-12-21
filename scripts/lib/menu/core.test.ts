@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after, type TestContext } from "node:test";
@@ -103,7 +103,10 @@ function useVault(t: TestContext): string {
     else process.env.ASSISTANT_VAULT_DIR = previousVault;
     rmSync(vault, { recursive: true, force: true });
   });
-  return vault;
+  const personal = join(vault,"users","77");
+  mkdirSync(personal,{recursive:true});
+  writeFileSync(join(vault,"CORE.md"),"private root");
+  return personal;
 }
 
 function makeState(overrides: Partial<MenuState> = {}): MenuState {
@@ -156,20 +159,21 @@ void test("core render handles an empty vault and trims an oversized CORE excerp
 
   const empty = await core.render(state, context);
   assert.equal(core.parent, "gmem");
-  assert.match(empty.text, /^# 💾 Ядро памяти$/m);
+  assert.match(empty.text, /^# 💾 Что я помню$/m);
   assert.match(empty.text, /Ядро памяти пусто/);
   assert.match(
     empty.text,
     /<tg-button[^>]*data="iva_menu:core:go"[^>]*>Пройти интервью<\/tg-button>/,
   );
 
-  const excerpt = `${"а".repeat(399)}  ${"б".repeat(20)}`;
+  const excerpt = "# CORE\n<!-- internal -->\n## Цели\n- **" + "а".repeat(2700) + "**";
   writeFileSync(join(vault, "CORE.md"), `\n${excerpt}\n`, "utf8");
   const populated = await core.render(state, context);
 
-  assert.ok(populated.text.includes("Текущее ядро:"));
+  assert.match(populated.text,/> Цели/u);
+  assert.doesNotMatch(populated.text,/private root|internal|CORE|\*\*/u);
   assert.ok(populated.text.includes(`${"а".repeat(399)}…`));
-  assert.equal(populated.text.includes("б"), false);
+  assert.ok(populated.text.length < 3100);
 });
 
 void test("core toggles the single memory night setting without losing siblings", async () => {

@@ -484,7 +484,11 @@ async function deliver(
   deps: Wiring,
   beforeAttempt?: () => Promise<boolean>,
 ): Promise<Sent> {
-  const result = await deps.send(target.token, target.chat, text, {
+  const body = reminderContent(row) === "text" && text === row.text
+    ? "**⏰ " + (await deps.translator(deps.env))("Reminder", "Напоминание") + "**\n\n" +
+      text.trim().split(/\r?\n/).map(line => "> " + line).join("\n")
+    : text;
+  const result = await deps.send(target.token, target.chat, body, {
     retryTransient: true,
     rich: true,
     threadId: target.threadId ?? undefined,

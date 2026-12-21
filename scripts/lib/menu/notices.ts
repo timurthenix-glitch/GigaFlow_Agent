@@ -1,9 +1,9 @@
 // Экран «🔔 Уведомления»: чем Iva имеет право прервать день. Тумблеры у Report'ов (ночные
-// отчёты памяти), у «Сама пишет» и Insight (ADR-0022); алерты (проблемы и предложения
+// отчёты памяти), у «Автосводки» и Insight (ADR-0022); алерты (проблемы и предложения
 // обновиться) не выключаются, о чём экран говорит прямым текстом (ADR-0007).
 //
 // Тумблер пишется в data/settings.json, который и rollup, и тик Watch и Brief читают в
-// момент запуска — переключение применяется без рестарта процессов. «Сама пишет» (Watch и
+// момент запуска — переключение применяется без рестарта процессов. «Автосводки» (Watch и
 // Brief, ADR-0020) включён без ключа и выключает их, но не сообщения о сбоях. Insight
 // выключен по умолчанию; кнопка ставит одно время из трёх, другое — `iva proactive set`.
 // Последний Insight экран читает из data/proactive.json; пишет его только тик.
@@ -127,7 +127,7 @@ const INSIGHT_STATUS: ReadonlyArray<
     (_view, T) =>
       T(
         "Insight stays silent while «Writes on her own» is off.",
-        "Инсайт не придёт, пока выключено «Сама пишет».",
+        "Включи автосводки, чтобы получать идею дня.",
       ),
   ],
   [
@@ -135,7 +135,7 @@ const INSIGHT_STATUS: ReadonlyArray<
     (view, T) =>
       T(
         `Insight: every day at ${view.times[0]}`,
-        `Инсайт: каждый день в ${view.times[0]}`,
+        `Идея дня: каждый день в ${view.times[0]}`,
       ),
   ],
   [
@@ -144,7 +144,7 @@ const INSIGHT_STATUS: ReadonlyArray<
     (view, T) =>
       T(
         `Last insight: ${view.insight?.day}.`,
-        `Последний инсайт: ${view.insight?.day}.`,
+        `Последняя идея: ${view.insight?.day}.`,
       ),
   ],
 ];
@@ -177,7 +177,7 @@ function insightSwitch(times: readonly string[], T: Translate): string {
   const on = times.length > 0;
   return switchLine(
     on,
-    T("Insight", "Инсайт"),
+    T("Insight", "Идея дня"),
     `iva_menu:ntc:ins:${on ? "0" : INSIGHT_ENABLE_TIME.replace(":", "")}`,
   );
 }
@@ -201,7 +201,7 @@ export default {
     const text = [
       `# ${T("🔔 Notices", "🔔 Уведомления")}`,
       [
-        ...(proactive.briefTimes.length === 0
+        ...(!proactive.enabled || proactive.briefTimes.length === 0
           ? []
           : [
               T(
@@ -210,13 +210,17 @@ export default {
               ),
             ]),
         ...insightStatus(insight, T),
-      ].join("\n"),
+      ].map(line => "> " + line).join("\n\n"),
+      T("✓ On · ○ Off", "✓ Включено · ○ Выключено"),
+      T("Memory reports show changes to notes. Automatic updates include daily briefs and important alerts. Pick a time below for the daily idea.",
+        "Отчёты памяти показывают, что изменилось в заметках. Автосводки присылают план дня и важные обновления. Идея дня — предложение по твоим записям."),
+      ...(proactive.insightTimes.length ? [T("Choose the daily idea time below.", "Кнопки со временем меняют только время идеи дня.")] : []),
       toggle(
         memoryReportsEnabled(settings),
         T("Memory reports", "Отчёты памяти"),
         "rep",
       ),
-      toggle(proactive.enabled, T("Writes on her own", "Сама пишет"), "pro"),
+      toggle(proactive.enabled, T("Writes on her own", "Автосводки"), "pro"),
       insightSwitch(proactive.insightTimes, T),
       ...insightTimes(proactive.insightTimes),
       menuBackLine(ctx, PARENT),
