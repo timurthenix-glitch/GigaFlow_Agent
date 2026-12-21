@@ -99,7 +99,7 @@ function securityHeaders(): Record<string, string> {
 function htmlCsp(): string {
   return [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' https://telegram.org",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://images.openfoodfacts.org https://*.openfoodfacts.org",
     "font-src 'self'",

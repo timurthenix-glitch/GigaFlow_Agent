@@ -1,4 +1,4 @@
-import { api, getInitData, getTelegram } from "./api.js";
+import { api, getInitData, getTelegram, loadTelegramSdk } from "./api.js";
 import { icon } from "./icons.js";
 import { compressImage } from "./image.js";
 import { friendlyCameraError, scanBarcodeFromImage, startScanner, stopScanner } from "./scanner.js";
@@ -100,10 +100,11 @@ function applyTheme() {
   }
 }
 
-function initTelegram() {
-  applyTheme();
-  const tg = getTelegram();
-  if (!tg) return;
+const wiredTelegramApps = new WeakSet();
+
+function wireTelegram(tg) {
+  if (!tg || typeof tg !== "object" || wiredTelegramApps.has(tg)) return;
+  wiredTelegramApps.add(tg);
   try {
     tg.ready?.();
     tg.expand?.();
@@ -112,6 +113,26 @@ function initTelegram() {
   } catch {
     /* не критично */
   }
+}
+
+function initTelegram() {
+  applyTheme();
+  wireTelegram(getTelegram());
+  loadTelegramSdk();
+  // Официальный SDK грузится асинхронно: если он пришёл позже нашего fallback,
+  // всё равно вызываем ready()/expand() и подписываемся на смену темы.
+  let attempts = 0;
+  const timer = window.setInterval(() => {
+    attempts += 1;
+    const sdk = window.Telegram?.WebApp;
+    if (sdk) {
+      wireTelegram(sdk);
+      applyTheme();
+      window.clearInterval(timer);
+    } else if (attempts >= 24) {
+      window.clearInterval(timer);
+    }
+  }, 250);
 }
 
 function haptic(kind = "impact", style = "light") {
@@ -278,7 +299,7 @@ async function boot() {
       code: "NO_TELEGRAM",
       title: "Откройте через Telegram",
       message:
-        "Это дневник питания GigaFlow. Он работает внутри Telegram: напишите боту GigaFlow и нажмите кнопку «Калории».",
+        "Это дневник питания GigaFlow. Он работает внутри Telegram: напишите боту GigaFlow и нажмите кнопку «Питание».",
     };
     renderScreen();
     return;

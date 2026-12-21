@@ -1,11 +1,11 @@
 ---
 name: calorie-diary
-description: "Дневник питания GigaFlow в Telegram Mini App «Калории»: фото блюда, штрихкоды российских продуктов, норма КБЖУ по росту и весу. Load when the user asks to count calories, keep a food diary, log a meal by photo or barcode, or asks where the calorie counter is."
+description: "Дневник питания GigaFlow в Telegram Mini App «Питание»: фото блюда, штрихкоды российских продуктов, норма КБЖУ по росту и весу. Load when the user asks to count calories, keep a food diary, log a meal by photo or barcode, or asks where the calorie counter is."
 ---
 
 # Дневник питания GigaFlow
 
-В личном чате с ботом рядом с полем ввода есть кнопка **«Калории»** — она открывает
+В личном чате с ботом рядом с полем ввода есть кнопка **«Питание»** — она открывает
 Telegram Mini App «GigaFlow · Питание». Постоянная ссылка:
 <https://gigaflow.48.103.239.38.nip.io/miniapp/>
 
@@ -22,7 +22,7 @@ Telegram Mini App «GigaFlow · Питание». Постоянная ссыл�
 ## Как отвечать
 
 - Если просят «посчитай калории», «запиши еду», «дневник питания» или спрашивают,
-  где считать КБЖУ, предложи открыть кнопку **«Калории»** рядом с полем ввода.
+  где считать КБЖУ, предложи открыть кнопку **«Питание»** рядом с полем ввода.
 - В личном чате можно показать кнопку Mini App:
 
   ```html

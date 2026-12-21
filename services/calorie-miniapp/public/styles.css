@@ -245,15 +245,13 @@ legend {
   vertical-align: middle;
 }
 .app-shell {
-  width: min(100%, 480px);
+  width: 100%;
   min-height: 100dvh;
-  margin: 0 auto;
   position: relative;
   background:
     radial-gradient(520px 280px at 92% -4%, var(--bg-glow), transparent 68%),
     var(--bg);
   color: var(--ink);
-  box-shadow: 0 0 90px rgba(10, 34, 22, 0.12);
   overflow-x: clip;
 }
 .offscreen-reader {
@@ -282,6 +280,9 @@ legend {
 
 /* ---------- Boot / states ---------- */
 .boot {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -363,6 +364,9 @@ legend {
   font-size: 13px;
 }
 .state-screen {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
   min-height: 100dvh;
   padding: calc(30px + env(safe-area-inset-top)) 26px calc(30px + env(safe-area-inset-bottom));
   display: flex;
@@ -542,6 +546,9 @@ legend {
 
 /* ---------- Onboarding ---------- */
 .onboarding {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -1385,6 +1392,9 @@ legend {
 
 /* ---------- Main screens ---------- */
 .screen {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
   min-height: 100dvh;
   padding: calc(14px + env(safe-area-inset-top)) 18px calc(150px + env(safe-area-inset-bottom));
   display: flex;
@@ -2147,7 +2157,7 @@ legend {
 .fab {
   position: fixed;
   z-index: 41;
-  right: max(18px, calc((100vw - 480px) / 2 + 18px));
+  right: max(18px, calc((100vw - 520px) / 2 + 18px));
   bottom: calc(92px + env(safe-area-inset-bottom));
   width: 56px;
   height: 56px;
@@ -2227,8 +2237,8 @@ dialog.sheet {
   margin: 0 auto;
   padding: 0;
   border: 0;
-  width: min(100%, 480px);
-  max-width: 480px;
+  width: min(100%, 520px);
+  max-width: 520px;
   max-height: 94dvh;
   background: var(--surface);
   color: var(--ink);

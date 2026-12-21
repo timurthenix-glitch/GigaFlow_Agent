@@ -32,7 +32,7 @@ const response = await fetch(`https://api.telegram.org/bot${token}/setChatMenuBu
   body: JSON.stringify({
     menu_button: {
       type: "web_app",
-      text: "Калории",
+      text: "Питание",
       web_app: { url },
     },
   }),
