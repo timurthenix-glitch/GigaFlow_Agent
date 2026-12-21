@@ -1,0 +1,20 @@
+# /home/iva/.config/systemd/user/iva-miniapp.service
+[Unit]
+Description=GigaFlow Calorie Mini App (Питание)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/iva/iva
+EnvironmentFile=/home/iva/iva/.env
+Environment=MINIAPP_PORT=8731
+Environment=MINIAPP_HOST=127.0.0.1
+Environment=ASSISTANT_TIMEZONE=Europe/Moscow
+ExecStart=/usr/bin/env "CALORIE_MINIAPP_DATA_DIR=/home/iva/iva/data/calorie-miniapp" /usr/bin/node /home/iva/iva/services/calorie-miniapp/server.ts
+Restart=always
+RestartSec=2
+UMask=0077
+OOMPolicy=continue
+
+[Install]
+WantedBy=default.target
