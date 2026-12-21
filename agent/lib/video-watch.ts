@@ -12,8 +12,8 @@ import { transcribeGigachat } from "./gigachat.ts";
 import { resolveModelProvider } from "./model-provider.ts";
 import { recordVisionUsage } from "./usage-tap.ts";
 
-const MAX_DURATION_SEC = 600;
-const TARGET_FRAMES = 12;
+const MAX_DURATION_SEC = 300;
+const TARGET_FRAMES = 8;
 const FRAME_WIDTH = 360;
 const FRAME_FORMAT =
   "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b[height<=720]/b";
@@ -445,12 +445,74 @@ export type WatchVideoResult = {
   hasTranscript: boolean;
 };
 
-export async function watchVideo(
+const CACHE_TTL_MS = 30 * 60_000;
+const CACHE_MAX = 16;
+const reportCache = new Map<string, { at: number; result: WatchVideoResult }>();
+const pendingVideos = new Map<string, Promise<WatchVideoResult>>();
+let watchQueue: Promise<void> = Promise.resolve();
+
+function cachedReport(url: string): WatchVideoResult | null {
+  const hit = reportCache.get(url);
+  if (!hit) return null;
+  if (Date.now() - hit.at > CACHE_TTL_MS) {
+    reportCache.delete(url);
+    return null;
+  }
+  return hit.result;
+}
+
+function rememberReport(url: string, result: WatchVideoResult): void {
+  reportCache.delete(url);
+  reportCache.set(url, { at: Date.now(), result });
+  while (reportCache.size > CACHE_MAX) {
+    const oldest = reportCache.keys().next().value;
+    if (oldest === undefined) break;
+    reportCache.delete(oldest);
+  }
+}
+
+/** Один тяжёлый разбор видео за раз: дешёвый VPS не захлёбывается от параллельных ffmpeg. */
+function enqueueVideo<T>(task: () => Promise<T>): Promise<T> {
+  const run = watchQueue.then(task, task);
+  watchQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+export function watchVideo(
   url: string,
   options: WatchVideoOptions = {},
 ): Promise<WatchVideoResult> {
   if (!isVideoUrl(url))
-    throw new VideoWatchError("Ссылка не похожа на видео TikTok или YouTube");
+    return Promise.reject(
+      new VideoWatchError("Ссылка не похожа на видео TikTok или YouTube"),
+    );
+  // Кэш и очередь — только для боевого пути с реальными зависимостями.
+  if (options.run || options.describe || options.transcribeAudio)
+    return watchVideoUncached(url, options);
+  const key = url.trim();
+  const hit = cachedReport(key);
+  if (hit) return Promise.resolve(hit);
+  const inFlight = pendingVideos.get(key);
+  if (inFlight) return inFlight;
+  const job = enqueueVideo(() => watchVideoUncached(url, options))
+    .then((result) => {
+      rememberReport(key, result);
+      return result;
+    })
+    .finally(() => {
+      pendingVideos.delete(key);
+    });
+  pendingVideos.set(key, job);
+  return job;
+}
+
+async function watchVideoUncached(
+  url: string,
+  options: WatchVideoOptions = {},
+): Promise<WatchVideoResult> {
   const run = options.run ?? runExecFile;
   const describe = options.describe ?? describeImage;
   const transcribeFn = options.transcribeAudio ?? transcribeAudio;
@@ -470,6 +532,8 @@ export async function watchVideo(
         ? info.durationSec
         : await probeDuration(videoPath, run, signal);
 
+    // Звук извлекаем, пока vision-модель читает кадры: меньше общее время ответа.
+    const audioPromise = makeAudio(videoPath, dir, run, signal);
     let frames = "";
     try {
       frames = await (async () => {
@@ -484,7 +548,7 @@ export async function watchVideo(
             "-i",
             videoPath,
             "-vf",
-            `fps=1/${interval},scale=${FRAME_WIDTH}:-2,tile=4x4`,
+            `fps=1/${interval},scale=${FRAME_WIDTH}:-2,tile=4x2`,
             "-frames:v",
             "1",
             sheetPath,
@@ -505,7 +569,7 @@ export async function watchVideo(
       );
     }
 
-    const audio = await makeAudio(videoPath, dir, run, signal);
+    const audio = await audioPromise;
     const transcript = audio ? await transcribeFn(audio) : "";
 
     const report = formatVideoReport({
