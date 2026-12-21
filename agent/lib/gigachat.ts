@@ -382,6 +382,17 @@ export async function toGigachatBody(
         messages[lastUser].content = `${lastUserText}\n\n[В этом диалоге инструмент уже находил репозиторий: ${found}. Если пользователь просит ссылку на репозиторий, используй её.]`;
       }
     }
+    // «Предложи варианты» после обсуждения: GigaChat надёжнее следует подсказке в самой
+    // реплике, чем длинной системной инструкции. Только личный чат: в группе callback_data
+    // до бота не доходит.
+    const choiceText = messages[lastUser].content;
+    if (
+      typeof choiceText === "string" &&
+      /chat_type:\s*private/u.test(choiceText) &&
+      /(?:вариант|варинат|альтернатив|\boptions?\b)/iu.test(choiceText)
+    ) {
+      messages[lastUser].content = `${choiceText}\n\n[Если пользователь просит предложить или сравнить варианты выбора, ответь карточкой выбора: 2–4 конкретных варианта с жирным названием и одной строкой сути, затем один короткий вопрос и для каждого варианта отдельная кнопка <tg-button-row><tg-button type="callback_data" data="Название варианта">Название варианта</tg-button></tg-button-row>. data — короткое название выбора (до 30 русских букв), не код. Не отвечай простым списком без кнопок.]`;
+    }
   }
   if (systemTexts.length > 0)
     messages.unshift({ role: "system", content: [...new Set(systemTexts)].join("\n\n") });

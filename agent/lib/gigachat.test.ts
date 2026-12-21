@@ -375,6 +375,49 @@ describe("toGigachatBody", () => {
     const last = (out.messages as Array<Record<string, unknown>>).at(-1)!;
     assert.equal(last.content, "Спасибо, понял");
   });
+
+  test("просьба предложить варианты в личном чате получает подсказку про карточку выбора", async () => {
+    const out = await toGigachatBody(
+      {
+        model: "GigaChat-2-Pro",
+        messages: [
+          { role: "system", content: "Правила." },
+          {
+            role: "user",
+            content:
+              "<telegram_context>\nchat_type: private\n</telegram_context>\n\nдавай предложи варианты",
+          },
+        ],
+      },
+      noUpload,
+    );
+    const text = String(
+      (out.messages as Array<Record<string, unknown>>).at(-1)!.content,
+    );
+    assert.match(text, /ответь карточкой выбора/u);
+    assert.match(text, /<tg-button-row><tg-button type="callback_data"/u);
+  });
+
+  test("в группе подсказка про callback-кнопки не добавляется", async () => {
+    const out = await toGigachatBody(
+      {
+        model: "GigaChat-2-Pro",
+        messages: [
+          { role: "system", content: "Правила." },
+          {
+            role: "user",
+            content:
+              "<telegram_context>\nchat_type: group\n</telegram_context>\n\nдавай предложи варианты",
+          },
+        ],
+      },
+      noUpload,
+    );
+    const text = String(
+      (out.messages as Array<Record<string, unknown>>).at(-1)!.content,
+    );
+    assert.doesNotMatch(text, /ответь карточкой выбора/u);
+  });
 });
 
 describe("fromGigachatResponse / fromGigachatChunk", () => {
