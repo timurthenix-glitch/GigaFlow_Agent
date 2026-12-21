@@ -34,7 +34,7 @@ const OFF_FIELDS = [
 ].join(",");
 
 const POSITIVE_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const NEGATIVE_CACHE_TTL_MS = 60 * 60 * 1000;
+const NEGATIVE_CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX = 1000;
 
 export interface ProductServiceOptions {
@@ -300,7 +300,7 @@ export class ProductService {
     this.nationalCatalogMinIntervalMs = options.nationalCatalogMinIntervalMs ?? 1_000;
     this.nationalCatalogTimeoutMs = options.nationalCatalogTimeoutMs ?? 8_000;
     this.metroMinIntervalMs = options.metroMinIntervalMs ?? 1_200;
-    this.metroTimeoutMs = options.metroTimeoutMs ?? 8_000;
+    this.metroTimeoutMs = options.metroTimeoutMs ?? 6_000;
     this.sharedCatalog = options.sharedCatalog ?? null;
   }
 
@@ -459,29 +459,37 @@ export class ProductService {
   }
 
   private async fetchMetroNow(code: string): Promise<ProductLookup | null> {
-    let response: Response;
-    try {
-      response = await this.fetchImpl(METRO_GRAPHQL_URL, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          "Accept-Language": "ru-RU,ru;q=0.9",
-          "User-Agent":
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 GigaFlowCalories/1.0",
-          Origin: "https://online.metro-cc.ru",
-          Referer: "https://online.metro-cc.ru/",
-        },
-        body: JSON.stringify({
-          query: METRO_BARCODE_QUERY,
-          variables: { code },
-        }),
-        signal: AbortSignal.timeout(this.metroTimeoutMs),
-      });
-    } catch (error) {
-      this.log(`[products] METRO недоступен: ${(error as Error).name}`);
-      return null;
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        response = await this.fetchImpl(METRO_GRAPHQL_URL, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "Accept-Language": "ru-RU,ru;q=0.9",
+            "User-Agent":
+              "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 GigaFlowCalories/1.0",
+            Origin: "https://online.metro-cc.ru",
+            Referer: "https://online.metro-cc.ru/",
+          },
+          body: JSON.stringify({
+            query: METRO_BARCODE_QUERY,
+            variables: { code },
+          }),
+          signal: AbortSignal.timeout(this.metroTimeoutMs),
+        });
+        break;
+      } catch (error) {
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          continue;
+        }
+        this.log(`[products] METRO недоступен: ${(error as Error).name}`);
+        return null;
+      }
     }
+    if (!response) return null;
     if (!response.ok) {
       this.log(`[products] METRO GraphQL HTTP ${response.status}`);
       return null;
@@ -544,6 +552,7 @@ export class ProductService {
 
   private remember(code: string, result: ProductLookup): void {
     this.cache.delete(code);
+    if (!result.found) return;
     this.cache.set(code, { at: this.now(), result: structuredClone(result) });
     while (this.cache.size > CACHE_MAX) {
       const oldest = this.cache.keys().next().value;

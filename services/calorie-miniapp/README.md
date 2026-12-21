@@ -116,7 +116,7 @@ node services/calorie-miniapp/server.ts
 node --test services/calorie-miniapp/lib/*.test.ts
 ```
 
-60 тестов: расчёты КБЖУ, initData, хранилище, продукты (OFF, проверенные
+62 теста: расчёты КБЖУ, initData, хранилище, продукты (OFF, проверенные
 карточки, Национальный каталог, METRO, barcode-list, общий кэш), разбор
 vision-ответа, интеграционный HTTP (авторизация, дневник, статистика, штрихкоды,
 свои блюда, лимит распознавания, статика и path traversal). Визуальный e2e —

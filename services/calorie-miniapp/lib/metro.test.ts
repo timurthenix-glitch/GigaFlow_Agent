@@ -116,3 +116,49 @@ await test("ProductService: METRO подхватывает товар по шт�
   });
   assert.equal(calls.includes("https://supergraph.metro-cc.ru/graphql"), true);
 });
+
+await test("ProductService: после сетевой ошибки METRO запрос повторяется один раз", async () => {
+  let metroCalls = 0;
+  const service = new ProductService({
+    barcodeListMinIntervalMs: 0,
+    metroMinIntervalMs: 0,
+    fetchImpl: (async (input: string | URL | Request) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
+      if (url === "https://supergraph.metro-cc.ru/graphql") {
+        metroCalls += 1;
+        if (metroCalls === 1) throw new TypeError("fetch failed");
+        return new Response(JSON.stringify(payload()), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("", { status: 404 });
+    }) as typeof fetch,
+  });
+  const result = await service.lookup(CODE);
+  assert.equal(result.source, "metro");
+  assert.equal(metroCalls, 2);
+});
+
+await test("ProductService: found:false не кэшируется и повторный скан снова пробует источники", async () => {
+  let calls = 0;
+  const service = new ProductService({
+    barcodeListMinIntervalMs: 0,
+    metroMinIntervalMs: 0,
+    fetchImpl: (async () => {
+      calls += 1;
+      return new Response("", { status: 404 });
+    }) as typeof fetch,
+  });
+  const first = await service.lookup("4600000000099");
+  const afterFirst = calls;
+  const second = await service.lookup("4600000000099");
+  assert.equal(first.found, false);
+  assert.equal(second.found, false);
+  assert.equal(calls, afterFirst * 2);
+});
