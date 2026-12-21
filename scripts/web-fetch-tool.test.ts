@@ -252,6 +252,64 @@ test("HTTP-ошибка провайдера превращается в error �
   assert.match(value.error ?? "", /status code: 500/u);
 });
 
+test("404 на GitHub ищет похожий репозиторий и добавляет подсказку", async () => {
+  const calls: string[] = [];
+  const { value } = await withCapturedErrors(async () =>
+    withFetch(
+      (input) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.includes("api.github.com/search/repositories"))
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                items: [
+                  { owner: { login: "x4rto0o" }, name: "dotwave" },
+                  { owner: { login: "radiofun" }, name: "dotwave" },
+                ],
+              }),
+              { status: 200, headers: { "content-type": "application/json" } },
+            ),
+          );
+        return Promise.resolve(new Response("nope", { status: 404 }));
+      },
+      async () =>
+        (await webFetchTool.execute(
+          { url: "https://github.com/x4rt00/dotwave" },
+          context(),
+        )) as FetchResult,
+    ),
+  );
+
+  assert.equal(calls.length, 2, "сам web_fetch и поиск GitHub");
+  assert.match(value.error ?? "", /status code: 404/u);
+  assert.match(
+    value.error ?? "",
+    /x4rto0o\/dotwave — https:\/\/github\.com\/x4rto0o\/dotwave/u,
+  );
+});
+
+test("404 не на GitHub не запускает поиск репозитория", async () => {
+  let calls = 0;
+  const { value } = await withCapturedErrors(async () =>
+    withFetch(
+      () => {
+        calls += 1;
+        return Promise.resolve(new Response("nope", { status: 404 }));
+      },
+      async () =>
+        (await webFetchTool.execute(
+          { url: "https://example.com/missing" },
+          context(),
+        )) as FetchResult,
+    ),
+  );
+
+  assert.equal(calls, 1);
+  assert.match(value.error ?? "", /status code: 404/u);
+  assert.doesNotMatch(value.error ?? "", /похожим названием/u);
+});
+
 test("результат фреймворка без числового status возвращается как error", async () => {
   const { value } = await withCapturedErrors(async () =>
     withFrameworkExecute(

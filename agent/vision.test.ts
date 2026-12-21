@@ -68,6 +68,17 @@ await test("модель назвала цвет квадрата = видит �
   );
 });
 
+await test("ответ по-русски «Красный» тоже считается верным", async (t) => {
+  muteErrors(t);
+  const { probe, state } = probeOver([
+    () => answer("Красный."),
+  ]);
+
+  assert.equal(await probe(), true);
+  assert.equal(await probe(), true);
+  assert.equal(state.calls, 1);
+});
+
 // «a valid image is required» несёт red подстрокой: по includes слепая модель объявила бы
 // себя зрячей, и картинки уходили бы в пустоту.
 await test("red только словом: «required» в ответе — не цвет", async (t) => {

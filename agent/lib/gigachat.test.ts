@@ -264,10 +264,116 @@ describe("toGigachatBody", () => {
       },
       noUpload,
     );
-    assert.deepEqual(out.messages, [
-      { role: "system", content: "Правила.\n\nЕщё правила." },
-      { role: "user", content: "ок" },
-    ]);
+    const messages = out.messages as Array<Record<string, unknown>>;
+    assert.equal(messages.length, 2);
+    assert.equal(messages[0].role, "system");
+    assert.match(
+      String(messages[0].content),
+      /^Правила\.\n\nЕщё правила\.\n\nСлужебные дата/u,
+    );
+    assert.deepEqual(messages[1], { role: "user", content: "ок" });
+  });
+
+  test("системная подсказка требует опираться на подпись и проверять ссылки", async () => {
+    const out = await toGigachatBody(
+      {
+        model: "GigaChat-2-Pro",
+        messages: [
+          { role: "system", content: "Правила." },
+          { role: "user", content: "Дай ссылку на репозиторий" },
+        ],
+      },
+      noUpload,
+    );
+    const system = String(
+      (out.messages as Array<Record<string, unknown>>)[0].content,
+    );
+    assert.match(system, /Подпись пользователя под фото или файлом/u);
+    assert.match(system, /сначала вызови web_fetch/u);
+    assert.match(system, /Не выдавай неработающую ссылку/u);
+  });
+
+  test("проверенный инструментом репозиторий подставляется в последнюю реплику со ссылкой", async () => {
+    const out = await toGigachatBody(
+      {
+        model: "GigaChat-2-Pro",
+        messages: [
+          { role: "system", content: "Правила." },
+          { role: "user", content: "Дай ссылку на скачку" },
+          {
+            role: "assistant",
+            tool_calls: [
+              {
+                id: "call_repo",
+                type: "function",
+                function: {
+                  name: "web_fetch",
+                  arguments: '{"url":"https://github.com/x4rt00/dotwave"}',
+                },
+              },
+            ],
+          },
+          {
+            role: "tool",
+            tool_call_id: "call_repo",
+            content: JSON.stringify({
+              error:
+                "web_fetch: 404. На GitHub есть репозиторий с похожим названием: https://github.com/x4rto0o/dotwave.",
+            }),
+          },
+          { role: "assistant", content: "Не нашёл." },
+          {
+            role: "user",
+            content:
+              "https://www.tiktok.com/t/ZT5tp8SuQ/\n\nДай ссылку из ролика на репозиторий",
+          },
+        ],
+      },
+      noUpload,
+    );
+    const last = (out.messages as Array<Record<string, unknown>>).at(-1)!;
+    assert.equal(last.role, "user");
+    assert.match(
+      String(last.content),
+      /инструмент уже находил репозиторий: https:\/\/github\.com\/x4rto0o\/dotwave\./u,
+    );
+    assert.doesNotMatch(String(last.content), /dotwave\.\./u);
+  });
+
+  test("без ссылки в последней реплике найденный репозиторий не навязывается", async () => {
+    const out = await toGigachatBody(
+      {
+        model: "GigaChat-2-Pro",
+        messages: [
+          { role: "system", content: "Правила." },
+          {
+            role: "assistant",
+            tool_calls: [
+              {
+                id: "call_repo2",
+                type: "function",
+                function: {
+                  name: "web_fetch",
+                  arguments: '{"url":"https://github.com/x4rt00/dotwave"}',
+                },
+              },
+            ],
+          },
+          {
+            role: "tool",
+            tool_call_id: "call_repo2",
+            content: JSON.stringify({
+              error:
+                "web_fetch: 404. https://github.com/x4rto0o/dotwave.",
+            }),
+          },
+          { role: "user", content: "Спасибо, понял" },
+        ],
+      },
+      noUpload,
+    );
+    const last = (out.messages as Array<Record<string, unknown>>).at(-1)!;
+    assert.equal(last.content, "Спасибо, понял");
   });
 });
 

@@ -191,8 +191,9 @@ export const MODEL_PROVIDERS = {
     // Модель рассуждение не возвращает и назад не принимает.
     replaysReasoning: false,
     toolNameMax: TOOL_NAME_MAX,
-    // Vision — сама модель чата (GigaChat-2-Pro/Max принимают картинку через attachments);
-    // отдельная переменная оставлена на случай, если владельцу нужен другой vision-провод.
+    // Vision — та же модель GigaChat, но картинка идёт через текстовое описание (vision.ts):
+    // с attachment'ом в одном сообщении GigaChat-2-Pro игнорирует подпись пользователя.
+    // Отдельная переменная оставлена на случай, если владельцу нужен другой vision-провод.
     visionModelVar: "GIGACHAT_VISION_MODEL",
     defaultVisionModel: null,
   },

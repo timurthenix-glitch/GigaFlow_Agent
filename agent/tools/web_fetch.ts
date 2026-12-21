@@ -6,6 +6,7 @@ import {
   probeWebText,
   reportWebGate,
 } from "../lib/web-gate.ts";
+import { suggestGithubRepo } from "../lib/github-repo-suggest.ts";
 import { traceEnterToolScope } from "../lib/trace.ts";
 
 // Обёртка над штатным web_fetch eve. Сам запрос не переписан НАМЕРЕННО: у
@@ -35,6 +36,22 @@ interface FrameworkWebFetchResult {
   url: string;
 }
 
+// 404 на github.com/<owner>/<repo> часто означает опечатку OCR (0/o, 1/l).
+// Подсказка идёт тем же web-гейтом, что и любой текст ошибки; сбой поиска не ломает вызов.
+async function githubNotFoundHint(requested: string): Promise<string> {
+  try {
+    const suggestion = await suggestGithubRepo(requested);
+    if (!suggestion) return "";
+    const gated = gateWebError(
+      `web_fetch ${requested} github hint`,
+      `Возможно, в адресе опечатка. На GitHub есть репозиторий с похожим названием: ${suggestion.fullName} — ${suggestion.url}.`,
+    );
+    return gated.error;
+  } catch {
+    return "";
+  }
+}
+
 export default defineTool({
   description:
     "Fetch a URL and return its content (read-only). URL must be fully formed https://. " +
@@ -53,11 +70,18 @@ export default defineTool({
     try {
       raw = (await webFetch.execute(input, ctx));
     } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
       const gatedError = gateWebError(
         `web_fetch ${requested}`,
-        (e as Error).message,
+        message,
       );
-      return { ...gatedError, error: `web_fetch: ${gatedError.error}` };
+      const hint = /status code:\s*404\b/iu.test(message)
+        ? await githubNotFoundHint(requested)
+        : "";
+      return {
+        ...gatedError,
+        error: `web_fetch: ${gatedError.error}${hint ? ` ${hint}` : ""}`,
+      };
     }
 
     if (typeof raw.status !== "number") {
@@ -70,7 +94,12 @@ export default defineTool({
 
     if (raw.status < 200 || raw.status >= 300) {
       const gatedError = gateWebError(`web_fetch ${requested}`, raw.content);
-      return { ...gatedError, error: `web_fetch: ${gatedError.error}` };
+      const hint =
+        raw.status === 404 ? await githubNotFoundHint(requested) : "";
+      return {
+        ...gatedError,
+        error: `web_fetch: ${gatedError.error}${hint ? ` ${hint}` : ""}`,
+      };
     }
 
     const gated = gateWebText(raw.content);

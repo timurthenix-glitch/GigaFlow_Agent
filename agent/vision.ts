@@ -209,7 +209,8 @@ async function describeWithSubscription(
 const PROBE_PROMPT = "What colour is this image? Answer with one word.";
 // Слово целиком: «a valid image is required» содержит red подстрокой и объявило бы
 // слепую модель зрячей.
-const PROBE_ANSWER = /\bred\b/iu;
+// «red» ловим целым словом (required — не цвет), а GigaChat часто отвечает по-русски.
+const PROBE_ANSWER = /(?<![\p{L}])(?:red|красн\p{L}*)(?![\p{L}])/iu;
 // Пока вердикта нет, hasRefs истинно на КАЖДОМ шаге tool-loop, и каждый шаг платил бы
 // за новый поход к молчащему провайдеру. После транзиентного сбоя держим паузу.
 const PROBE_COOLDOWN_MS = 60_000;
@@ -337,6 +338,11 @@ function modelProbe(model: string) {
 export function chatModelSeesImages(
   model = providerConfig.textModel,
 ): Promise<boolean> {
+  // GigaChat-2-Pro с attachment'ом в одном сообщении игнорирует подпись пользователя
+  // и отвечает описанием картинки. Через текстовое описание vision-модели модель
+  // следует подписи и проверяет ссылки инструментами, поэтому для GigaChat всегда
+  // идём текстовым путём (см. agent/vision.ts describeImage).
+  if (providerName === "gigachat") return Promise.resolve(false);
   if (
     providerName === "codex" ||
     providerName === "claude" ||

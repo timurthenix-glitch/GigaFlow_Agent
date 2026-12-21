@@ -50,6 +50,7 @@ Facts worth knowing (checked against the official docs, 12.2026):
 - **Freemium**: individuals get 365M free tokens for 12 months (Lite 250M / Pro 40M / Max 25M / Ultra 50M) — a club of friends lives on this for months.
 - **One stream**: individuals get a single generation stream — Giga queues `chat/completions` calls (default `GIGACHAT_MAX_STREAMS=1`) so parallel turns never fight.
 - **Wire format**: GigaChat speaks `functions`/`function_call`, not OpenAI's `tools`/`tool_calls`; images go through `POST /files` + `attachments`, not `image_url`. The translation lives in `agent/lib/gigachat.ts` — the rest of the agent doesn't know the difference.
+- **Images in GigaFlow**: an incoming picture is described by the same GigaChat vision model as text (`describeImage`) before the chat turn. GigaChat-2-Pro ignores the user's caption when the image is attached directly, so this fork does not pass raw images to the chat model.
 - **Extras on the same key**: voice transcription (audio attachments), image generation (the `giga_image` tool, built-in `text2image`), and optional hybrid-search embeddings (`EmbeddingsGigaR`) — see `MEMORY_EMBED_PROVIDER=gigachat`.
 
 Start with Go: half the price, ~23 models to switch between (the wizard pulls the live list, so new ones like `kimi-k3` appear on their own). Keys, model pick and context-window settings live in [configuration.md](configuration.md).
