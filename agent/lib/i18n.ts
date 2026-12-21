@@ -132,6 +132,20 @@ export const COMMANDS: ReadonlyArray<Command> = [
   },
   { command: "tasks", en: "show tasks", ru: "показать задачи" },
   { command: "digest", en: "daily brief", ru: "обзор дня" },
+  {
+    command: "secretary",
+    en: "group secretary: on|off|status|forget confirm",
+    ru: "секретарь группы: on|off|status|forget confirm",
+    args: {
+      en: "[on|off|status|forget confirm]",
+      ru: "[on|off|status|forget confirm]",
+    },
+  },
+  {
+    command: "missed",
+    en: "what did I miss in the group (private chat)",
+    ru: "что я пропустил в группе (в личке)",
+  },
 ];
 
 // Текст /help на текущем языке. Генерится на каждый вызов (язык мог смениться).

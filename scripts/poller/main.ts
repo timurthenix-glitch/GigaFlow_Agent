@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isColleaguesEnabled, parseColleaguesConfig } from "#lib/colleagues.ts";
 import { readSettings } from "#lib/settings.ts";
+import { captureGroupUpdate } from "#lib/group-memory.ts";
 
 import { COLLECT_QUIET_MS } from "../lib/telegram-collect.ts";
 import {
@@ -221,13 +222,22 @@ export async function processTelegramUpdate(
     admitImpl = admitTelegramUpdate,
     saveOffsetImpl = saveOffset,
     logImpl = log,
+    captureImpl = captureGroupUpdate,
   }: {
     handleControlImpl?: typeof handleControl;
     admitImpl?: typeof admitTelegramUpdate;
     saveOffsetImpl?: (offset: number) => Promise<void>;
     logImpl?: (...args: unknown[]) => void;
+    captureImpl?: (update: Parameters<typeof handleControl>[0]) => unknown;
   } = {},
 ): Promise<{ offset: number; ingressBlocked: boolean }> {
+  // «Секретарь группы»: архив пополняется ДО allowlist/control, поэтому в него
+  // попадают все видимые боту сообщения участников включённого чата.
+  try {
+    await captureImpl(update);
+  } catch (error) {
+    logImpl("group secretary capture failed:", errorMessage(error));
+  }
   const controlResult = await handleControlSafely(update, {
     handleControlImpl,
     logImpl,

@@ -14,6 +14,10 @@ import {
   TELEGRAM_MESSAGE_ENVELOPE_KEYS,
   TELEGRAM_MESSAGE_TEXT_KEYS,
 } from "#lib/telegram-parts.ts";
+import {
+  getEnabledGroupByChatId,
+  isGroupSecretaryParticipant,
+} from "#lib/group-memory.ts";
 import { isRecord } from "../../packages/guards/index.ts";
 
 export type TelegramId = string | number;
@@ -834,7 +838,16 @@ export function shouldQueueBusyUpdate(
       allowedUserIds instanceof Set
         ? allowedUserIds
         : new Set(allowedUserIds ?? []);
-    if (!allowed.size || !allowed.has(from)) return false;
+    if (!allowed.has(from)) {
+      const chatType = message.chat?.type;
+      const guest =
+        (chatType === "group" || chatType === "supergroup") &&
+        typeof message.chat?.id === "number" &&
+        getEnabledGroupByChatId(message.chat.id) !== null
+          ? true
+          : chatType === "private" && isGroupSecretaryParticipant(from);
+      if (!guest) return false;
+    }
   }
   if (message.chat?.type === "private") return true;
   if (message.chat?.type === "channel") return false;

@@ -21,6 +21,10 @@ import {
 } from "../lib/telegram-collect.ts";
 import { traceBridgeAdmission } from "#lib/trace.ts";
 import { isColleaguesEnabled } from "#lib/colleagues.ts";
+import {
+  getEnabledGroupByChatId,
+  isGroupSecretaryParticipant,
+} from "#lib/group-memory.ts";
 import { ALLOWED, BOT_USERNAME, DATA_DIR, log } from "./config.ts";
 import {
   botIdFromUpdate,
@@ -117,10 +121,13 @@ function senderPolicy(
     colleaguesEnabled = false,
     peerBotIds,
     receiverBotId,
+    secretaryGuest = false,
   }: {
     readonly colleaguesEnabled?: boolean;
     readonly peerBotIds?: ReadonlySet<string>;
     readonly receiverBotId?: string | null;
+    /** A human admitted only by an explicitly enabled group-secretary chat. */
+    readonly secretaryGuest?: boolean;
   } = {},
 ): "allowed" | "terminal-drop" | "unownable" {
   if (sender?.id === undefined) return "unownable";
@@ -135,8 +142,25 @@ function senderPolicy(
     }
     return "terminal-drop";
   }
-  if (allowedUserIds.size === 0) return "terminal-drop";
-  return allowedUserIds.has(senderId) ? "allowed" : "terminal-drop";
+  if (allowedUserIds.has(senderId)) return "allowed";
+  if (secretaryGuest) return "allowed";
+  return "terminal-drop";
+}
+
+// Участник включённой группы или её известный автор может попасть в очередь
+// только как гость «Секретаря группы». Остальные по-прежнему отсекаются.
+function isSecretaryGuestUpdate(update: TelegramQueueUpdate): boolean {
+  const message = update.message;
+  const sender = message?.from;
+  if (!message || !sender || sender.is_bot === true) return false;
+  if (sender.id === undefined) return false;
+  const chat = message.chat;
+  if (!chat) return false;
+  if (chat.type === "group" || chat.type === "supergroup") {
+    return typeof chat.id === "number" && getEnabledGroupByChatId(chat.id) !== null;
+  }
+  if (chat.type === "private") return isGroupSecretaryParticipant(String(sender.id));
+  return false;
 }
 
 function admissionPolicy(
@@ -171,6 +195,7 @@ function admissionPolicy(
     colleaguesEnabled: hasMessage && colleaguesEnabled,
     peerBotIds,
     receiverBotId,
+    secretaryGuest: hasMessage && isSecretaryGuestUpdate(update),
   });
   if (senderDecision !== "allowed") return { action: senderDecision };
 

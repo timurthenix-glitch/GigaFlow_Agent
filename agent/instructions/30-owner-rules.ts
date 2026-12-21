@@ -1,5 +1,6 @@
 import { defineDynamic, defineInstructions } from "eve/instructions";
 import { ownerRulesDir, ownerRulesMarkdown } from "../lib/owner-rules.ts";
+import { isGroupSecretaryRestrictedTurn } from "../lib/group-secretary-auth.ts";
 
 export { ownerRulesMarkdown } from "../lib/owner-rules.ts";
 
@@ -9,7 +10,9 @@ export { ownerRulesMarkdown } from "../lib/owner-rules.ts";
 // (scripts/lib/authored-paths.ts: isLiveInstructionPath), пишет их write_file.
 export default defineDynamic({
   events: {
-    "turn.started": () =>
-      defineInstructions({ markdown: ownerRulesMarkdown(ownerRulesDir()) }),
+    "turn.started": (_event, ctx) =>
+      isGroupSecretaryRestrictedTurn(ctx)
+        ? null
+        : defineInstructions({ markdown: ownerRulesMarkdown(ownerRulesDir()) }),
   },
 });

@@ -956,7 +956,10 @@ export async function startIvaServer(options: StartServerOptions = {}) {
       record.messages.splice(msgInsertIndex, 0, ...instructionUserMessages);
       sessions.save(record);
     }
-    if (skills.size > 0) {
+    const restrictedTools =
+      record.auth?.current?.attributes?.iva_restricted === "1" ||
+      record.auth?.initiator?.attributes?.iva_restricted === "1";
+    if (skills.size > 0 && !restrictedTools) {
       const catalog = [...skills.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, s]) => `- ${name}: ${s.description}`)
@@ -1605,6 +1608,7 @@ export async function startIvaServer(options: StartServerOptions = {}) {
           excludeNativeHostTools: body.excludeNativeHostTools ?? true,
           excludeConnections,
           maxToolNameLength,
+          auth: grant.auth,
         });
         await sendWebResponse(res, Response.json({ tools }));
         return;

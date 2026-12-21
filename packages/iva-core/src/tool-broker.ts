@@ -73,7 +73,27 @@ export interface TurnBrokerGrant {
   readonly expiresAt: number;
 }
 
+/**
+ * Turn-scoped allowlist of tool names. Inbound Telegram may put it on auth
+ * attributes for restricted chat modes (e.g. Групповой секретарь); legacy turns
+ * have no attribute and keep the full tool set.
+ */
+function toolAllowlistFromAuth(
+  auth: SessionAuthContext | null | undefined,
+): ReadonlySet<string> | null {
+  const attrs = auth?.current?.attributes ?? auth?.initiator?.attributes;
+  const raw = attrs?.["iva_tool_allowlist"];
+  const text = Array.isArray(raw) ? raw.join(",") : typeof raw === "string" ? raw : "";
+  const names = text
+    .split(/[,\s]+/u)
+    .map((name) => name.trim())
+    .filter(Boolean);
+  return names.length > 0 ? new Set(names) : null;
+}
+
 const COMPACT_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  group_recall:
+    "Read-only group chat memory: groups, search, recent, overview, unread (DM only).",
   memory_search:
     "Search Iva Vault cards and summaries (put spelling variants in one query; history=true for past facts).",
   write_card: "Update Vault Card (fact, truth, merge).",
@@ -356,9 +376,11 @@ export class ToolBroker {
       readonly excludeNativeHostTools?: boolean;
       readonly excludeConnections?: readonly string[];
       readonly maxToolNameLength?: number;
+      readonly auth?: SessionAuthContext | null;
     } = {},
   ): Promise<CompactToolSpec[]> {
     const compact = options.compact === true;
+    const allowedTools = toolAllowlistFromAuth(options.auth);
     const nativeSkip = options.excludeNativeHostTools
       ? new Set(["bash", "read_file", "write_file", "glob", "grep"])
       : new Set<string>();
@@ -377,6 +399,7 @@ export class ToolBroker {
 
     for (const [name, tool] of this.tools.entries()) {
       if (nativeSkip.has(name) || !fitsNameLimit(name)) continue;
+      if (allowedTools && !allowedTools.has(name)) continue;
       specs.push({
         name,
         description: compact
@@ -448,6 +471,7 @@ export class ToolBroker {
       },
     ];
     for (const spec of builtIns) {
+      if (allowedTools && !allowedTools.has(spec.name)) continue;
       if (fitsNameLimit(spec.name)) specs.push(spec);
     }
 
@@ -459,6 +483,7 @@ export class ToolBroker {
       const mcpTools = await server.listTools();
       for (const mt of mcpTools) {
         if (!fitsNameLimit(mt.qualifiedName)) continue;
+        if (allowedTools && !allowedTools.has(mt.qualifiedName)) continue;
         specs.push({
           name: mt.qualifiedName,
           description: compact ? mt.description.slice(0, 180) : mt.description,
@@ -478,6 +503,13 @@ export class ToolBroker {
   ): Promise<{ readonly output: unknown; readonly isError: boolean }> {
     if (grant.abortController.signal.aborted) {
       return { output: { error: "Turn was cancelled" }, isError: true };
+    }
+    const allowedTools = toolAllowlistFromAuth(grant.auth);
+    if (allowedTools && !allowedTools.has(toolName)) {
+      return {
+        output: { error: `Tool "${toolName}" is not available in this chat mode` },
+        isError: true,
+      };
     }
     grant.executedToolCalls += 1;
 

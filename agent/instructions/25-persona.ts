@@ -8,6 +8,7 @@ import {
 } from "../lib/vault-error.ts";
 import { telegramTurnVaultDir, turnTelegramUserId } from "../lib/vault-user.ts";
 import { resolveVaultDir } from "@iva/vault-dir";
+import { isGroupSecretaryRestrictedTurn } from "../lib/group-secretary-auth.ts";
 
 // Динамическая инструкция: каждый турн инжектит PERSONA Ивы (vault/PERSONA.md) в
 // системный промпт — тон, инициативность, стиль ответов, настроенные тестом-квизом в
@@ -46,7 +47,9 @@ export default defineDynamic({
     // turn.started — перечитывается каждый турн, чтобы смена PERSONA в /menu применялась
     // со следующего сообщения без рестарта.
     "turn.started": (_event, ctx) =>
-      isHelperTurn(ctx) || colleagueBotIdOfTurn(ctx) !== null
+      isHelperTurn(ctx) ||
+      colleagueBotIdOfTurn(ctx) !== null ||
+      isGroupSecretaryRestrictedTurn(ctx)
         ? null
         : defineInstructions({ markdown: personaMarkdown(ctx) }),
   },

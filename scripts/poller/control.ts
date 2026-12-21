@@ -109,6 +109,15 @@ import {
   handleManagedBotUpdate,
   type ManagedBotOutcome,
 } from "./managed-bot.ts";
+import {
+  deleteGroupArchive,
+  disableGroup,
+  enableGroup,
+  getGroupByChatId,
+  getGroupByKey,
+  groupStats,
+  listEnabledGroups,
+} from "#lib/group-memory.ts";
 
 type ControlCallbackQuery = TelegramCallbackQuery & { data: string };
 type PendingFlow = {
@@ -264,6 +273,7 @@ export const OUT_OF_BAND_COMMANDS = [
   "/update",
   "/model",
   "/think",
+  "/secretary",
 ] as const;
 
 // Подтверждение нажатия: гасит спиннер кнопки и показывает всплывающую подсказку.
@@ -850,6 +860,9 @@ async function handleCallback(update: TelegramUpdate, io: ControlIo): Claim {
     await io.ackImpl(callback.id, updated ? undefined : "Не удалось обновить прогноз. Открой /weather.").catch(() => {});
     return true;
   }
+  if (callback.data.startsWith("gf:sec:")) {
+    return handleSecretaryCallback({ update, callback, io });
+  }
   if (callback.data === "gf:memory:edit") {
     await io.ackImpl(callback.id).catch(() => {});
     const chat = callbackChat(callback);
@@ -1262,6 +1275,207 @@ async function handleMessage(
   return handleCommand(update, msg, text.replace(/^\/clear(?=@|\s|$)/i, "/new"), io);
 }
 
+// /secretary on|off|status|forget [confirm] — out-of-band, без вызова модели.
+// Включает коллективную память только для текущего группового чата.
+async function secretaryCommand({
+  msg,
+  text,
+  chatId,
+  from,
+  io,
+}: ControlCommand): Promise<boolean> {
+  const chat = msg.chat;
+  const group = chat?.type === "group" || chat?.type === "supergroup";
+  const parts = text.trim().split(/\s+/u);
+  const sub = (parts[1] ?? "status").toLocaleLowerCase("ru-RU");
+  const replyText = (body: string) => replyConfirmed(io, chatId, body);
+  if (sub === "on") {
+    if (!group || !chat || chat.id === undefined)
+      return replyText("Команда /secretary on работает в групповом чате: добавь меня туда и отправь её там.");
+    try {
+      const record = await enableGroup({
+        chatId: String(chat.id),
+        title: typeof chat.title === "string" && chat.title.trim() ? chat.title.trim() : "Группа",
+        ...(typeof chat.username === "string" && chat.username ? { username: chat.username } : {}),
+        by: from,
+      });
+      return replyText(
+        `✅ Секретарь группы включён для «${record.title}».\n` +
+          "Я запоминаю новые сообщения этого чата и отвечаю на вопросы, когда ко мне обращаются: «что решили?», «кто что обещал?», «о чём говорили?». Личные вопросы — в личке со мной: /missed.\n" +
+          "Чтобы я видела все сообщения, бот должен быть админом группы или у @BotFather для него должен быть выключен Privacy Mode.\n" +
+          "Кнопки отключения и очистки архива — в личке со мной: отправь /secretary.\n" +
+          "В группе: /secretary off · /secretary forget confirm",
+      );
+    } catch (error) {
+      log("secretary on error:", redactControlLogValue(errorDetails(error).message));
+      return replyText("Не удалось включить секретаря группы. Попробуй ещё раз.");
+    }
+  }
+  if (sub === "off") {
+    if (!group || !chat || chat.id === undefined)
+      return replyText("Выключить секретаря можно в той группе, где он включён: /secretary off.");
+    try {
+      const record = await disableGroup(String(chat.id));
+      if (!record) return replyText("Секретарь для этого чата ещё не был включён.");
+      return replyText(
+        `Секретарь группы выключен для «${record.title}». Новые сообщения больше не записываю. Архив сохранён; удалить его: /secretary forget confirm.`,
+      );
+    } catch (error) {
+      log("secretary off error:", redactControlLogValue(errorDetails(error).message));
+      return replyText("Не удалось выключить секретаря. Попробуй ещё раз.");
+    }
+  }
+  if (sub === "forget") {
+    if (!group || !chat || chat.id === undefined)
+      return replyText("Удалить архив можно в той группе, где включён секретарь.");
+    const record = getGroupByChatId(String(chat.id));
+    if (!record) return replyText("Архива этого чата нет.");
+    if ((parts[2] ?? "").toLocaleLowerCase("ru-RU") !== "confirm")
+      return replyText(
+        `Это удалит весь архив сообщений чата «${record.title}» без возможности восстановления. Если уверен, отправь: /secretary forget confirm`,
+      );
+    try {
+      const removed = deleteGroupArchive(record.key);
+      return replyText(
+        removed
+          ? "🗑 Архив сообщений этого чата удалён. Если секретарь включён, новые сообщения снова начнут записываться."
+          : "Архив уже пуст.",
+      );
+    } catch (error) {
+      log("secretary forget error:", redactControlLogValue(errorDetails(error).message));
+      return replyText("Не удалось удалить архив.");
+    }
+  }
+  if (sub === "status") {
+    if (group && chat) {
+      const record = getGroupByChatId(String(chat.id));
+      if (!record) return replyText("Секретарь группы здесь выключен. Включить: /secretary on.");
+      const stats = groupStats(record.key);
+      return replyText(
+        `Секретарь группы: ${record.enabled ? "включён" : "выключен"} · «${record.title}»\n` +
+          `Сообщений в архиве: ${stats.messages} · участников: ${stats.participants} · хранение: ${record.retentionDays} дн.`,
+      );
+    }
+    return sendSecretaryMenu(io, chatId);
+  }
+  if (!group) return sendSecretaryMenu(io, chatId);
+  return replyText("Команды: /secretary on · /secretary off · /secretary status · /secretary forget confirm");
+}
+
+type SecretaryMenu = {
+  text: string;
+  reply_markup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> };
+};
+
+function secretaryMenuData(): SecretaryMenu {
+  const enabled = listEnabledGroups();
+  if (enabled.length === 0) {
+    return {
+      text:
+        "Секретарь группы пока нигде не включён.\n" +
+        "Добавь бота в группу и отправь там /secretary on. Другие чаты и каналы я не читаю.",
+    };
+  }
+  const keyboard: Array<Array<{ text: string; callback_data: string }>> = [];
+  const lines = enabled.map((group) => {
+    const title = group.title.length > 26 ? `${group.title.slice(0, 25)}…` : group.title;
+    const stats = groupStats(group.key);
+    keyboard.push([
+      { text: `⛔ Выключить запись · ${title}`, callback_data: `gf:sec:off:${group.key}` },
+    ]);
+    keyboard.push([
+      { text: `🧹 Очистить архив · ${title}`, callback_data: `gf:sec:forget:${group.key}` },
+    ]);
+    return `• ${title} — ${stats.messages} сообщ. в архиве`;
+  });
+  keyboard.push([{ text: "🔄 Обновить", callback_data: "gf:sec:refresh" }]);
+  return {
+    text:
+      "Секретарь группы — настройки\n" +
+      "Запись идёт только в перечисленных чатах. В остальных группах и каналах я ничего не сохраняю.\n\n" +
+      lines.join("\n") +
+      "\n\nВыключить запись можно кнопкой; архив останется до очистки. Включить снова — командой /secretary on в самой группе.",
+    reply_markup: { inline_keyboard: keyboard },
+  };
+}
+
+async function sendSecretaryMenu(io: ControlIo, chatId: number): Promise<boolean> {
+  const menu = secretaryMenuData();
+  const sent = await io.cutsImpl("sendMessage", {
+    chat_id: chatId,
+    text: menu.text,
+    link_preview_options: { is_disabled: true },
+    ...(menu.reply_markup ? { reply_markup: menu.reply_markup } : {}),
+  });
+  return (sent as { ok?: unknown } | null)?.ok === true || replyConfirmed(io, chatId, menu.text);
+}
+
+async function handleSecretaryCallback({ callback, io }: CallbackContext): Promise<boolean> {
+  const target = ownerPrivateMessage(callback);
+  const fromId = Number(senderId(callback.from));
+  if (!target || target.chatId !== fromId) {
+    await io.ackImpl(callback.id, privateChatOnlyText()).catch(() => {});
+    return true;
+  }
+  const match = /^gf:sec:(off|forget|refresh)(?::(g_[a-f0-9]{10}))?$/u.exec(callback.data);
+  if (!match) {
+    await io.ackImpl(callback.id).catch(() => {});
+    return true;
+  }
+  let toast = "Обновлено";
+  try {
+    const action = match[1];
+    const key = match[2];
+    if (action === "off" && key) {
+      const group = getGroupByKey(key);
+      if (!group) toast = "Группа не найдена";
+      else {
+        await disableGroup(group.chatId);
+        toast = `Запись в «${group.title}» выключена`;
+      }
+    } else if (action === "forget" && key) {
+      const group = getGroupByKey(key);
+      if (!group) toast = "Группа не найдена";
+      else {
+        deleteGroupArchive(group.key);
+        toast = group.enabled
+          ? "Архив очищен; запись продолжается"
+          : "Архив очищен";
+      }
+    }
+  } catch (error) {
+    log("secretary callback error:", redactControlLogValue(errorDetails(error).message));
+    toast = "Не получилось — попробуй ещё раз";
+  }
+  await io.ackImpl(callback.id, toast).catch(() => {});
+  const menu = secretaryMenuData();
+  const draft = callback.message as (TelegramMessage & { message_id?: number }) | undefined;
+  const messageId = draft?.message_id;
+  const edited =
+    messageId === undefined
+      ? null
+      : await io
+          .cutsImpl("editMessageText", {
+            chat_id: target.chatId,
+            message_id: messageId,
+            text: menu.text,
+            link_preview_options: { is_disabled: true },
+            ...(menu.reply_markup ? { reply_markup: menu.reply_markup } : {}),
+          })
+          .catch(() => null);
+  if ((edited as { ok?: unknown } | null)?.ok !== true) {
+    await io
+      .cutsImpl("sendMessage", {
+        chat_id: target.chatId,
+        text: menu.text,
+        link_preview_options: { is_disabled: true },
+        ...(menu.reply_markup ? { reply_markup: menu.reply_markup } : {}),
+      })
+      .catch(() => {});
+  }
+  return true;
+}
+
 function messageText(msg: TelegramMessage): string {
   return (msg.text || "").trim();
 }
@@ -1395,7 +1609,12 @@ const COMMAND_HANDLERS: Record<OutOfBandCommand, CommandHandler> = {
   "/help": ({ io, chatId }) => replyConfirmed(io, chatId, helpText()),
   // /start — кнопка Start у нового пользователя. Без этой ветки приветствие уходило
   // обычным ходом в модель: платный запрос ради «привет». Отвечает мост, out-of-band.
-  "/start": ({ io, chatId }) => replyConfirmed(io, chatId, startText()),
+  // Deep-link /start g_<key> ведёт в «Секретаря группы»: пропускаем его в eve,
+  // чтобы канал записал выбранную группу и ответил в контексте её памяти.
+  "/start": ({ io, chatId, text }) =>
+    /^\/start(?:@\w+)?\s+g_[a-f0-9]{10}\s*$/iu.test(text.trim())
+      ? Promise.resolve(false)
+      : replyConfirmed(io, chatId, startText()),
   "/stop": stopCommand,
   "/usage": reportUsage,
   "/restart": resetConversation,
@@ -1409,6 +1628,7 @@ const COMMAND_HANDLERS: Record<OutOfBandCommand, CommandHandler> = {
     settleLogged(handleModelCmd(chatId, from), "wizard /model error:", false),
   "/think": ({ chatId, from }) =>
     settleLogged(handleThinkCmd(chatId, from), "wizard /think error:", false),
+  "/secretary": secretaryCommand,
 };
 
 function isOutOfBandCommand(cmd: string): cmd is OutOfBandCommand {
@@ -1430,7 +1650,19 @@ async function handleCommand(
   const cmd = commandName(text);
   if (cmd === null) return false;
   const command = trustedCommand({ update, msg, text, cmd, io });
-  if (command === null) return false; // untrusted — let eve drop it
+  if (command === null) {
+    // Гости «Секретаря группы» не управляют им; в личке по-прежнему молча уходит eve.
+    if (cmd === "/secretary" && isGroupChat(msg.chat)) {
+      const chatId = chatIdOf(msg);
+      if (chatId !== undefined) {
+        await io
+          .replyImpl(chatId, "Управлять секретарём группы может только владелец бота.")
+          .catch(() => {});
+        return true;
+      }
+    }
+    return false; // untrusted — let eve drop it
+  }
   return runCommand(command);
 }
 

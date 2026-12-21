@@ -9,6 +9,7 @@ import {
 } from "../lib/vault-error.ts";
 import { telegramTurnVaultDir, turnTelegramUserId } from "../lib/vault-user.ts";
 import { resolveVaultDir } from "@iva/vault-dir";
+import { isGroupSecretaryRestrictedTurn } from "../lib/group-secretary-auth.ts";
 
 // Динамическая инструкция: каждый турн инжектит CORE (vault/CORE.md) в системный
 // промпт — кто пользователь, постоянные предпочтения, активные цели, указатели. Это always-on
@@ -42,6 +43,8 @@ export default defineDynamic({
   events: {
     // turn.started — перечитывается каждый турн, чтобы CORE не «застывал» после правок.
     "turn.started": (_event, ctx) =>
-      defineInstructions({ markdown: coreMarkdown(ctx) }),
+      isGroupSecretaryRestrictedTurn(ctx)
+        ? null
+        : defineInstructions({ markdown: coreMarkdown(ctx) }),
   },
 });

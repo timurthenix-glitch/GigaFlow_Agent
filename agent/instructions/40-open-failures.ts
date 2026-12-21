@@ -8,13 +8,14 @@ import {
   openFailures,
   openFailuresMarkdown,
 } from "../lib/open-failures.ts";
+import { isGroupSecretaryRestrictedTurn } from "../lib/group-secretary-auth.ts";
 
 export { openFailuresMarkdown } from "../lib/open-failures.ts";
 
 export default defineDynamic({
   events: {
     "turn.started": async (_event, ctx) => {
-      if (isHelperTurn(ctx)) return null;
+      if (isHelperTurn(ctx) || isGroupSecretaryRestrictedTurn(ctx)) return null;
       // Битая таблица фактов или напоминаний — тоже провал, о котором агент должен
       // узнать: он получает причину текстом и чинит сам, ход из-за неё не падает.
       try {

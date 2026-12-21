@@ -32,6 +32,14 @@ import {
 } from "./telegram-parts.ts";
 import { traceInboundReceived } from "./trace.ts";
 import { appendDaily } from "./vault-daily.ts";
+import {
+  getDmScope,
+  getEnabledGroupByChatId,
+  getGroupByKey,
+  isGroupKey,
+  isGroupSecretaryParticipant,
+  setDmScope,
+} from "./group-memory.ts";
 import { checkUserLimits, countUserMessage } from "./usage-limits.ts";
 import { ensureUserVaultSeeded } from "./vault-user.ts";
 import { resolveVaultDir } from "@iva/vault-dir";
@@ -81,6 +89,8 @@ export type TelegramInboundAuth = {
 export type TelegramInboundTurn = {
   auth: TelegramInboundAuth | null;
   context?: string[];
+  /** Per-member conversation routing in a secretary group (see agent/channels/telegram.ts). */
+  state?: { conversationId?: string | null };
 };
 
 export type TelegramInboundEffects = TelegramMediaEffects & {
@@ -355,6 +365,11 @@ function buildAuth(
   msg: TelegramInboundMessage,
   botId?: string,
   peerOrigin?: PeerBotOrigin | null,
+  secretary?: {
+    readonly groupKey?: string;
+    readonly restricted?: boolean;
+    readonly guest?: boolean;
+  },
 ): TelegramInboundAuth | null {
   const u = msg.from;
   if (!u) return null;
@@ -372,6 +387,14 @@ function buildAuth(
     attributes.message_thread_id = String(msg.messageThreadId);
   if (u.username !== undefined) attributes.username = u.username;
   if (!u.isBot && !peerOrigin) attributes.iva_session_limit_auto_continue = "1";
+  if (secretary?.groupKey) attributes.iva_group_scope = secretary.groupKey;
+  if (secretary?.restricted) {
+    attributes.iva_restricted = "1";
+    // В режиме секретаря у модели ровно один инструмент. Это проверяет код
+    // (packages/iva-core/src/tool-broker.ts), а не только текст инструкции.
+    attributes.iva_tool_allowlist = "group_recall";
+  }
+  if (secretary?.guest) attributes.iva_group_guest = "1";
   return {
     attributes,
     authenticator: "telegram-webhook",
@@ -635,18 +658,132 @@ export async function runTelegramInbound(
 
   // 1. Allowlist — главный барьер доступа (плюс доверенный бот-коллега этой же установки).
   const allowed = allowedTelegramUsers();
+  const chatIsGroup =
+    message.chat.type === "group" || message.chat.type === "supergroup";
+  const isBotSender = message.from?.isBot === true;
+  const isAllowedUser = userId !== undefined && allowed.has(userId);
+  // «Секретарь группы»: включённый чат принимает сообщения обычных участников
+  // как гостей, но только в режиме групповой памяти. Личка гостя открывается
+  // лишь тем, кто уже писал в такой группе.
+  const secretaryGroup =
+    peerOrigin === null && !isBotSender && chatIsGroup
+      ? getEnabledGroupByChatId(message.chat.id)
+      : null;
+  const inSecretaryGroup = secretaryGroup !== null;
+  const rawInboundText = (message.text || message.caption || "").trim();
+  const secretaryDmGuest =
+    peerOrigin === null &&
+    !isBotSender &&
+    message.chat.type === "private" &&
+    userId !== undefined &&
+    !isAllowedUser &&
+    isGroupSecretaryParticipant(userId);
   if (
     peerOrigin === null &&
-    (allowed.size === 0 || !userId || !allowed.has(userId))
+    !isAllowedUser &&
+    !inSecretaryGroup &&
+    !secretaryDmGuest
   ) {
     await noAccessNote(message, effects, allowed.size === 0);
     return null; // дропаем апдейт
   }
 
+  // Deep-link из группы: t.me/<bot>?start=g_<key>. Запоминаем выбранную группу
+  // для этого пользователя и сразу объясняем, что можно спросить.
+  const startGroupMatch =
+    message.chat.type === "private"
+      ? /^\/start(?:@\w+)?\s+(g_[a-f0-9]{10})\s*$/iu.exec(rawInboundText)
+      : null;
+  // Люди часто просто вставляют ссылку https://t.me/<bot>?start=g_… текстом.
+  // Владелец в личке — обычный ассистент, поэтому без этой ветки ссылка ушла бы
+  // модели как обычное сообщение. Понимаем и такую форму.
+  const startUrlMatch =
+    message.chat.type === "private" && !startGroupMatch
+      ? /(?:https?:\/\/)?t\.me\/([A-Za-z0-9_]+)\?start=(g_[a-f0-9]{10})\b/iu.exec(rawInboundText)
+      : null;
+  const expectedBot = (effects.botUsername ?? process.env.TELEGRAM_BOT_USERNAME ?? "")
+    .trim()
+    .replace(/^@/u, "")
+    .toLocaleLowerCase("en-US");
+  const startKey =
+    startGroupMatch?.[1] ??
+    (startUrlMatch &&
+    startUrlMatch[1]?.toLocaleLowerCase("en-US") === expectedBot
+      ? startUrlMatch[2]
+      : undefined);
+  if (startKey && userId !== undefined) {
+    const key = startKey;
+    const target = isGroupKey(key) ? getGroupByKey(key) : null;
+    const canOpen =
+      target !== null &&
+      target.enabled &&
+      (isAllowedUser || isGroupSecretaryParticipant(userId, key));
+    if (canOpen) {
+      try {
+        await setDmScope(userId, key);
+        await effects.sendMessage(
+          tr(
+            `Личный чат Секретаря группы «${target.title}» открыт.\n\nСпроси здесь: «Что я пропустил?», «Что решили?», «Кто что обещал?» или «Что говорили про …». Здесь видно только тебе.`,
+            `Личный чат Секретаря группы «${target.title}» открыт.\n\nСпроси здесь: «Что я пропустил?», «Что решили?», «Кто что обещал?» или «Что говорили про …». Здесь видно только тебе.`,
+          ),
+        );
+      } catch (error) {
+        console.error("[group-secretary] deep-link reply failed:", String(error));
+      }
+      return null;
+    }
+    if (isAllowedUser) {
+      await effects
+        .sendMessage(
+          tr(
+            "Группа не найдена или секретарь в ней выключен.",
+            "Группа не найдена или секретарь в ней выключен.",
+          ),
+        )
+        .catch(() => {});
+      return null;
+    }
+    // Гость без доступа к группе не получает даже подтверждения её существования.
+    await effects
+      .sendMessage(
+        tr(
+          "Нет доступа к этой группе. Сначала напиши что-нибудь в самой группе.",
+          "Нет доступа к этой группе. Сначала напиши что-нибудь в самой группе.",
+        ),
+      )
+      .catch(() => {});
+    return null;
+  }
+
+  const privateUserId = message.chat.type === "private" ? userId : undefined;
+  const savedDmScope = privateUserId ? getDmScope(privateUserId) : null;
+  const savedDmGroup =
+    savedDmScope && isGroupKey(savedDmScope) ? getGroupByKey(savedDmScope) : null;
+  const dmScopeKey =
+    savedDmGroup && savedDmGroup.enabled
+      ? savedDmGroup.key
+      : undefined;
+  // В личке ограничения включаются только для гостей. Владелец/allowlist в
+  // обычной личке сохраняет полный набор инструментов; scope лишь задаёт
+  // группу по умолчанию для group_recall.
+  const secretaryRestricted = inSecretaryGroup || secretaryDmGuest;
+  const secretaryGuest = inSecretaryGroup ? !isAllowedUser : secretaryDmGuest;
+  const secretaryContext = {
+    ...(inSecretaryGroup
+      ? { groupKey: secretaryGroup.key }
+      : dmScopeKey
+        ? { groupKey: dmScopeKey }
+        : {}),
+    ...(secretaryRestricted ? { restricted: true } : {}),
+    ...(secretaryGuest ? { guest: true } : {}),
+  };
+  const dispatchUnaddressedGroup = colleaguesEnabled && !inSecretaryGroup;
+
   const partsRaw = messageParts(raw);
   // Клуб: первый заход пользователя — сеем ему персональный vault из шаблона,
   // чтобы CORE/PERSONA/write_card жили с первого сообщения.
-  if (userId) ensureUserVaultSeeded(resolveVaultDir(process.cwd()), userId);
+  if (userId && isAllowedUser && !inSecretaryGroup && !secretaryDmGuest)
+    ensureUserVaultSeeded(resolveVaultDir(process.cwd()), userId);
   const media = mediaFromRaw(raw);
   const readings = partsRaw.map((partRaw) =>
     partsRaw.length === 1
@@ -657,7 +794,11 @@ export async function runTelegramInbound(
   const carrierReading =
     singleReading ??
     readTelegramMessageText(raw, message.text, message.caption);
-  const recordDaily = effects.botId === undefined && peerOrigin === null;
+  const recordDaily =
+    effects.botId === undefined &&
+    peerOrigin === null &&
+    !inSecretaryGroup &&
+    !secretaryDmGuest;
   const singleLocationContext =
     partsRaw.length === 1 ? telegramLocationContext(raw) : null;
   if (recordDaily) appendNonFileParts(partsRaw, userId ?? null);
@@ -677,16 +818,16 @@ export async function runTelegramInbound(
                   : [],
             },
             effects.botUsername,
-            colleaguesEnabled,
+            dispatchUnaddressedGroup,
           )
         : media
-          ? shouldDispatchMedia(message, effects.botUsername, colleaguesEnabled)
+          ? shouldDispatchMedia(message, effects.botUsername, dispatchUnaddressedGroup)
           : shouldDispatch(
               singleLocationContext === null
                 ? message
                 : messageViewForRaw(message, raw, carrierReading),
               effects.botUsername,
-              colleaguesEnabled,
+              dispatchUnaddressedGroup,
             )
       : partsRaw.some((partRaw, partIndex) => {
           // Нечитаемая часть и одна хода не начала бы: в пачке тоже не начинает.
@@ -700,12 +841,12 @@ export async function runTelegramInbound(
             ? shouldDispatchMedia(
                 partMessage,
                 effects.botUsername,
-                colleaguesEnabled,
+                dispatchUnaddressedGroup,
               )
             : shouldDispatch(
                 partMessage,
                 effects.botUsername,
-                colleaguesEnabled,
+                dispatchUnaddressedGroup,
               );
         });
   if (!shouldDispatchAny) {
@@ -854,11 +995,21 @@ export async function runTelegramInbound(
   }
 
   // Обёртка диспатчащих return'ов: preContext едет ПЕРЕД остальным контекстом хода.
-  const auth = () => buildAuth(message, effects.botId, peerOrigin);
-  const withPre = (res: TelegramInboundTurn): TelegramInboundTurn =>
-    preContext.length
+  const auth = () => buildAuth(message, effects.botId, peerOrigin, secretaryContext);
+  const withPre = (res: TelegramInboundTurn): TelegramInboundTurn => {
+    const withContext = preContext.length
       ? { ...res, context: [...preContext, ...(res.context ?? [])] }
       : res;
+    // В чате «Секретаря группы» у каждого участника своя беседа (и свой
+    // continuation-токен): гость, ответивший на сообщение бота, не попадёт в
+    // чужую сессию и не сможет продолжить чужой HITL-вопрос.
+    return inSecretaryGroup && userId
+      ? {
+          ...withContext,
+          state: { ...(withContext.state ?? {}), conversationId: `member:${userId}` },
+        }
+      : withContext;
+  };
 
   // 1b. Команды, которые роутятся в модель (/help, /restart, /new — обрабатывает поллер-мост
   //     out-of-band и сюда НЕ доставляет; здесь — только те, что нужны модели).
@@ -868,7 +1019,19 @@ export async function runTelegramInbound(
   if (cmdText.startsWith("/")) {
     const cmd = cmdText.split(/\s+/)[0].replace(/@\w+$/, "").toLowerCase();
     const rest = cmdText.slice(cmdText.split(/\s+/)[0].length).trim();
-    if (cmd === "/task") {
+    if (cmd === "/digest" && secretaryRestricted) {
+      await startTypingIfAddressed();
+      return withPre({
+        auth: auth(),
+        context: [
+          tr(
+            "Group secretary mode. Load the group chat recent messages with group_recall (overview/recent), then give a short digest of decisions, promises and open questions. Only this group, never personal data.",
+            "Режим Секретаря группы. Получи через group_recall (overview/recent) последние сообщения этого чата и дай короткую сводку: что решили, кто что обещал, что осталось открытым. Только этот чат, без личных данных.",
+          ),
+        ],
+      });
+    }
+    if (cmd === "/task" && !secretaryRestricted) {
       if (recordDaily)
         appendDaily("[text]", dailyMessageText(cmdText, raw), userId ?? null);
       await startTypingIfAddressed();
@@ -884,7 +1047,7 @@ export async function runTelegramInbound(
         ],
       });
     }
-    if (cmd === "/tasks") {
+    if (cmd === "/tasks" && !secretaryRestricted) {
       if (recordDaily)
         appendDaily("[text]", dailyMessageText(cmdText, raw), userId ?? null);
       await startTypingIfAddressed();
@@ -898,7 +1061,7 @@ export async function runTelegramInbound(
         ],
       });
     }
-    if (cmd === "/digest") {
+    if (cmd === "/digest" && !secretaryRestricted) {
       if (recordDaily)
         appendDaily("[text]", dailyMessageText(cmdText, raw), userId ?? null);
       await startTypingIfAddressed();
